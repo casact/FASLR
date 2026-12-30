@@ -14,6 +14,10 @@ dependencies from `uv.lock`.
 uv sync --locked --extra all
 ```
 
+See the [GitHub Actions workflows](docs/contributing/workflows.rst) for
+instructions on running the checks locally, reading test coverage and
+previewing documentation changes.
+
 ## Linting and formatting
 
 Run both checks before opening a pull request. GitHub Actions runs the same
