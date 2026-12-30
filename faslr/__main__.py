@@ -1,17 +1,38 @@
 """
 Launches the main application. This module is the entry point for running FASLR.
 """
+
 import logging
 import os
 import platform
 import sys
+from shutil import copyfile
 
-from faslr.analysis import AnalysisTab
-
-from faslr.connection import (
-    populate_project_tree
+from PyQt6.QtCore import (
+    QEvent,
+    Qt,
+    QThreadPool,
+)
+from PyQt6.QtGui import (
+    QGuiApplication,
+    QIcon,
+)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QMainWindow,
+    QMenu,
+    QSplitter,
+    QStatusBar,
+    QSystemTrayIcon,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
+import faslr.core as core
+from faslr.analysis import AnalysisTab
+from faslr.connection import populate_project_tree
 from faslr.constants import (
     APPLICATION_NAME,
     CONFIG_PATH,
@@ -19,64 +40,28 @@ from faslr.constants import (
     DESKTOP_FILE_NAME,
     DISPLAY_NAME,
     ICONS_PATH,
-    LOG_PATH
+    LOG_PATH,
 )
-
-import faslr.core as core
-
 from faslr.desktop import sync_launcher_icon
-
-from faslr.menu import (
-    MainMenuBar
-)
-
+from faslr.menu import MainMenuBar
 from faslr.project import (
     ProjectModel,
-    ProjectTreeView
+    ProjectTreeView,
 )
-
 from faslr.style.main import (
     MAIN_WINDOW_BACKGROUND_COLOR_DARK,
     MAIN_WINDOW_BACKGROUND_COLOR_LIGHT,
     MAIN_WINDOW_HEIGHT,
+    MAIN_WINDOW_TITLE,
     MAIN_WINDOW_WIDTH,
-    MAIN_WINDOW_TITLE
 )
-
-from PyQt6.QtCore import (
-    QEvent,
-    Qt,
-    QThreadPool
-)
-
-from PyQt6.QtGui import (
-    QGuiApplication,
-    QIcon,
-    QPalette
-)
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QMainWindow,
-    QMenu,
-    QSplitter,
-    QStatusBar,
-    QSystemTrayIcon,
-    QHBoxLayout,
-    QVBoxLayout,
-    QTabWidget,
-    QWidget
-)
-
-from shutil import copyfile
-
 from faslr.utilities.sample import load_sample
 
 
 class MainWindow(QMainWindow):
     def __init__(
-            self,
-            application: QApplication = None,
+        self,
+        application: QApplication = None,
     ):
         """
         The main window of FASLR, holds everything - db tree, models ,etc., that the user interacts with.
@@ -91,10 +76,7 @@ class MainWindow(QMainWindow):
         self.application: QApplication = application
 
         # Set the starting dimensions of the main window.
-        self.resize(
-            MAIN_WINDOW_WIDTH,
-            MAIN_WINDOW_HEIGHT
-        )
+        self.resize(MAIN_WINDOW_WIDTH, MAIN_WINDOW_HEIGHT)
 
         self.tray_icon = None
         self.apply_color_scheme(scheme=QGuiApplication.styleHints().colorScheme())
@@ -105,9 +87,7 @@ class MainWindow(QMainWindow):
 
         self.body_layout = QHBoxLayout()
 
-        self.menu_bar = MainMenuBar(
-            parent=self
-        )
+        self.menu_bar = MainMenuBar(parent=self)
 
         self.setStatusBar(QStatusBar(self))
 
@@ -127,16 +107,12 @@ class MainWindow(QMainWindow):
 
         # Triangle placeholder
 
-        self.auto_triangle = load_sample('us_industry_auto')
-        self.xyz_triangle = load_sample('uspp_incr_case')
+        self.auto_triangle = load_sample("us_industry_auto")
+        self.xyz_triangle = load_sample("uspp_incr_case")
 
         QGuiApplication.styleHints().colorSchemeChanged.connect(self.apply_color_scheme)
-        self.auto_tab = AnalysisTab(
-            triangle=self.auto_triangle
-        )
-        self.xyz_tab = AnalysisTab(
-            triangle=self.xyz_triangle
-        )
+        self.auto_tab = AnalysisTab(triangle=self.auto_triangle)
+        self.xyz_tab = AnalysisTab(triangle=self.xyz_triangle)
 
         self.analysis_pane = QTabWidget()
 
@@ -150,7 +126,12 @@ class MainWindow(QMainWindow):
 
         splitter.addWidget(self.analysis_pane)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([125, 150])
+        splitter.setSizes(
+            [
+                125,
+                150,
+            ]
+        )
 
         self.body_layout.addWidget(splitter)
         self.body_container = QWidget()
@@ -170,10 +151,7 @@ class MainWindow(QMainWindow):
 
         # If a startup db is indicated, connect to it and populate the project tree with its contents.
         if core.startup_db:
-            populate_project_tree(
-                db_filename=core.startup_db,
-                main_window=self
-            )
+            populate_project_tree(db_filename=core.startup_db, main_window=self)
 
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray_icon = QSystemTrayIcon(self.windowIcon(), self)
@@ -188,7 +166,7 @@ class MainWindow(QMainWindow):
     def tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
         if reason in (
             QSystemTrayIcon.ActivationReason.Trigger,
-            QSystemTrayIcon.ActivationReason.DoubleClick
+            QSystemTrayIcon.ActivationReason.DoubleClick,
         ):
             self.show_from_tray()
 
@@ -204,10 +182,10 @@ class MainWindow(QMainWindow):
         palette = self.palette()
         if scheme == Qt.ColorScheme.Dark:
             color = MAIN_WINDOW_BACKGROUND_COLOR_DARK
-            icon_name = 'faslr-dark.svg'
+            icon_name = "faslr-dark.svg"
         else:
             color = MAIN_WINDOW_BACKGROUND_COLOR_LIGHT
-            icon_name = 'faslr.svg'
+            icon_name = "faslr.svg"
 
         icon = QIcon(ICONS_PATH + icon_name)
         QApplication.setWindowIcon(icon)
@@ -219,19 +197,13 @@ class MainWindow(QMainWindow):
         palette.setColor(self.backgroundRole(), color)
         self.setPalette(palette)
 
-    def remove_tab(
-            self,
-            index: int
-    ) -> None:
+    def remove_tab(self, index: int) -> None:
         """
         Deletes an open tab from the analysis pane.
         """
         self.analysis_pane.removeTab(index)
 
-    def closeEvent(
-            self,
-            event: QEvent
-    ) -> None:
+    def closeEvent(self, event: QEvent) -> None:
         """
         Close the main window.
 
@@ -247,7 +219,6 @@ class MainWindow(QMainWindow):
 
 
 if __name__ == "__main__":
-
     # Get OS information from the user.
     os_name = platform.platform()
 
@@ -258,10 +229,11 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
     logging.basicConfig(
         filename=LOG_PATH,
-        filemode='w',
-        format='%(asctime)s,%(msecs)d %(name)s %(levelname)s %(message)s',
-        datefmt='%H:%M:%S',
-        level=logging.DEBUG)
+        filemode="w",
+        format="%(asctime)s,%(msecs)d %(name)s %(levelname)s %(message)s",
+        datefmt="%H:%M:%S",
+        level=logging.DEBUG,
+    )
 
     logging.info("Begin logging.")
     logging.info("FASLR initialized on " + os_name)
@@ -269,25 +241,19 @@ if __name__ == "__main__":
 
     # Initialize configuration file if it does not exist.
     if not os.path.exists(CONFIG_PATH):
-
         logging.info(
             msg="No configuration file detected. Initializing a new one from template."
         )
 
         os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
-        copyfile(
-            src=CONFIG_TEMPLATES_PATH,
-            dst=CONFIG_PATH
-        )
+        copyfile(src=CONFIG_TEMPLATES_PATH, dst=CONFIG_PATH)
 
     # Set the Wayland app ID before Qt initializes the desktop connection.
     QApplication.setApplicationName(APPLICATION_NAME)
     QApplication.setDesktopFileName(DESKTOP_FILE_NAME)
     app = QApplication(sys.argv)
 
-    window = MainWindow(
-        application=app
-    )
+    window = MainWindow(application=app)
 
     window.show()
 

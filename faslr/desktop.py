@@ -1,8 +1,13 @@
 """Keep the development launcher's icon in sync with the running application."""
+
 import logging
 from pathlib import Path
 
-from PyQt6.QtCore import QIODevice, QSaveFile, QStandardPaths
+from PyQt6.QtCore import (
+    QIODevice,
+    QSaveFile,
+    QStandardPaths,
+)
 
 from faslr.constants.general import (
     APPLICATION_NAME,
@@ -25,19 +30,24 @@ def sync_launcher_icon(icon_name: str) -> None:
     if not IS_DEVELOPMENT:
         return
 
-    data = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.GenericDataLocation)
+    data = QStandardPaths.writableLocation(
+        QStandardPaths.StandardLocation.GenericDataLocation
+    )
     launcher = Path(data) / "applications" / f"{DESKTOP_FILE_NAME}.desktop"
     if launcher.is_symlink() or not launcher.is_file():
         return
 
     try:
         entry = launcher.read_text(encoding="utf-8", newline="")
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         logging.warning("Could not read %s", launcher, exc_info=True)
         return
 
     lines = entry.splitlines()
-    if f"Path={REPO_PATH}" not in lines or f"StartupWMClass={APPLICATION_NAME}" not in lines:
+    if (
+        f"Path={REPO_PATH}" not in lines
+        or f"StartupWMClass={APPLICATION_NAME}" not in lines
+    ):
         return
 
     icons = Path(ICONS_PATH)

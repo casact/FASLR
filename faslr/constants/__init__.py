@@ -1,26 +1,16 @@
 from faslr.constants.analysis import (
     VALUE_TYPES,
-    VALUE_TYPES_COMBO_BOX_WIDTH
+    VALUE_TYPES_COMBO_BOX_WIDTH,
 )
-
-from faslr.constants.connection import (
-    DB_NOT_FOUND_TEXT
-)
-
+from faslr.constants.connection import DB_NOT_FOUND_TEXT
 from faslr.constants.development import (
     LDF_AVERAGES,
-    TEMP_LDF_LIST
+    TEMP_LDF_LIST,
 )
-
 from faslr.constants.diagnostics import (
     MACK_DEVELOPMENT_CRITICAL,
-    MACK_VALUATION_CRITICAL
+    MACK_VALUATION_CRITICAL,
 )
-
-from faslr.constants.settings import (
-    SETTINGS_LIST
-)
-
 from faslr.constants.general import (
     APPLICATION_NAME,
     BRANCH_SHA,
@@ -43,38 +33,34 @@ from faslr.constants.general import (
     QT_FILEPATH_OPTION,
     REPO_PATH,
     ROOT_PATH,
-    SAMPLE_DB_NAME,
     SAMPLE_DB_DEFAULT_PATH,
+    SAMPLE_DB_NAME,
     SAMPLE_DIALOG_PATH,
-    TEMPLATES_PATH
+    TEMPLATES_PATH,
 )
-
-from faslr.constants.model import (
-    BASE_MODEL_AVERAGES
-)
-
+from faslr.constants.model import BASE_MODEL_AVERAGES
 from faslr.constants.role import (
-    ColumnSpanRole,
-    RowSpanRole,
-    ColumnGroupRole,
-    ExhibitColumnRole,
-    AddColumnRole,
-    DropColumnRole,
-    RemoveCellLabelRole,
-    RemoveRowSpanRole,
-    RemoveColumnSpanRole,
-    ColumnSwapRole,
-    ColumnRotateRole,
-    IndexConstantRole,
     AddAverageRole,
+    AddColumnRole,
+    ColumnGroupRole,
+    ColumnRotateRole,
+    ColumnSpanRole,
+    ColumnSwapRole,
+    DropColumnRole,
+    ExhibitColumnRole,
+    IndexConstantRole,
+    RemoveCellLabelRole,
+    RemoveColumnSpanRole,
+    RemoveRowSpanRole,
+    RowSpanRole,
     SelectAverageRole,
-    UpdateIndexRole
+    UpdateIndexRole,
 )
-
+from faslr.constants.settings import SETTINGS_LIST
 from faslr.constants.triangle import (
     DEVELOPMENT_FIELDS,
     GRAINS,
     LOSS_FIELDS,
     ORIGIN_FIELDS,
-    TIME_FIELDS
+    TIME_FIELDS,
 )

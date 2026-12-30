@@ -1,21 +1,20 @@
 from __future__ import annotations
 
 import os
+from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt
-
 from PyQt6.QtGui import (
     QAction,
     QGuiApplication,
+    QIcon,
     QKeySequence,
-    QIcon
 )
 
-from typing import TYPE_CHECKING
-
 if TYPE_CHECKING:
-    from PyQt6.QtWidgets import QMenuBar
     from typing import Callable
+
+    from PyQt6.QtWidgets import QMenuBar
 
 
 class MenuAction(QAction):
@@ -23,14 +22,15 @@ class MenuAction(QAction):
     Wrapper around QAction that automatically triggers shortcut, status tip, and connection methods that
     are commonly used shortly after initialization.
     """
+
     def __init__(
-            self,
-            icon_path: str | None = None,
-            text: str | None = None,
-            shortcut: str | None = None,
-            status_tip: str | None = None,
-            connection: Callable | None= None,
-            parent: QMenuBar | None = None
+        self,
+        icon_path: str | None = None,
+        text: str | None = None,
+        shortcut: str | None = None,
+        status_tip: str | None = None,
+        connection: Callable | None = None,
+        parent: QMenuBar | None = None,
     ):
         """
 
@@ -52,7 +52,7 @@ class MenuAction(QAction):
         if icon_path:
             root, ext = os.path.splitext(icon_path)
             self.light_path = icon_path
-            self.dark_path = root + '_white' + ext
+            self.dark_path = root + "_white" + ext
             self.apply_theme(QGuiApplication.styleHints().colorScheme())  # noqa
             QGuiApplication.styleHints().colorSchemeChanged.connect(self.apply_theme)  # noqa
 

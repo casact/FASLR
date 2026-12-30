@@ -10,3 +10,4 @@ docs/_build/
 __pycache__/
 *.egg-info
 /concepts/
+.ruff_cache/

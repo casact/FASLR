@@ -1,14 +1,21 @@
 """
 Contains the menu bar of the main window i.e., the horizontal bar that has stuff like File, Edit, Tools, About, etc.
 """
+
 from __future__ import annotations
 
 import webbrowser
+from typing import TYPE_CHECKING
 
+from PyQt6.QtWidgets import (
+    QMenu,
+    QMenuBar,
+)
+
+import faslr.core as core
 from faslr.about import AboutDialog
-
+from faslr.common.menu import MenuAction
 from faslr.connection import ConnectionDialog
-
 from faslr.constants import (
     CONFIG_PATH,
     DISCUSSIONS_URL,
@@ -16,25 +23,11 @@ from faslr.constants import (
     GITHUB_URL,
     ICONS_PATH,
     ISSUES_URL,
-    OCTICONS_PATH
+    OCTICONS_PATH,
 )
-
-from faslr.common.menu import MenuAction
-
-import faslr.core as core
-
 from faslr.engine import EngineDialog
-
 from faslr.project import ProjectDialog
-
 from faslr.settings import SettingsDialog
-
-from PyQt6.QtWidgets import (
-    QMenu,
-    QMenuBar
-)
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # pragma no coverage
     from faslr.__main__ import MainWindow
@@ -42,8 +35,8 @@ if TYPE_CHECKING:  # pragma no coverage
 
 class MainMenuBar(QMenuBar):
     def __init__(
-            self,
-            parent: MainWindow = None,
+        self,
+        parent: MainWindow = None,
     ):
         super().__init__(parent)
 
@@ -55,7 +48,7 @@ class MainMenuBar(QMenuBar):
             shortcut="Ctrl+Shift+c",
             status_tip="Edit database connection.",
             connection=self.edit_connection,
-            parent=self
+            parent=self,
         )
 
         self.new_action = MenuAction(
@@ -63,35 +56,34 @@ class MainMenuBar(QMenuBar):
             shortcut="Ctrl+n",
             status_tip="Create new project.",
             connection=self.new_project,
-            parent=self
+            parent=self,
         )
 
         self.import_action = MenuAction(
             text="&Import Project",
             shortcut="Ctrl+Shift+i",
-            status_tip="Import a project from another data source."
+            status_tip="Import a project from another data source.",
         )
 
         self.engine_action = MenuAction(
             text="&Select Engine",
             shortcut="Ctrl+shift+e",
             status_tip="Select a reserving engine.",
-            connection=self.display_engine
+            connection=self.display_engine,
         )
 
         self.settings_action = MenuAction(
             text="&Settings",
             shortcut="Ctrl+Shift+t",
             status_tip="Open settings dialog box.",
-            connection=self.display_settings
+            connection=self.display_settings,
         )
 
         self.about_action = MenuAction(
             text="&About",
             status_tip="About",
             connection=self.display_about,
-            parent=self
-
+            parent=self,
         )
 
         self.documentation_action = MenuAction(
@@ -100,7 +92,7 @@ class MainMenuBar(QMenuBar):
             status_tip="Go to the documentation website.",
             shortcut="F1",
             connection=open_documentation,
-            parent=self
+            parent=self,
         )
 
         self.github_action = MenuAction(
@@ -108,21 +100,21 @@ class MainMenuBar(QMenuBar):
             text="&GitHub Repo",
             status_tip="Go to the GitHub Repo.",
             connection=open_github,
-            parent=self
+            parent=self,
         )
 
         self.discussions_action = MenuAction(
             icon_path=OCTICONS_PATH + "comment-discussion-24.svg",
             text="&Discussion Board",
             status_tip="Go to the discussion board.",
-            connection=open_discussions
+            connection=open_discussions,
         )
 
         self.issues_action = MenuAction(
             icon_path=ICONS_PATH + "kanban-board.svg",
             text="&Open an Issue",
             status_tip="Open an issue on GitHub.",
-            connection=open_issue
+            connection=open_issue,
         )
 
         file_menu = QMenu("&File", self)
@@ -156,9 +148,7 @@ class MainMenuBar(QMenuBar):
 
     def edit_connection(self) -> None:
         # function triggers the connection dialog box to connect to a database
-        dlg = ConnectionDialog(
-            parent=self
-        )
+        dlg = ConnectionDialog(parent=self)
         dlg.exec()
 
     def display_engine(self) -> None:
@@ -172,17 +162,12 @@ class MainMenuBar(QMenuBar):
 
     def new_project(self) -> None:
         # function to display new project dialog box
-        dlg = ProjectDialog(
-            parent=self.parent
-        )
+        dlg = ProjectDialog(parent=self.parent)
         dlg.exec()
 
     def display_settings(self) -> None:
         # launch settings window
-        dlg = SettingsDialog(
-            parent=self,
-            config_path=CONFIG_PATH
-        )
+        dlg = SettingsDialog(parent=self, config_path=CONFIG_PATH)
         dlg.show()
 
     def toggle_project_actions(self) -> None:
@@ -198,35 +183,19 @@ class MainMenuBar(QMenuBar):
 def open_documentation() -> None:
     # Open the documentation website in the browser
 
-    webbrowser.open(
-        url=DOCUMENTATION_URL,
-        new=0,
-        autoraise=True
-    )
+    webbrowser.open(url=DOCUMENTATION_URL, new=0, autoraise=True)
 
 
 def open_github() -> None:
 
-    webbrowser.open(
-        url=GITHUB_URL,
-        new=0,
-        autoraise=True
-    )
+    webbrowser.open(url=GITHUB_URL, new=0, autoraise=True)
 
 
 def open_discussions() -> None:
 
-    webbrowser.open(
-        url=DISCUSSIONS_URL,
-        new=0,
-        autoraise=True
-    )
+    webbrowser.open(url=DISCUSSIONS_URL, new=0, autoraise=True)
 
 
 def open_issue() -> None:
 
-    webbrowser.open(
-        url=ISSUES_URL,
-        new=0,
-        autoraise=True
-    )
+    webbrowser.open(url=ISSUES_URL, new=0, autoraise=True)

@@ -2,21 +2,20 @@
 Module containing base class(es) for average dialog boxes. For example, the dialog box that pops up when you
 want to add an LDF Average to a model (such as 3 yr. weighted average).
 """
+
 from __future__ import annotations
 
-import pandas as pd
-
-from faslr.constants import (
-    AddAverageRole,
-    BASE_MODEL_AVERAGES
+from typing import (
+    TYPE_CHECKING,
+    Optional,
 )
 
+import pandas as pd
 from PyQt6.QtCore import (
     QAbstractTableModel,
     QModelIndex,
-    Qt
+    Qt,
 )
-
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -26,20 +25,22 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableView,
-    QVBoxLayout
+    QVBoxLayout,
 )
 
-from typing import (
-    Optional,
-    TYPE_CHECKING
+from faslr.constants import (
+    BASE_MODEL_AVERAGES,
+    AddAverageRole,
 )
 
 if TYPE_CHECKING:
     from pandas import DataFrame
+
     from faslr.common.model import (
         FSelectionModelToolbox,
-        FSelectionModelWidget
+        FSelectionModelWidget,
     )
+
 
 class FAverageBox(QDialog):
     """
@@ -55,11 +56,12 @@ class FAverageBox(QDialog):
     data: Optional[DataFrame]
         A dataframe containing the available averages. Overrides extraction of these averages from the database.
     """
+
     def __init__(
-            self,
-            parent: Optional[FSelectionModelToolbox],
-            title: Optional[str] = "Available Averages",
-            data: Optional[DataFrame] = None
+        self,
+        parent: Optional[FSelectionModelToolbox],
+        title: Optional[str] = "Available Averages",
+        data: Optional[DataFrame] = None,
     ):
 
         super().__init__()
@@ -70,10 +72,7 @@ class FAverageBox(QDialog):
 
         self.selection_model = self.parent.selection_model
 
-        self.model = FAverageModel(
-            parent=self,
-            data=data
-        )
+        self.model = FAverageModel(parent=self, data=data)
         self.view = FAverageView()
         self.view.setModel(self.model)
 
@@ -83,19 +82,14 @@ class FAverageBox(QDialog):
         self.add_average_button = QPushButton("Add Average")
 
         self.button_box.addButton(
-            self.add_average_button,
-            QDialogButtonBox.ButtonRole.ActionRole
+            self.add_average_button, QDialogButtonBox.ButtonRole.ActionRole
         )
 
         self.ok_button = QDialogButtonBox.StandardButton.Ok
         self.cancel_button = QDialogButtonBox.StandardButton.Cancel
 
-        self.button_box.addButton(
-            self.cancel_button
-        )
-        self.button_box.addButton(
-            self.ok_button
-        )
+        self.button_box.addButton(self.cancel_button)
+        self.button_box.addButton(self.ok_button)
 
         self.layout.addWidget(self.view)
         self.layout.addWidget(self.button_box)
@@ -103,8 +97,8 @@ class FAverageBox(QDialog):
         self.setLayout(self.layout)
         self.set_dimensions()
 
-        self.button_box.accepted.connect(self.accept_changes) # noqa
-        self.button_box.clicked.connect(self.handle_button_box) # noqa
+        self.button_box.accepted.connect(self.accept_changes)  # noqa
+        self.button_box.clicked.connect(self.handle_button_box)  # noqa
 
     def set_dimensions(self):
         """
@@ -113,19 +107,21 @@ class FAverageBox(QDialog):
 
         self.view.resizeColumnsToContents()
 
-        width = self.view.horizontalHeader().length() + \
-                self.view.verticalHeader().width() + \
-                self.layout.getContentsMargins()[0] * 3
+        width = (
+            self.view.horizontalHeader().length()
+            + self.view.verticalHeader().width()
+            + self.layout.getContentsMargins()[0] * 3
+        )
 
-        height = self.view.verticalHeader().length() + self.view.horizontalHeader().height() + \
-                 self.layout.getContentsMargins()[0] * 5
+        height = (
+            self.view.verticalHeader().length()
+            + self.view.horizontalHeader().height()
+            + self.layout.getContentsMargins()[0] * 5
+        )
 
         self.resize(width, height)
 
-    def handle_button_box(
-            self,
-            btn: QDialogButtonBox.StandardButton
-    ) -> None:
+    def handle_button_box(self, btn: QDialogButtonBox.StandardButton) -> None:
         """
         Routes button-box clicks to appropriate function depending on which button is clicked.
 
@@ -174,10 +170,9 @@ class FAverageModel(QAbstractTableModel):
     data: Optional[DataFrame]
         A dataframe containing the available averages. Overrides extraction of these averages from the database.
     """
+
     def __init__(
-            self,
-            parent: Optional[FAverageBox] = None,
-            data: Optional[DataFrame] = None
+        self, parent: Optional[FAverageBox] = None, data: Optional[DataFrame] = None
     ):
         super().__init__()
 
@@ -191,19 +186,18 @@ class FAverageModel(QAbstractTableModel):
         # Set first column to be checkable - used to select averages for model.
         self.checkable_columns = [0]
 
-    def data(
-            self,
-            index,
-            role=None
-    ):
+    def data(self, index, role=None):
         value = self._data.iloc[index.row(), index.column()]
 
         # Checkable column is a bool used to flag the checkmark.
-        if role == Qt.ItemDataRole.CheckStateRole and index.column() in self.checkable_columns:
+        if (
+            role == Qt.ItemDataRole.CheckStateRole
+            and index.column() in self.checkable_columns
+        ):
             return Qt.CheckState.Checked if value else Qt.CheckState.Unchecked
         elif index.column() not in self.checkable_columns and role in (
-                Qt.ItemDataRole.DisplayRole,
-                Qt.ItemDataRole.EditRole
+            Qt.ItemDataRole.DisplayRole,
+            Qt.ItemDataRole.EditRole,
         ):
             return value
         else:
@@ -215,12 +209,7 @@ class FAverageModel(QAbstractTableModel):
             flags |= Qt.ItemFlag.ItemIsUserCheckable
         return flags
 
-    def headerData(
-            self,
-            p_int,
-            qt_orientation,
-            role=None
-    ):
+    def headerData(self, p_int, qt_orientation, role=None):
 
         # section is the index of the column/row.
         if role == Qt.ItemDataRole.DisplayRole:
@@ -230,64 +219,66 @@ class FAverageModel(QAbstractTableModel):
             if qt_orientation == Qt.Orientation.Vertical:
                 return str(self._data.index[p_int])
 
-    def rowCount(
-            self,
-            parent=None,
-            *args,
-            **kwargs
-    ):
+    def rowCount(self, parent=None, *args, **kwargs):
 
         return self._data.shape[0]
 
-    def columnCount(
-            self,
-            parent=None,
-            *args,
-            **kwargs
-    ):
+    def columnCount(self, parent=None, *args, **kwargs):
 
         return self._data.shape[1]
 
-    def setData(
-            self,
-            index,
-            value,
-            role=Qt.ItemDataRole.EditRole
-    ) -> bool:
+    def setData(self, index, value, role=Qt.ItemDataRole.EditRole) -> bool:
 
         # Toggle the checkmark.
-        if role == Qt.ItemDataRole.CheckStateRole and index.column() in self.checkable_columns:
+        if (
+            role == Qt.ItemDataRole.CheckStateRole
+            and index.column() in self.checkable_columns
+        ):
             self._data.iloc[index.row(), index.column()] = bool(value)
-            self.dataChanged.emit(index, index) # noqa
+            self.dataChanged.emit(index, index)  # noqa
             return True
         # Add average.
         elif role == AddAverageRole:
-
             df = pd.DataFrame(
-                data=[[None, value['label'], value['avg_type'], str(value['years'])]],
-                columns=self._data.columns
+                data=[
+                    [
+                        None,
+                        value["label"],
+                        value["avg_type"],
+                        str(value["years"]),
+                    ]
+                ],
+                columns=self._data.columns,
             )
 
-            self._data = pd.concat([self._data, df])
+            self._data = pd.concat(
+                [
+                    self._data,
+                    df,
+                ]
+            )
             self.dataChanged.emit(index, index)
             self.layoutChanged.emit()
             return True
 
         if value is not None and role == Qt.ItemDataRole.EditRole:
             self._data.iloc[index.row(), index.column()] = value
-            self.dataChanged.emit(index, index) # noqa
+            self.dataChanged.emit(index, index)  # noqa
             return True
         return False
+
 
 class FAverageView(QTableView):
     """
     Table view for displaying the available averages.
     """
+
     def __init__(self):
         super().__init__()
 
         # Not needed as averages are indicated by an ID in their own field.
         self.verticalHeader().hide()
+
 
 class FAddAverageDialog(QDialog):
     """
@@ -296,10 +287,10 @@ class FAddAverageDialog(QDialog):
     """
 
     def __init__(
-            self,
-            parent: FAverageBox = None,
-            window_title: str = "Add Average",
-            average_types: dict = BASE_MODEL_AVERAGES
+        self,
+        parent: FAverageBox = None,
+        window_title: str = "Add Average",
+        average_types: dict = BASE_MODEL_AVERAGES,
     ):
         super().__init__()
         self.parent = parent
@@ -321,9 +312,7 @@ class FAddAverageDialog(QDialog):
         self.ok_button = QDialogButtonBox.StandardButton.Ok
         self.cancel_button = QDialogButtonBox.StandardButton.Cancel
 
-        self.button_box = QDialogButtonBox(
-            self.ok_button | self.cancel_button
-        )
+        self.button_box = QDialogButtonBox(self.ok_button | self.cancel_button)
 
         self.layout.addRow("Type: ", self.type_combo)
         self.layout.addRow("Years: ", self.year_spin)
@@ -331,8 +320,8 @@ class FAddAverageDialog(QDialog):
         self.layout.addWidget(self.button_box)
         self.setLayout(self.layout)
 
-        self.button_box.rejected.connect(self.cancel_close) # noqa
-        self.button_box.accepted.connect(self.add_average) # noqa
+        self.button_box.rejected.connect(self.cancel_close)  # noqa
+        self.button_box.accepted.connect(self.add_average)  # noqa
 
     def cancel_close(self) -> None:
         """
@@ -343,15 +332,14 @@ class FAddAverageDialog(QDialog):
     def add_average(self) -> None:
 
         button_values = {
-            'label': self.avg_label.text(),
-            'avg_type': self.type_combo.currentText(),
-            'years': self.year_spin.value()}
+            "label": self.avg_label.text(),
+            "avg_type": self.type_combo.currentText(),
+            "years": self.year_spin.value(),
+        }
 
         self.parent.model.setData(
-            role=AddAverageRole,
-            value=button_values,
-            index=QModelIndex()
+            role=AddAverageRole, value=button_values, index=QModelIndex()
         )
 
-        self.parent.set_dimensions() # noqa
+        self.parent.set_dimensions()  # noqa
         self.close()

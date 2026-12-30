@@ -1,58 +1,44 @@
 from __future__ import annotations
 
+import typing
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtWidgets import (
+    QVBoxLayout,
+    QWidget,
+)
 
 from faslr.base_table import (
     FAbstractTableModel,
-    FTableView
+    FTableView,
 )
-
-from faslr.common.table import (
-    make_corner_button
-)
-
+from faslr.common.table import make_corner_button
 from faslr.style.triangle import RATIO_STYLE
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtWidgets import (
-    QVBoxLayout,
-    QWidget
-)
-
-import typing
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pandas import DataFrame
 
 
 class IndexMatrixModel(FAbstractTableModel):
-    def __init__(
-            self,
-            matrix: DataFrame = None
-    ):
+    def __init__(self, matrix: DataFrame = None):
         super().__init__()
 
-        if not (matrix is None):
-
+        if matrix is not None:
             self._data = matrix
 
         else:
-
             self._data = pd.DataFrame()
 
     def data(self, index: QModelIndex, role: int = ...) -> typing.Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
-            col = self._data.columns[index.column()]
 
             if np.isnan(value):
                 return ""
@@ -60,10 +46,7 @@ class IndexMatrixModel(FAbstractTableModel):
                 return RATIO_STYLE.format(value)
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> typing.Any:
 
         # section is the index of the column/row.
@@ -74,20 +57,15 @@ class IndexMatrixModel(FAbstractTableModel):
             if qt_orientation == Qt.Orientation.Vertical:
                 return str(self._data.index[p_int])
 
-    def setData(
-            self,
-            index: QModelIndex,
-            value: typing.Any,
-            role: int = ...
-    ) -> bool:
+    def setData(self, index: QModelIndex, value: typing.Any, role: int = ...) -> bool:
 
         if role == Qt.ItemDataRole.EditRole:
-
             self._data = value
 
         self.layoutChanged.emit()
 
         return True
+
 
 class IndexMatrixView(FTableView):
     def __init__(self):
@@ -95,11 +73,9 @@ class IndexMatrixView(FTableView):
 
         self.corner_btn = make_corner_button(parent=self)
 
+
 class IndexMatrixWidget(QWidget):
-    def __init__(
-            self,
-            matrix: DataFrame = None
-    ):
+    def __init__(self, matrix: DataFrame = None):
         super().__init__()
 
         self.matrix = matrix

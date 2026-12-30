@@ -4,28 +4,25 @@ Reprex that demonstrates the storage and retrieval of FASLR indexes in a QListVi
 
 import sys
 
+from PyQt6.QtGui import QStandardItemModel
+from PyQt6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QListView,
+    QWidget,
+)
+
 from faslr.demos.sample_db import set_sample_db
 from faslr.index import (
     FIndex,
-    FStandardIndexItem
-)
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QWidget,
-    QHBoxLayout,
-    QListView
-)
-
-from PyQt6.QtGui import (
-    QStandardItemModel,
-    QStandardItem
+    FStandardIndexItem,
 )
 
 set_sample_db()
 
 test_index = FIndex(from_id=1)
 test_index2 = FIndex(from_id=2)
+
 
 class TestWidget(QWidget):
     def __init__(self):
@@ -53,12 +50,10 @@ class TestWidget(QWidget):
 
         print(self.model.itemFromIndex(idx).findex.df)
 
+
 app = QApplication(sys.argv)
 
 test_widget = TestWidget()
 test_widget.show()
 
 app.exec()
-
-
-

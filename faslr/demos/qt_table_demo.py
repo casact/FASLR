@@ -2,15 +2,13 @@ import sys
 
 import numpy as np
 import pandas as pd
-
 from PyQt6.QtCore import (
     QAbstractTableModel,
-    Qt
+    Qt,
 )
-
 from PyQt6.QtWidgets import (
     QApplication,
-    QTableView
+    QTableView,
 )
 
 

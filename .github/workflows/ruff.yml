@@ -1,0 +1,21 @@
+name: Ruff
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.14"
+      - name: Check lint and imports
+        run: uv run --locked --only-group dev ruff check --output-format=github .
+      - name: Check formatting
+        run: uv run --locked --only-group dev ruff format --check .

@@ -1,20 +1,14 @@
 import os
 import sys
-
-from os.path import dirname
+from pathlib import Path
 from shutil import copyfile
 
-faslr_path = dirname(dirname(dirname(os.path.realpath(__file__))))
-sys.path.append(faslr_path)
+sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from faslr.constants import (
     CONFIG_PATH,
-    CONFIG_TEMPLATES_PATH
+    CONFIG_TEMPLATES_PATH,
 )
 
 if not os.path.exists(CONFIG_PATH):
-
-    copyfile(
-        src=CONFIG_TEMPLATES_PATH,
-        dst=CONFIG_PATH
-    )
+    copyfile(src=CONFIG_TEMPLATES_PATH, dst=CONFIG_PATH)
