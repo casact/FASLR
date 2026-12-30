@@ -38,7 +38,8 @@ uv sync --extra all
 ```
 
 To add a separate Linux application menu entry for this checkout, run
-`.venv/bin/python packaging/install_desktop.py`. See the
+`.venv/bin/python packaging/install_desktop.py`. To remove the entry,
+run `python3 packaging/uninstall_desktop.py`. See the
 [packaging guide](packaging/README.md) for launcher and settings locations.
 
 ## Supported Operating Systems

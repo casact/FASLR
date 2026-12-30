@@ -1,5 +1,9 @@
 # Linux packaging
 
+FASLR currently provides a per-user development launcher that runs from
+a source checkout. A system-wide Linux package is planned but is not yet
+available.
+
 ## Development launcher
 
 From the repository root, run these commands as your normal desktop user.
@@ -13,31 +17,34 @@ Open **FASLR (Development)** from your application menu, or run
 `.venv/bin/python -m faslr` from the repository root. The launcher uses
 the checkout directly. Restart the app to pick up source edits. Run the
 installer again if you move the checkout or change virtual environments.
-The original `scripts/install_desktop.py` path also works.
 
 The installer writes `com.faslr.FASLR.Devel.desktop` under
 `$XDG_DATA_HOME/applications` (default `~/.local/share/applications`).
-It backs up the previous `com.faslr.FASLR.desktop` as `.desktop.bak`
-only when the file matches the old launcher for this checkout and Python
-and the backup name is free. To uninstall the development launcher, remove
-only `com.faslr.FASLR.Devel.desktop` from that directory.
 
-## Keeping the two copies separate
+## Uninstall the development launcher
 
-| | Development checkout | Installed package |
+Run this from the same checkout as your normal desktop user.
+
+```sh
+python3 packaging/uninstall_desktop.py
+```
+
+This removes only the application menu entry for this checkout. It leaves
+the virtual environment, settings and databases in place. The script also
+works after you remove the virtual environment.
+
+## Planned system installation
+
+The planned system package will use a separate desktop ID and settings
+directory so you can run it alongside the development checkout.
+
+| | Development checkout | Future system installation |
 | --- | --- | --- |
 | Desktop ID | `com.faslr.FASLR.Devel` | `com.faslr.FASLR` |
 | X11 window class | `FASLR-Dev` | `FASLR` |
 | Settings | `faslr/faslr.ini` in the checkout | `$XDG_CONFIG_HOME/faslr/faslr.ini` |
 | Log | `faslr/faslr.log` in the checkout | `$XDG_STATE_HOME/faslr/faslr.log` |
 
-The installed package defaults to `~/.config` and `~/.local/state` for
-configuration and state. Each copy remembers its own startup database.
-Opening the same SQLite file in both copies still shares the underlying data.
-
-## Debian
-
-[Debian packaging notes](debian/README.md) and the existing package metadata
-live in `packaging/debian/`. In a disposable source tree for a Debian build,
-copy that directory to the build root as `debian/` before using Debian tools.
-The development installer does not build or install a Debian package.
+The planned defaults are `~/.config` for configuration and `~/.local/state`
+for logs. Each copy will remember its own startup database. Opening the
+same SQLite file in both copies will still share the underlying data.
