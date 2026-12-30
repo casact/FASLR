@@ -29,20 +29,17 @@ FASLR will support departments with multiple users, who will have the ability to
 
 Please refer to the document [CONTRIBUTING.md](https://github.com/casact/FASLR/blob/main/CONTRIBUTING.md) for the contributing guidelines.
 
-You can evaluate the working version of FASLR by executing the [__main__.py](https://github.com/casact/FASLR/blob/main/faslr/__main__.py) program in the [faslr](https://github.com/casact/FASLR/tree/main/faslr) directory:
+To run FASLR from a checkout, use the project virtual environment.
 
 ```shell
 cd FASLR
-python -m faslr
+uv sync --extra all
+.venv/bin/python -m faslr
 ```
 
-Alternatively, if you have a virtual environment set up:
-
-```shell
-cd FASLR
-source venv/bin/activate
-python -m faslr
-```
+To add a separate Linux application menu entry for this checkout, run
+`.venv/bin/python packaging/install_desktop.py`. See the
+[packaging guide](packaging/README.md) for launcher and settings locations.
 
 ## Supported Operating Systems
 
