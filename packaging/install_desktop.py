@@ -6,11 +6,10 @@ The launcher runs ``python -m faslr`` in this checkout, so source changes take
 effect the next time the application starts.
 """
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from textwrap import dedent
-
 
 ROOT = Path(__file__).resolve().parents[1]
 

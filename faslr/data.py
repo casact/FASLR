@@ -1,50 +1,13 @@
 from __future__ import annotations
 
-from chainladder import Triangle
 import datetime as dt
+from typing import TYPE_CHECKING, Any
+
 import numpy as np
 import pandas as pd
-
-from faslr.analysis import AnalysisTab
-
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.connection import (
-    FaslrConnection
-)
-
-import faslr.core as core
-
-from faslr.constants import (
-    DEVELOPMENT_FIELDS,
-    GRAINS,
-    ICONS_PATH,
-    LOSS_FIELDS,
-    ORIGIN_FIELDS,
-    QT_FILEPATH_OPTION,
-    SAMPLE_DIALOG_PATH
-)
-
-from faslr.utilities import open_item_tab
-
-from faslr.schema import (
-    ProjectViewTable,
-    ProjectViewData
-)
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtGui import (
-    QAction,
-    QIcon
-)
-
+from chainladder import Triangle
+from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtGui import QAction, QIcon
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialogButtonBox,
@@ -61,25 +24,37 @@ from PyQt6.QtWidgets import (
     QTabWidget,
     QTextEdit,
     QVBoxLayout,
-    QWidget
+    QWidget,
 )
 
-from typing import (
-    Any,
-    TYPE_CHECKING
+import faslr.core as core
+from faslr.analysis import AnalysisTab
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.connection import FaslrConnection
+from faslr.constants import (
+    DEVELOPMENT_FIELDS,
+    GRAINS,
+    ICONS_PATH,
+    LOSS_FIELDS,
+    ORIGIN_FIELDS,
+    QT_FILEPATH_OPTION,
+    SAMPLE_DIALOG_PATH,
 )
+from faslr.schema import ProjectViewData, ProjectViewTable
+from faslr.utilities import open_item_tab
 
 if TYPE_CHECKING:  # pragma no cover
-    from faslr.__main__ import MainWindow
     from pandas import DataFrame
+
+    from faslr.__main__ import MainWindow
 
 # Starting contents of data preview when no files have been uploaded yet
 dummy_df = pd.DataFrame(
     data={
-        'A': [np.nan, np.nan, np.nan],
-        'B': [np.nan, np.nan, np.nan],
-        'C': [np.nan, np.nan, np.nan],
-        'D': [np.nan, np.nan, np.nan]
+        'A': [np.nan, np.nan, np.nan,],
+        'B': [np.nan, np.nan, np.nan,],
+        'C': [np.nan, np.nan, np.nan,],
+        'D': [np.nan, np.nan, np.nan,]
     }
 )
 
@@ -186,7 +161,7 @@ class DataPane(QWidget):
             name,
             desc,
             created,
-            modified
+            modified,
         ]
 
         self.data_model.add_record(record=test_record)
@@ -224,7 +199,7 @@ class DataPane(QWidget):
             'accident_year',
             'calendar_year',
             'paid_loss',
-            'reported_loss'
+            'reported_loss',
         ]
 
         data['view_id'] = view_id
@@ -861,7 +836,7 @@ class ProjectDataModel(FAbstractTableModel):
             'Name',
             'Description',
             'Created',
-            'Modified'
+            'Modified',
         ]
 
         def read_sql(fc: FaslrConnection) -> DataFrame:
@@ -877,7 +852,7 @@ class ProjectDataModel(FAbstractTableModel):
                     'name',
                     'description',
                     'created',
-                    'modified'
+                    'modified',
                 ]
             ]
             df_res.columns = column_list
@@ -998,14 +973,14 @@ class ProjectDataView(FTableView):
             'Accident Year',
             'Calendar Year',
             'Paid Loss',
-            'Reported Loss'
+            'Reported Loss',
         ]
 
         triangle = Triangle(
             data=df,
             origin='Accident Year',
             development='Calendar Year',
-            columns=['Paid Loss', 'Reported Loss'],
+            columns=['Paid Loss', 'Reported Loss',],
             cumulative=True
         )
 

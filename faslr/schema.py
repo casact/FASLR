@@ -1,18 +1,15 @@
 from datetime import datetime
-from sqlalchemy.orm import declarative_base
+
 from sqlalchemy import (
     Boolean,
     Column,
-    Float,
     DateTime,
-    Integer,
+    Float,
     ForeignKey,
+    Integer,
     String,
 )
-
-from sqlalchemy.orm import (
-    relationship
-)
+from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 

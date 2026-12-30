@@ -1,6 +1,5 @@
 from faslr.connection import FaslrConnection
 from faslr.constants import DEFAULT_DIALOG_PATH
-
 from faslr.utilities import set_sqlite_pragma
 
 

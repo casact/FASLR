@@ -1,7 +1,8 @@
 import sys
 
-from faslr.methods.development import DevelopmentTab
 from PyQt6.QtWidgets import QApplication
+
+from faslr.methods.development import DevelopmentTab
 from faslr.utilities.sample import load_sample
 
 test = load_sample("us_industry_auto")

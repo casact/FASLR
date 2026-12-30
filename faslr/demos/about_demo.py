@@ -3,11 +3,9 @@ Demo for the About dialog box.
 """
 import sys
 
-from faslr.about import AboutDialog
+from PyQt6.QtWidgets import QApplication
 
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.about import AboutDialog
 
 app = QApplication(sys.argv)
 

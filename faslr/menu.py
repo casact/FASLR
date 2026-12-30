@@ -4,11 +4,14 @@ Contains the menu bar of the main window i.e., the horizontal bar that has stuff
 from __future__ import annotations
 
 import webbrowser
+from typing import TYPE_CHECKING
 
+from PyQt6.QtWidgets import QMenu, QMenuBar
+
+import faslr.core as core
 from faslr.about import AboutDialog
-
+from faslr.common.menu import MenuAction
 from faslr.connection import ConnectionDialog
-
 from faslr.constants import (
     CONFIG_PATH,
     DISCUSSIONS_URL,
@@ -16,25 +19,11 @@ from faslr.constants import (
     GITHUB_URL,
     ICONS_PATH,
     ISSUES_URL,
-    OCTICONS_PATH
+    OCTICONS_PATH,
 )
-
-from faslr.common.menu import MenuAction
-
-import faslr.core as core
-
 from faslr.engine import EngineDialog
-
 from faslr.project import ProjectDialog
-
 from faslr.settings import SettingsDialog
-
-from PyQt6.QtWidgets import (
-    QMenu,
-    QMenuBar
-)
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # pragma no coverage
     from faslr.__main__ import MainWindow

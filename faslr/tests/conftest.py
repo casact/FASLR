@@ -1,13 +1,10 @@
 import os
-import pytest
 import shutil
-
-from faslr.constants import (
-    CONFIG_TEMPLATES_PATH,
-    DEFAULT_DIALOG_PATH
-)
-
 from pathlib import Path
+
+import pytest
+
+from faslr.constants import CONFIG_TEMPLATES_PATH, DEFAULT_DIALOG_PATH
 
 
 @pytest.fixture()

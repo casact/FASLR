@@ -9,7 +9,4 @@
 #     AnalysisTab
 # )
 
-from faslr.project import (
-    ProjectDialog,
-    ProjectTreeView
-)
+from faslr.project import ProjectDialog, ProjectTreeView

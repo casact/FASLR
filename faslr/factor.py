@@ -1,45 +1,12 @@
+from typing import Any
+
 import chainladder as cl
 import numpy as np
 import pandas as pd
-
-from chainladder import (
-    Triangle
-)
-
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.constants import (
-    LDF_AVERAGES,
-    TEMP_LDF_LIST
-)
-
-from faslr.style.factor import (
-    FACTOR_VIEW_QSS
-)
-
-from faslr.utilities import df_set_false
-
+from chainladder import Triangle
 from pandas import DataFrame
-
-from PyQt6.QtCore import (
-    QAbstractTableModel,
-    QModelIndex,
-    Qt,
-    QSize,
-    QVariant
-)
-
-from PyQt6.QtGui import (
-    QAction,
-    QColor,
-    QFont,
-    QKeyEvent,
-    QKeySequence
-)
-
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QSize, Qt, QVariant
+from PyQt6.QtGui import QAction, QColor, QFont, QKeyEvent, QKeySequence
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QComboBox,
@@ -58,16 +25,18 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.constants import LDF_AVERAGES, TEMP_LDF_LIST
+from faslr.style.factor import FACTOR_VIEW_QSS
 from faslr.style.triangle import (
     BLANK_TEXT,
     EXCL_FACTOR_COLOR,
     LOWER_DIAG_COLOR_LIGHT,
     MAIN_TRIANGLE_COLOR,
     RATIO_STYLE,
-    VALUE_STYLE
+    VALUE_STYLE,
 )
-
-from typing import Any
+from faslr.utilities import df_set_false
 
 
 class FactorModel(FAbstractTableModel):
@@ -352,7 +321,7 @@ class FactorModel(FAbstractTableModel):
             if i == 0:
                 factor_frame = factor_row
             else:
-                factor_frame = pd.concat([factor_frame, factor_row])
+                factor_frame = pd.concat([factor_frame, factor_row,])
 
         self.factor_frame = factor_frame
 
@@ -384,8 +353,8 @@ class FactorModel(FAbstractTableModel):
         # ratios["To Ult"] = np.nan
         ratios[""] = np.nan
 
-        ratios = pd.concat([ratios, ultimate_frame], axis=1)
-        ratios.columns = [*ratios.columns[:-1], "Ultimate Loss"]
+        ratios = pd.concat([ratios, ultimate_frame,], axis=1)
+        ratios.columns = [*ratios.columns[:-1], "Ultimate Loss",]
 
         self.selected_spacer_row = self.triangle_spacer_row + self.num_ldf_types
         self.selected_row_num = self.selected_spacer_row + 1
@@ -399,7 +368,7 @@ class FactorModel(FAbstractTableModel):
             factor_frame,
             blank_row,
             self.selected_row,
-            self.cdf_row
+            self.cdf_row,
         ])
 
         # noinspection PyUnresolvedReferences
@@ -727,13 +696,13 @@ class LDFAverageModel(QAbstractTableModel):
         """
 
         df = pd.DataFrame(
-            data=[[None, label, avg_type, str(years)]],
+            data=[[None, label, avg_type, str(years),]],
             columns=self._data.columns
         )
 
         index = QModelIndex()
 
-        self._data = pd.concat([self._data, df])
+        self._data = pd.concat([self._data, df,])
         self.parent.ldf_types = self._data
 
         self.dataChanged.emit(index, index) # noqa

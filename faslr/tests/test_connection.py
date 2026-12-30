@@ -1,40 +1,22 @@
 import os
+from pathlib import Path
+
 import pytest
-
-from faslr.connection import (
-    ConnectionDialog,
-    FaslrConnection,
-    connect_db
-)
-
-from faslr.constants import (
-    DB_NOT_FOUND_TEXT,
-)
-
-from faslr.core import get_startup_db_path
-
-from faslr.constants import DEFAULT_DIALOG_PATH
-
-from faslr.__main__ import MainWindow
-
+from pynput.keyboard import Controller, Key
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtWidgets import QApplication
+from pytestqt.qtbot import QtBot
 from sqlalchemy.engine import Engine
 from sqlalchemy.engine.base import Connection
 from sqlalchemy.orm.session import Session
 
-
-from pathlib import Path
-
-from pynput.keyboard import (
-    Controller,
-    Key
+from faslr.__main__ import MainWindow
+from faslr.connection import ConnectionDialog, FaslrConnection, connect_db
+from faslr.constants import (
+    DB_NOT_FOUND_TEXT,
+    DEFAULT_DIALOG_PATH,
 )
-
-from PyQt6.QtCore import QTimer, Qt
-
-from PyQt6.QtWidgets import QApplication
-
-from pytestqt.qtbot import QtBot
-
+from faslr.core import get_startup_db_path
 
 sample_db_path = DEFAULT_DIALOG_PATH + '/sample.db'
 

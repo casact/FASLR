@@ -1,11 +1,7 @@
 import sys
 
-from PyQt6.QtWidgets import (
-    QApplication,
-    QCommonStyle,
-    QMessageBox,
-    QWidget
-)
+from PyQt6.QtWidgets import QApplication, QWidget
+
 app = QApplication(sys.argv)
 
 test = QWidget()

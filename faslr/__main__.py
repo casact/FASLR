@@ -5,13 +5,26 @@ import logging
 import os
 import platform
 import sys
+from shutil import copyfile
 
-from faslr.analysis import AnalysisTab
-
-from faslr.connection import (
-    populate_project_tree
+from PyQt6.QtCore import QEvent, Qt, QThreadPool
+from PyQt6.QtGui import QGuiApplication, QIcon
+from PyQt6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QMainWindow,
+    QMenu,
+    QSplitter,
+    QStatusBar,
+    QSystemTrayIcon,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
+import faslr.core as core
+from faslr.analysis import AnalysisTab
+from faslr.connection import populate_project_tree
 from faslr.constants import (
     APPLICATION_NAME,
     CONFIG_PATH,
@@ -19,57 +32,18 @@ from faslr.constants import (
     DESKTOP_FILE_NAME,
     DISPLAY_NAME,
     ICONS_PATH,
-    LOG_PATH
+    LOG_PATH,
 )
-
-import faslr.core as core
-
 from faslr.desktop import sync_launcher_icon
-
-from faslr.menu import (
-    MainMenuBar
-)
-
-from faslr.project import (
-    ProjectModel,
-    ProjectTreeView
-)
-
+from faslr.menu import MainMenuBar
+from faslr.project import ProjectModel, ProjectTreeView
 from faslr.style.main import (
     MAIN_WINDOW_BACKGROUND_COLOR_DARK,
     MAIN_WINDOW_BACKGROUND_COLOR_LIGHT,
     MAIN_WINDOW_HEIGHT,
+    MAIN_WINDOW_TITLE,
     MAIN_WINDOW_WIDTH,
-    MAIN_WINDOW_TITLE
 )
-
-from PyQt6.QtCore import (
-    QEvent,
-    Qt,
-    QThreadPool
-)
-
-from PyQt6.QtGui import (
-    QGuiApplication,
-    QIcon,
-    QPalette
-)
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QMainWindow,
-    QMenu,
-    QSplitter,
-    QStatusBar,
-    QSystemTrayIcon,
-    QHBoxLayout,
-    QVBoxLayout,
-    QTabWidget,
-    QWidget
-)
-
-from shutil import copyfile
-
 from faslr.utilities.sample import load_sample
 
 
@@ -150,7 +124,7 @@ class MainWindow(QMainWindow):
 
         splitter.addWidget(self.analysis_pane)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([125, 150])
+        splitter.setSizes([125, 150,])
 
         self.body_layout.addWidget(splitter)
         self.body_container = QWidget()

@@ -1,29 +1,12 @@
 import pytest
-
-from faslr.__main__ import (
-    MainWindow
-)
+from pynput.keyboard import Controller, Key
+from PyQt6.QtCore import QPoint, Qt, QTimer
+from PyQt6.QtWidgets import QApplication, QTabWidget
+from pytestqt.qtbot import QtBot
 
 import faslr.core as core
-from faslr.data import (
-    DataPane,
-    DataImportWizard
-)
-
-from pynput.keyboard import (
-    Key,
-    Controller
-)
-
-from PyQt6.QtCore import (
-    Qt,
-    QTimer,
-    QPoint
-)
-
-from PyQt6.QtWidgets import QApplication, QTabWidget
-
-from pytestqt.qtbot import QtBot
+from faslr.__main__ import MainWindow
+from faslr.data import DataImportWizard, DataPane
 
 
 @pytest.fixture()
@@ -67,7 +50,7 @@ def data_pane(
 def data_pane_w_main(
         qtbot: QtBot,
         f_core
-) -> [DataPane, QTabWidget]:
+) -> [DataPane, QTabWidget,]:
     """
     Fixture to initialize a DataPane attached to a MainWindow.
 
@@ -99,7 +82,7 @@ def us_auto_loaded(
         qtbot: QtBot,
         f_core,
         data_pane_w_main: DataPane
-) -> [DataPane, DataImportWizard]:
+) -> [DataPane, DataImportWizard,]:
     """
     Fixture to use a DataPane with some preview data already loaded, the us_auto_steady_state example data. This is
     prior to any actual uploading to the database.
@@ -203,7 +186,7 @@ def test_data_pane_w_reject(
 def test_data_pane_w_accept(
         qtbot: QtBot,
         f_core,
-        us_auto_loaded: [DataPane, DataImportWizard]
+        us_auto_loaded: [DataPane, DataImportWizard,]
 ) -> None:
     """
     Tests loading sample data into the database.
@@ -285,7 +268,7 @@ def test_data_pane_w_no_name(
 
 def test_clear_contents(
         qtbot: QtBot,
-        us_auto_loaded: [DataPane, DataImportWizard]
+        us_auto_loaded: [DataPane, DataImportWizard,]
 ) -> None:
     """
     Test clearing both the arguments tab and triangle preview of the DataImportWizard.
@@ -320,7 +303,7 @@ def test_clear_contents(
 
 
 def test_cumulative_checked(
-        us_auto_loaded: [DataPane, DataImportWizard]
+        us_auto_loaded: [DataPane, DataImportWizard,]
 ) -> None:
     """
     Test triangle preview features when incremental radio button is checked.

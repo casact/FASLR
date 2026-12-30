@@ -1,30 +1,27 @@
 """
 Boilerplate code for writing demos.
 """
-import chainladder as cl
-import pandas as pd
 import sys
 
+import chainladder as cl
+import pandas as pd
+from PyQt6.QtWidgets import QApplication
+
 from faslr.demos.sample_db import set_sample_db
-from faslr.utilities.sample import auto_bi_olep
-from faslr.utilities import load_sample
-
 from faslr.methods.bornhuetter import BornhuetterWidget
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.utilities import load_sample
+from faslr.utilities.sample import auto_bi_olep
 
 set_sample_db()
 
 averages = pd.DataFrame(
     data=[
-        [True, "7-year Straight", "Straight", "7"],
-        [False, "7-year Excl. High/Low", "Medial", '7'],
-        [False, "3-year Straight", "Straight",  "3"],
-        [False, "5-year Straight", "Straight", "5"],
+        [True, "7-year Straight", "Straight", "7",],
+        [False, "7-year Excl. High/Low", "Medial", '7',],
+        [False, "3-year Straight", "Straight",  "3",],
+        [False, "5-year Straight", "Straight", "5",],
     ],
-    columns=["Selected", "Label", "Type", "Number of Years"]
+    columns=["Selected", "Label", "Type", "Number of Years",]
 )
 
 
@@ -42,7 +39,7 @@ paid_ult = cl.Chainladder().fit(paid_ult)
 app = QApplication(sys.argv)
 
 bh_widget = BornhuetterWidget(
-    triangles=[reported_ult, paid_ult],
+    triangles=[reported_ult, paid_ult,],
     premium=auto_bi_olep,
     averages=averages
 )

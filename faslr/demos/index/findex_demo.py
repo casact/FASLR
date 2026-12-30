@@ -2,7 +2,6 @@
 Demo of the FIndex class. Initializes an FIndex object from the first index in the sample database.
 """
 from faslr.demos.sample_db import set_sample_db
-
 from faslr.index import FIndex
 
 set_sample_db()
@@ -18,7 +17,7 @@ ult_claims = [
     78497,
     65239,
     62960,
-    61262
+    61262,
 ]
 
 earned_premium = [
@@ -32,7 +31,7 @@ earned_premium = [
     138151,
     107578,
     62438,
-    47797
+    47797,
 ]
 
 prem_trend = FIndex(from_id=1)

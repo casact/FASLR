@@ -2,33 +2,23 @@
 Module that contains base classes for ratio selections, e.g., development factor or a priori loss ratio selections.
 """
 from __future__ import annotations
-import numpy as np
-import pandas as pd
 
 from typing import TYPE_CHECKING
 
+import numpy as np
+import pandas as pd
+
 if TYPE_CHECKING:
-    from pandas import DataFrame
     from typing import Any
 
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
+    from pandas import DataFrame
 
+from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+
+from faslr.base_table import FAbstractTableModel, FTableView
 from faslr.common.table import make_corner_button
 from faslr.model.average import FAverageBox
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtWidgets import (
-    QPushButton,
-    QWidget,
-    QVBoxLayout
-)
 
 
 class FRatioSelectionWidget(QWidget):
@@ -114,7 +104,6 @@ class FRatioSelectionModel(FAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole:
 
             value = self._data.iloc[index.row(), index.column()]
-            col = self._data.columns[index.column()]
 
             # if np.isnan(value):
             #     return ""
@@ -140,7 +129,7 @@ class FRatioSelectionModel(FAbstractTableModel):
 
         res = pd.concat([
             self.ratio_frame,
-            self.selected_row
+            self.selected_row,
         ])
 
         return res

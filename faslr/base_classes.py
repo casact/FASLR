@@ -1,10 +1,10 @@
 from PyQt6.QtWidgets import (
     QComboBox,
+    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
-    QDoubleSpinBox,
     QSpinBox,
-    QWidget
+    QWidget,
 )
 
 

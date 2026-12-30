@@ -1,23 +1,12 @@
-import chainladder as cl
 import sys
 
-from faslr.demos.sample_db import set_sample_db
-
-from faslr.methods import (
-    ExpectedLossWidget
-)
-
+import chainladder as cl
 import pandas as pd
+from PyQt6.QtWidgets import QApplication
 
-from faslr.utilities import (
-    load_sample,
-    table_from_tri,
-    auto_bi_olep
-)
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.demos.sample_db import set_sample_db
+from faslr.methods import ExpectedLossWidget
+from faslr.utilities import auto_bi_olep, load_sample
 
 set_sample_db()
 
@@ -25,12 +14,12 @@ app = QApplication(sys.argv)
 
 averages = pd.DataFrame(
     data=[
-        [True, "7-year Straight", "Straight", "7"],
-        [False, "7-year Excl. High/Low", "Medial", '7'],
-        [False, "3-year Straight", "Straight",  "3"],
-        [False, "5-year Straight", "Straight", "5"],
+        [True, "7-year Straight", "Straight", "7",],
+        [False, "7-year Excl. High/Low", "Medial", '7',],
+        [False, "3-year Straight", "Straight",  "3",],
+        [False, "5-year Straight", "Straight", "5",],
     ],
-    columns=["Selected", "Label", "Type", "Number of Years"]
+    columns=["Selected", "Label", "Type", "Number of Years",]
 )
 
 
@@ -47,7 +36,7 @@ paid_ult = cl.Chainladder().fit(paid_ult)
 
 
 widget = ExpectedLossWidget(
-    triangles=[reported_ult, paid_ult],
+    triangles=[reported_ult, paid_ult,],
     premium=auto_bi_olep,
     averages=averages
 )

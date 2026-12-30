@@ -1,11 +1,8 @@
 import chainladder as cl
 import pandas as pd
+from PyQt6.QtWidgets import QWidget
 
 from faslr.utilities.sample import load_sample
-
-from PyQt6.QtWidgets import (
-    QWidget
-)
 
 tri_auto = load_sample('us_industry_auto')
 
@@ -72,7 +69,7 @@ ultimate_exhibit = pd.concat(
         paid_cdf,
         reported_cdf,
         reported_ultimate,
-        paid_ultimate
+        paid_ultimate,
     ],
     axis=1
 )
@@ -87,7 +84,7 @@ columns = [
     'Reported CDF',
     'Paid CDF',
     'Reported Ultimate Claims',
-    'Paid Ultimate Claims'
+    'Paid Ultimate Claims',
 ]
 
 ultimate_exhibit.columns = columns

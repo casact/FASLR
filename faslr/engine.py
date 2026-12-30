@@ -1,10 +1,4 @@
-from PyQt6.QtWidgets import (
-    QDialog,
-    QButtonGroup,
-    QRadioButton,
-    QWidget,
-    QVBoxLayout
-)
+from PyQt6.QtWidgets import QDialog, QRadioButton, QVBoxLayout
 
 
 class EngineDialog(QDialog):
@@ -32,7 +26,7 @@ class EngineDialog(QDialog):
         for btn in [
             chainladder_python_btn,
             chainladder_r_btn,
-            trellis_btn
+            trellis_btn,
         ]:
             self.layout.addWidget(btn)
 

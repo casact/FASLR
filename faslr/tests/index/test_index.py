@@ -1,41 +1,21 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import chainladder as cl
 import pandas as pd
 import pytest
+from PyQt6.QtCore import Qt
+from pytestqt.qtbot import QtBot
 
 import faslr.core as core
-from faslr.index import (
-    calculate_index_factors,
-    IndexInventory
-)
-
-from faslr.methods.expected_loss import (
-    ExpectedLossWidget
-)
-
+from faslr.index import IndexInventory, calculate_index_factors
+from faslr.methods.expected_loss import ExpectedLossWidget
 from faslr.utilities import (
     load_sample,
     subset_dict,
 )
-
 from faslr.utilities.sample import tort_index
-
-from pynput.keyboard import (
-    Controller,
-    Key
-)
-
-from PyQt6.QtCore import (
-    Qt,
-    QTimer
-)
-
-from PyQt6.QtWidgets import QApplication
-
-from pytestqt.qtbot import QtBot
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pandas import DataFrame
@@ -71,7 +51,7 @@ def df_tort_index(
 
     sub_tort = subset_dict(
         input_dict=input_idx,
-        keys=['Origin', 'Change']
+        keys=['Origin', 'Change',]
     )
 
     # These are the expected factors to be calculated.
@@ -84,7 +64,7 @@ def df_tort_index(
         1,
         1,
         1,
-        1
+        1,
     ]
 
     df_res = pd.DataFrame(sub_tort)
@@ -114,7 +94,7 @@ def expected_loss(
     paid_ult = cl.Chainladder().fit(paid_dev)
 
     widget = ExpectedLossWidget(
-        triangles=[reported_ult, paid_ult]
+        triangles=[reported_ult, paid_ult,]
     )
 
     qtbot.addWidget(widget)
@@ -169,7 +149,7 @@ def test_calculate_index_factors(
     df_idx = pd.DataFrame(
         subset_dict(
             input_dict=tort_index,
-            keys=['Origin', 'Change']
+            keys=['Origin', 'Change',]
         )
     )
 

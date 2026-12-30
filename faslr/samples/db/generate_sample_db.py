@@ -2,38 +2,31 @@
 
 import os
 import sys
-from os.path import dirname
-faslr_path = dirname(dirname(dirname(dirname(os.path.realpath(__file__)))))
-sys.path.append(faslr_path)
+from pathlib import Path
 
-import faslr.utilities # noqa
+sys.path.append(str(Path(__file__).resolve().parents[3]))
+
+from uuid import uuid4
+
 import pandas as pd
 import sqlalchemy as sa
+from sqlalchemy.orm import sessionmaker
 
+import faslr.utilities  # noqa: F401
 from faslr import schema
-
 from faslr.constants import SAMPLE_DB_NAME
-
 from faslr.schema import (
     CountryTable,
     IndexTable,
     IndexValuesTable,
-    LocationTable,
-    StateTable,
     LOBTable,
+    LocationTable,
     ProjectTable,
+    ProjectViewData,
     ProjectViewTable,
-    ProjectViewData
+    StateTable,
 )
-
-from faslr.utilities.sample import (
-    XYZ_RATE_INDEX,
-    XYZ_TREND_INDEX,
-    XYZ_TORT_INDEX
-)
-
-from sqlalchemy.orm import sessionmaker
-from uuid import uuid4
+from faslr.utilities.sample import XYZ_RATE_INDEX, XYZ_TORT_INDEX, XYZ_TREND_INDEX
 
 db_name = SAMPLE_DB_NAME
 
@@ -119,7 +112,7 @@ df_steady_state.columns = [
             'accident_year',
             'calendar_year',
             'paid_loss',
-            'reported_loss'
+            'reported_loss',
 ]
 
 df_steady_state['view_id'] = project_view.view_id
@@ -163,7 +156,7 @@ def insert_index(
 indexes_to_add = [
     XYZ_RATE_INDEX,
     XYZ_TREND_INDEX,
-    XYZ_TORT_INDEX
+    XYZ_TORT_INDEX,
 ]
 
 for index in indexes_to_add:

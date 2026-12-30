@@ -1,11 +1,9 @@
 import sys
 
+from PyQt6.QtWidgets import QApplication, QTabWidget
+
 from faslr.analysis import AnalysisTab
 from faslr.utilities.sample import load_sample
-from PyQt6.QtWidgets import (
-    QApplication,
-    QTabWidget
-)
 
 auto = load_sample('us_industry_auto')
 xyz = load_sample('uspp_incr_case')

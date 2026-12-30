@@ -1,31 +1,13 @@
 import pytest
-
-from faslr.__main__ import (
-    MainWindow
-)
-
-from faslr.connection import populate_project_tree
+from pynput.keyboard import Controller, Key
+from PyQt6.QtCore import QPoint, QTimer
+from PyQt6.QtWidgets import QApplication
+from pytestqt.qtbot import QtBot
 
 import faslr.core as core
-
-from faslr.project import (
-    ProjectDialog,
-    ProjectTreeView
-)
-
-from pynput.keyboard import (
-    Controller,
-    Key
-)
-
-from PyQt6.QtCore import (
-    QPoint,
-    QTimer
-)
-
-from PyQt6.QtWidgets import QApplication
-
-from pytestqt.qtbot import QtBot
+from faslr.__main__ import MainWindow
+from faslr.connection import populate_project_tree
+from faslr.project import ProjectDialog, ProjectTreeView
 
 
 @pytest.fixture()

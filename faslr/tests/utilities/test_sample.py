@@ -1,4 +1,5 @@
 import pytest
+
 from faslr.utilities.sample import load_sample
 
 

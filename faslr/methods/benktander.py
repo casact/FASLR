@@ -3,60 +3,35 @@ Classes for the Benktander method.
 """
 from __future__ import annotations
 
-import numpy as np
-import pandas as pd
-
-from faslr.common.model import (
-    FAbstractTableModel,
-    FTableView
-)
-
 from functools import partial
-
-from faslr.grid_header import GridTableView
-
-from faslr.model import (
-    FIBNRModel,
-    FIBNRWidget,
-    FModelIndex,
-    FModelWidget
-)
-
-from faslr.methods.expected_loss import (
-    ExpectedLossAprioriWidget,
-    ExpectedLossRatioWidget
-)
-
-from faslr.style.triangle import (
-    PERCENT_STYLE,
-    RATIO_STYLE,
-    VALUE_STYLE
-)
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtWidgets import (
-    QLabel,
-    QSpinBox,
-    QHBoxLayout,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget
-)
-
 from typing import TYPE_CHECKING
 
+import numpy as np
+import pandas as pd
+from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QSpinBox,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from faslr.common.model import FAbstractTableModel
+from faslr.grid_header import GridTableView
+from faslr.methods.expected_loss import (
+    ExpectedLossAprioriWidget,
+    ExpectedLossRatioWidget,
+)
+from faslr.model import FIBNRModel, FIBNRWidget, FModelIndex, FModelWidget
+from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE, VALUE_STYLE
+
 if TYPE_CHECKING:
+    from typing import Any, List, Optional
+
     from chainladder import Chainladder
     from pandas import DataFrame
-    from typing import (
-        Any,
-        List,
-        Optional
-    )
 
 class BenktanderWidget(FModelWidget):
     """
@@ -371,12 +346,12 @@ class BenktanderAprioriModel(FAbstractTableModel):
             elif col in [
                 'Selected Loss Ratio',
                 '% Unreported',
-                '% Unpaid'
+                '% Unpaid',
             ]:
                 return PERCENT_STYLE.format(value)
             elif col in [
                 'Reported CDF',
-                'Paid CDF'
+                'Paid CDF',
             ]:
                 return RATIO_STYLE.format(value)
             else:
@@ -638,12 +613,12 @@ class BenktanderIBNRModel(FIBNRModel):
                 return ""
             elif col in [
                 '% Unreported',
-                '% Unpaid'
+                '% Unpaid',
             ]:
                 return PERCENT_STYLE.format(value)
             elif col in [
                 'Reported CDF',
-                'Paid CDF'
+                'Paid CDF',
             ]:
                 return RATIO_STYLE.format(value)
             else:

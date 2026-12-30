@@ -1,8 +1,5 @@
 from PyQt6.QtGui import QStandardItemModel
-
-from PyQt6.QtWidgets import (
-    QTreeView
-)
+from PyQt6.QtWidgets import QTreeView
 
 
 class ModelIndexView(QTreeView):

@@ -2,16 +2,8 @@ import sys
 
 import numpy as np
 import pandas as pd
-
-from PyQt6.QtCore import (
-    QAbstractTableModel,
-    Qt
-)
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QTableView
-)
+from PyQt6.QtCore import QAbstractTableModel, Qt
+from PyQt6.QtWidgets import QApplication, QTableView
 
 
 class DemoModel(QAbstractTableModel):

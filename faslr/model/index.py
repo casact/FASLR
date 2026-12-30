@@ -3,27 +3,11 @@ Defines the FModelIndex widget, used to add trends into a loss model, along with
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pandas as pd
-
-from faslr.common import (
-    AddRemoveButtonWidget
-)
-
-from faslr.index import (
-    IndexInventory,
-    IndexMatrixModel,
-    IndexMatrixView,
-    IndexTableModel,
-    IndexTableView
-)
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    Qt
-)
-
+from PyQt6.QtCore import QModelIndex, Qt
 from PyQt6.QtGui import QStandardItemModel
-
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
@@ -32,17 +16,22 @@ from PyQt6.QtWidgets import (
     QSplitter,
     QTabWidget,
     QVBoxLayout,
-    QWidget
+    QWidget,
 )
 
-from typing import TYPE_CHECKING
+from faslr.common import AddRemoveButtonWidget
+from faslr.index import (
+    IndexInventory,
+    IndexMatrixModel,
+    IndexMatrixView,
+    IndexTableModel,
+    IndexTableView,
+)
 
 if TYPE_CHECKING:
+    from typing import Literal, Optional
+
     from faslr.model import FModelWidget
-    from typing import (
-        Literal,
-        Optional
-    )
 
 class FModelIndex(QWidget):
     def __init__(
@@ -137,7 +126,7 @@ class IndexSelector(QWidget):
 
         for widget in [
             self.premium_indexes,
-            self.loss_indexes
+            self.loss_indexes,
         ]:
             self.layout.addWidget(widget)
 
@@ -242,7 +231,7 @@ class IndexListView(QWidget):
 
         for widget in [
             self.header,
-            self.index_view
+            self.index_view,
         ]:
             self.layout.addWidget(widget)
 
@@ -292,7 +281,7 @@ class IndexListView(QWidget):
         if idx_count == 0:
 
             # Remove values from index preview.
-            empty_idx = pd.DataFrame(columns=['Origin', 'Change', 'Factor'])
+            empty_idx = pd.DataFrame(columns=['Origin', 'Change', 'Factor',])
             self.parent.parent.index_model.setData(
                 index=QModelIndex(),
                 role=Qt.ItemDataRole.EditRole,

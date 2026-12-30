@@ -1,21 +1,11 @@
 import sys
 
-from faslr.analysis import (
-    AnalysisTab,
-    MackCriticalSpinBox,
-    MackValuationModel
-)
-
-from faslr.constants import (
-    MACK_VALUATION_CRITICAL
-)
-
-from faslr.utilities.sample import load_sample
-from PyQt6.QtWidgets import (
-    QDoubleSpinBox
-)
 from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtWidgets import QApplication
+
+from faslr.analysis import AnalysisTab, MackCriticalSpinBox, MackValuationModel
+from faslr.constants import MACK_VALUATION_CRITICAL
+from faslr.utilities.sample import load_sample
 
 app = QApplication(sys.argv)
 
@@ -58,6 +48,7 @@ def test_analysis_single_column(qtbot) -> None:
     auto_tab = AnalysisTab(
         triangle=auto
     )
+    qtbot.addWidget(auto_tab)
 
 
 def test_mack_valuation_model(qtbot) -> None:
@@ -75,7 +66,6 @@ def test_mack_valuation_model(qtbot) -> None:
 
     role_test = mack.data(mack.index(0, 0), role=Qt.ItemDataRole.BackgroundRole)
 
-    mack._data.iloc[0, 0]
-
     assert value_test == 'Pass'
+    assert role_test is None
 

@@ -1,25 +1,16 @@
 from __future__ import annotations
 
-import pytest
-
-from faslr.__main__ import MainWindow
-import faslr.core as core
-
-from faslr.menu import (
-    open_documentation,
-    open_issue,
-    open_github,
-    open_discussions
-)
-
-from PyQt6.QtCore import Qt, QTimer
-
-from PyQt6.QtWidgets import QApplication
-
-from pytestqt.qtbot import QtBot
-from pytest_mock import MockFixture
-
 from typing import TYPE_CHECKING
+
+import pytest
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtWidgets import QApplication
+from pytest_mock import MockFixture
+from pytestqt.qtbot import QtBot
+
+import faslr.core as core
+from faslr.__main__ import MainWindow
+from faslr.menu import open_discussions, open_documentation, open_github, open_issue
 
 if TYPE_CHECKING:
     from faslr.connection import ConnectionDialog

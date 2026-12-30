@@ -1,21 +1,15 @@
 from __future__ import annotations
 
 import os
-
-from PyQt6.QtCore import Qt
-
-from PyQt6.QtGui import (
-    QAction,
-    QGuiApplication,
-    QKeySequence,
-    QIcon
-)
-
 from typing import TYPE_CHECKING
 
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence
+
 if TYPE_CHECKING:
-    from PyQt6.QtWidgets import QMenuBar
     from typing import Callable
+
+    from PyQt6.QtWidgets import QMenuBar
 
 
 class MenuAction(QAction):

@@ -1,6 +1,5 @@
-from faslr.utilities.queries import delete_country
-
 from faslr.connection import FaslrConnection
+from faslr.utilities.queries import delete_country
 
 
 def test_delete_country(sample_db: str) -> None:

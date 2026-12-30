@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-import numpy as np
+
 
 def draw_stick_figure(ax, x=.5, y=.5, radius=.03, quote=None, color='k', lw=2, xytext=(0, 20)):
     """
@@ -11,23 +11,23 @@ def draw_stick_figure(ax, x=.5, y=.5, radius=.03, quote=None, color='k', lw=2, x
     ax.add_patch(head)
 
     # draw the body
-    body = plt.Line2D([x, x], [y - radius, y - (radius * 4)],
+    body = plt.Line2D([x, x,], [y - radius, y - (radius * 4),],
                       color=color, lw=lw, transform=ax.transAxes)
     ax.add_line(body)
 
     # draw the arms
-    arm1 = plt.Line2D([x, x + (radius)], [y - (radius * 1.5), y - (radius * 5)],
+    arm1 = plt.Line2D([x, x + (radius),], [y - (radius * 1.5), y - (radius * 5),],
                       color=color, lw=lw, transform=ax.transAxes)
     ax.add_line(arm1)
-    arm2 = plt.Line2D([x, x - (radius * .8)], [y - (radius * 1.5), y - (radius * 5)],
+    arm2 = plt.Line2D([x, x - (radius * .8),], [y - (radius * 1.5), y - (radius * 5),],
                       color=color, lw=lw, transform=ax.transAxes)
     ax.add_line(arm2)
 
     # draw the legs
-    leg1 = plt.Line2D([x, x + (radius)], [y - (radius * 4), y - (radius * 8)],
+    leg1 = plt.Line2D([x, x + (radius),], [y - (radius * 4), y - (radius * 8),],
                       color=color, lw=lw, transform=ax.transAxes)
     ax.add_line(leg1)
-    leg2 = plt.Line2D([x, x - (radius * .5)], [y - (radius * 4), y - (radius * 8)],
+    leg2 = plt.Line2D([x, x - (radius * .5),], [y - (radius * 4), y - (radius * 8),],
                       color=color, lw=lw, transform=ax.transAxes)
     ax.add_line(leg2)
 

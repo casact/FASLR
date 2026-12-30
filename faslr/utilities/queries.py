@@ -1,8 +1,6 @@
-from faslr.schema import (
-    LocationTable
-)
-
 from sqlalchemy.orm import Session
+
+from faslr.schema import LocationTable
 
 
 def delete_country(

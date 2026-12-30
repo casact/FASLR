@@ -1,28 +1,19 @@
 import chainladder as cl
 import pytest
+from pynput.keyboard import Controller
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QStandardItemModel
+from PyQt6.QtWidgets import QApplication, QListView
+from pytestqt.qtbot import QtBot
 
 from faslr.exhibit import (
     ExhibitBuilder,
     ExhibitGroupDialog,
     ExhibitInputListModel,
     ExhibitOutputTreeView,
-    RenameColumnDialog
+    RenameColumnDialog,
 )
 from faslr.utilities.sample import load_sample
-
-from PyQt6.QtCore import QAbstractListModel, Qt, QTimer
-from PyQt6.QtGui import QStandardItemModel
-from PyQt6.QtWidgets import (
-    QApplication,
-    QListView
-)
-
-from pynput.keyboard import (
-    Controller,
-    Key
-)
-
-from pytestqt.qtbot import QtBot
 
 
 @pytest.fixture()
@@ -39,7 +30,7 @@ def exhibit_builder(qtbot: QtBot) -> ExhibitBuilder:
     cl_reported = cl.Chainladder().fit(reported_dev)
 
     exhibit_builder = ExhibitBuilder(
-        triangles=[cl_paid, cl_reported]
+        triangles=[cl_paid, cl_reported,]
     )
 
     qtbot.addWidget(exhibit_builder)

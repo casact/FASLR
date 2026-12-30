@@ -1,18 +1,9 @@
 import sys
 
-from faslr.triangle_model import (
-    TriangleModel,
-    TriangleView
-)
+from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
 
+from faslr.triangle_model import TriangleModel, TriangleView
 from faslr.utilities.sample import load_sample
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QWidget,
-    QVBoxLayout
-)
-
 
 app = QApplication(sys.argv)
 

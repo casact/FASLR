@@ -13,6 +13,7 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 
 import sys
+
 sys.path.append('..')
 from faslr.constants.general import BUILD_VERSION # noqa
 
@@ -61,7 +62,7 @@ master_doc = 'index'
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store',]
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = None
@@ -99,7 +100,7 @@ html_theme_options = {
             "url": "https://app.gitter.im/#/room/#faslr:gitter.im",
             "icon": "fa-brands fa-gitter",
             "type": "fontawesome"
-        }
+        },
     ],
     "external_links": [
         {

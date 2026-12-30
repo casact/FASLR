@@ -1,16 +1,10 @@
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QFont, QGuiApplication, QStandardItem
+
 from faslr.style.project import (
     DEFAULT_PROJECT_FONT,
     PROJECT_ITEM_TEXT_DARK,
-    PROJECT_ITEM_TEXT_LIGHT
-)
-
-from PyQt6.QtCore import Qt
-
-from PyQt6.QtGui import (
-    QColor,
-    QFont,
-    QGuiApplication,
-    QStandardItem
+    PROJECT_ITEM_TEXT_LIGHT,
 )
 
 

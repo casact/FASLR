@@ -1,22 +1,5 @@
-from faslr.common.icon import InfoIcon
-
-from faslr.constants import (
-    BUILD_VERSION,
-    CURRENT_BRANCH,
-    CURRENT_COMMIT,
-    CURRENT_COMMIT_LONG,
-    ICONS_PATH,
-    OCTICONS_PATH
-)
-
-from PyQt6.QtCore import (
-    Qt
-)
-
-from PyQt6.QtGui import (
-    QGuiApplication, QPalette, QColor
-)
-
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -24,7 +7,17 @@ from PyQt6.QtWidgets import (
     QLabel,
     QStyle,
     QVBoxLayout,
-    QWidget
+    QWidget,
+)
+
+from faslr.common.icon import InfoIcon
+from faslr.constants import (
+    BUILD_VERSION,
+    CURRENT_BRANCH,
+    CURRENT_COMMIT,
+    CURRENT_COMMIT_LONG,
+    ICONS_PATH,
+    OCTICONS_PATH,
 )
 
 

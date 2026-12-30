@@ -23,16 +23,17 @@
 
 from faslr.schema import (
     CountryTable,
-    LocationTable,
-    StateTable,
-    LOBTable,
-    ProjectTable,
-    UserTable,
-    ProjectViewTable,
-    ProjectViewData,
     IndexTable,
-    IndexValuesTable
+    IndexValuesTable,
+    LOBTable,
+    LocationTable,
+    ProjectTable,
+    ProjectViewData,
+    ProjectViewTable,
+    StateTable,
+    UserTable,
 )
+
 
 def test_country_table() -> None:
     country_table = CountryTable()

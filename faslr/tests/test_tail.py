@@ -1,13 +1,8 @@
-import pytest
 import chainladder as cl
-
-from faslr.tail import (
-    TailPane,
-    TailTableModel,
-    TailTableView
-)
-
+import pytest
 from pytestqt.qtbot import QtBot
+
+from faslr.tail import TailPane, TailTableModel, TailTableView
 
 
 @pytest.fixture()

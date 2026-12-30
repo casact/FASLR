@@ -2,7 +2,7 @@ TIME_FIELDS = [
     'ACCIDENT YEAR',
     'POLICY YEAR',
     'CALENDAR YEAR',
-    'REPORT YEAR'
+    'REPORT YEAR',
 ]
 
 LOSS_FIELDS = [
@@ -11,7 +11,7 @@ LOSS_FIELDS = [
     'CASE RESERVES',
     'CASE INCURRED',
     'PAID CLAIMS',
-    'REPORTED CLAIMS'
+    'REPORTED CLAIMS',
 ]
 
 ORIGIN_FIELDS = [
@@ -26,5 +26,5 @@ GRAINS = [
     'Annual',
     'Semi-Annual',
     'Quarterly',
-    'Monthly'
+    'Monthly',
 ]

@@ -2,12 +2,8 @@
 Contains the classes that define the tab displaying country-level information.
 """
 
-from PyQt6.QtWidgets import (
-    QGroupBox,
-    QLabel,
-    QWidget,
-    QVBoxLayout
-)
+from PyQt6.QtWidgets import QGroupBox, QLabel, QVBoxLayout, QWidget
+
 
 class CountryTab(QWidget):
     """

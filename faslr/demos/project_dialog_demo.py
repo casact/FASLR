@@ -3,11 +3,9 @@ Boilerplate code for writing demos.
 """
 import sys
 
-from faslr.project import ProjectDialog
+from PyQt6.QtWidgets import QApplication
 
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.project import ProjectDialog
 
 app = QApplication(sys.argv)
 

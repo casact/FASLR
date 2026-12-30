@@ -3,28 +3,21 @@ Module containing widget used to display ultimate losses and IBNR.
 """
 from __future__ import annotations
 
-import numpy as np
-
-from faslr.base_table import FAbstractTableModel, FTableView
-
-from faslr.style.triangle import (
-    PERCENT_STYLE,
-    VALUE_STYLE
-)
-
-from PyQt6.QtCore import Qt
-
-from PyQt6.QtWidgets import (
-    QWidget,
-    QVBoxLayout
-)
-
 from typing import TYPE_CHECKING
 
+import numpy as np
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QVBoxLayout, QWidget
+
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.style.triangle import PERCENT_STYLE, VALUE_STYLE
+
 if TYPE_CHECKING:
-    from pandas import DataFrame
-    from faslr.model import FModelWidget
     from typing import Any
+
+    from pandas import DataFrame
+
+    from faslr.model import FModelWidget
 
 class FIBNRWidget(QWidget):
     """

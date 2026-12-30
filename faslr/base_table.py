@@ -5,22 +5,17 @@ import csv
 import io
 
 import pandas as pd
-
-from faslr.common.table import make_corner_button
-
-from PyQt6.QtCore import (
-    QAbstractTableModel,
-    QEvent
-)
-
+from PyQt6.QtCore import QAbstractTableModel, QEvent
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QApplication,
     QStyle,
     QStyleOptionHeader,
     QStylePainter,
-    QTableView
+    QTableView,
 )
+
+from faslr.common.table import make_corner_button
 
 
 class FAbstractTableModel(QAbstractTableModel):

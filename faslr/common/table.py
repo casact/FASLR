@@ -1,28 +1,20 @@
 from __future__ import annotations
 
-from faslr.style.table import (
-    corner_button_qss
-)
-
 from typing import TYPE_CHECKING
+
+from faslr.style.table import corner_button_qss
 
 if TYPE_CHECKING:
     from faslr.base_table import FTableView
 
-from PyQt6.QtCore import (
-    QObject,
-    QSize,
-    Qt
-)
-
+from PyQt6.QtCore import QObject, QSize, Qt
 from PyQt6.QtGui import QGuiApplication
-
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QLabel,
     QStyle,
     QStyleOptionHeader,
-    QVBoxLayout
+    QVBoxLayout,
 )
 
 

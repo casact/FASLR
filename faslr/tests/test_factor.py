@@ -1,23 +1,14 @@
-import sys
 
 import pytest
-
-from faslr.factor import AddLDFDialog
-from faslr.methods.development import DevelopmentTab, LDFAverageBox
-from faslr.style.triangle import (
-    LOWER_DIAG_COLOR_LIGHT,
-    EXCL_FACTOR_COLOR,
-    MAIN_TRIANGLE_COLOR
-)
+from pynput.keyboard import Controller, Key
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication
-from faslr.utilities.sample import load_sample
-
-from pynput.keyboard import (
-    Controller,
-    Key
-)
 from pytestqt.qtbot import QtBot
+
+from faslr.factor import AddLDFDialog
+from faslr.methods.development import DevelopmentTab
+from faslr.style.triangle import LOWER_DIAG_COLOR_LIGHT, MAIN_TRIANGLE_COLOR
+from faslr.utilities.sample import load_sample
 
 
 @pytest.fixture()
@@ -164,8 +155,6 @@ def test_add_ldf_average(qtbot: QtBot, development_tab: DevelopmentTab) -> None:
 def test_add_ldf_cancel(qtbot: QtBot, development_tab: DevelopmentTab) -> None:
 
     def handle_add_avg_box():
-
-        keyboard = Controller()
 
         dialog: AddLDFDialog = QApplication.activeWindow()
 

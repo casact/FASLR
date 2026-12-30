@@ -1,9 +1,9 @@
 """The checkout launcher and a packaged FASLR can coexist."""
-from pathlib import Path
 import runpy
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 from PyQt6.QtCore import Qt
 
@@ -11,7 +11,6 @@ from faslr.__main__ import MainWindow
 from faslr.constants import general
 from faslr.desktop import sync_launcher_icon
 from faslr.style.main import MAIN_WINDOW_TITLE
-
 
 ROOT = Path(general.REPO_PATH)
 

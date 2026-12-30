@@ -3,14 +3,9 @@ Boilerplate code for writing demos.
 """
 import sys
 
-from faslr.project import (
-    ProjectTreeView,
-    ProjectModel
-)
+from PyQt6.QtWidgets import QApplication
 
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.project import ProjectModel, ProjectTreeView
 
 app = QApplication(sys.argv)
 

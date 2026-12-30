@@ -1,12 +1,8 @@
 """Test FASLR's application, window, and system tray icons."""
 
 import pytest
-
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (
-    QApplication,
-    QSystemTrayIcon
-)
+from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
 
 from faslr.__main__ import MainWindow
 

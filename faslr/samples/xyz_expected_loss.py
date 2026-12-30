@@ -13,7 +13,7 @@ XYZ_SAMPLE_YEARS = [
     2005,
     2006,
     2007,
-    2008
+    2008,
 ]
 
 XYZ_RATE_CHANGES = [
@@ -27,7 +27,7 @@ XYZ_RATE_CHANGES = [
     .15,
     .10,
     -.2,
-    -.2
+    -.2,
 ]
 
 XYZ_RATE_INDEX = {
@@ -48,7 +48,7 @@ XYZ_TORT_CHANGES = [
     0,
     - (1 - .67 / .75),
     -.25,
-    0
+    0,
 ]
 
 XYZ_TORT_INDEX = {

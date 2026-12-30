@@ -3,57 +3,34 @@ Contains base model classes from which the various loss models (development, los
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pandas as pd
-
-from faslr.model import FModelWidget
-from faslr.utilities.style_parser import parse_styler
-
-from PyQt6.QtGui import (
-    QKeyEvent,
-    QKeySequence
-)
-
-from PyQt6.QtCore import Qt
-
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.constants import (
-    SelectAverageRole,
-    UpdateIndexRole
-)
-
-from faslr.common.table import make_corner_button
-
-from faslr.model.average import FAverageBox
-
-from PyQt6.QtCore import (
-    QModelIndex
-)
-
+from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtGui import QKeyEvent, QKeySequence
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
     QHBoxLayout,
     QPushButton,
     QVBoxLayout,
-    QWidget
+    QWidget,
 )
 
-from typing import TYPE_CHECKING
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.common.table import make_corner_button
+from faslr.constants import SelectAverageRole, UpdateIndexRole
+from faslr.model import FModelWidget
+from faslr.model.average import FAverageBox
 
 if TYPE_CHECKING:
     import typing
-    from faslr.model import FIBNRModel
+    from typing import Any, Optional
+
     from pandas import DataFrame
     from PyQt6.QtCore import QAbstractItemModel
-    from typing import (
-        Any,
-        Optional
-    )
+
 
 class FSelectionModel(FAbstractTableModel):
     """
@@ -189,7 +166,7 @@ class FSelectionModel(FAbstractTableModel):
             section_header_row,
             self.average_frame,
             spacer_row,
-            self.selected_ratios_row
+            self.selected_ratios_row,
         ])
 
         self.dataChanged.emit(index, index)
@@ -235,7 +212,7 @@ class FSelectionModel(FAbstractTableModel):
             if i == 0:
                 average_frame = average_row
             else:
-                average_frame = pd.concat([average_frame, average_row])
+                average_frame = pd.concat([average_frame, average_row,])
 
         return average_frame
 
@@ -349,7 +326,7 @@ class FSelectionModel(FAbstractTableModel):
         DataFrame containing subset of available averages that are included in the model.
         """
         if self.average_types is not None:
-            return self.average_types[self.average_types['Selected'] == True].copy()
+            return self.average_types[self.average_types['Selected'].eq(True)].copy()
         else:
             return None
 

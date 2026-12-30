@@ -1,11 +1,9 @@
-import chainladder as cl
 import sys
 
+import chainladder as cl
 from PyQt6.QtWidgets import QApplication
 
-from faslr.tail import (
-    TailPane
-)
+from faslr.tail import TailPane
 
 # triangle = cl.load_sample('genins')
 triangle = cl.load_sample('quarterly')['paid']

@@ -1,23 +1,12 @@
 import sys
 
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QStandardItem, QStandardItemModel
+from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
+
 from faslr.grid_header import (
     GridTableView,
 )
-
-from PyQt6.QtCore import Qt
-
-from PyQt6.QtGui import (
-    QStandardItem,
-    QStandardItemModel
-)
-
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QVBoxLayout,
-    QWidget
-)
-
 
 app = QApplication(sys.argv)
 

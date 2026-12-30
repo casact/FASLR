@@ -1,9 +1,6 @@
 import chainladder as cl
 
-from faslr.utilities.accessors import (
-    get_column
-)
-
+from faslr.utilities.accessors import get_column
 
 input_tri = cl.load_sample('clrd')
 column_expectation = input_tri[input_tri['LOB'] == 'othliab']['IncurLoss']

@@ -2,12 +2,7 @@ import chainladder as cl
 import pandas as pd
 
 from faslr.tests import ASSET_PATH
-
-from faslr.utilities import (
-    load_sample,
-    fetch_cdf,
-    table_from_tri
-)
+from faslr.utilities import fetch_cdf, load_sample, table_from_tri
 
 xyz_tri = load_sample('xyz')['Paid Claims']
 xyz_cl = cl.Chainladder().fit(xyz_tri)
@@ -30,7 +25,7 @@ cdf_expectation = [
     2.0189769769664645,
     3.1485562512146967,
     6.599904730643697,
-    24.852455153667517
+    24.852455153667517,
 ]
 
 def test_table_from_tri():

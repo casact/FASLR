@@ -1,76 +1,33 @@
 from __future__ import annotations
 
 import typing
+from typing import TYPE_CHECKING, Any, List
 
 import numpy as np
 import pandas as pd
+from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtWidgets import QLabel, QTabWidget, QVBoxLayout, QWidget
 
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.common.model import (
-    FModelView,
-    FSelectionModelWidget,
-    FSelectionModel
-)
-
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.common.model import FModelView, FSelectionModel, FSelectionModelWidget
 from faslr.constants import UpdateIndexRole
-
 from faslr.grid_header import GridTableView
-
 from faslr.index import FIndex
-
-from faslr.model import (
-    FModelWidget,
-    FModelIndex,
-    FIBNRModel,
-    FIBNRWidget
-)
-
-from faslr.style.triangle import (
-    RATIO_STYLE,
-    PERCENT_STYLE,
-    VALUE_STYLE
-)
-
+from faslr.model import FIBNRModel, FIBNRWidget, FModelIndex, FModelWidget
+from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE, VALUE_STYLE
 from faslr.utilities import (
     fetch_cdf,
     fetch_latest_diagonal,
     fetch_origin,
-    fetch_ultimate
-)
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtWidgets import (
-    QLabel,
-    QTabWidget,
-    QWidget,
-    QVBoxLayout
-)
-
-from typing import (
-    Any,
-    List,
-    TYPE_CHECKING
+    fetch_ultimate,
 )
 
 if TYPE_CHECKING:
+    from typing import Literal, Optional
+
     from chainladder import Chainladder
     from numpy.typing import ArrayLike
-    from pandas import (
-        DataFrame,
-        Series
-    )
-    from typing import (
-        Literal,
-        Optional
-    )
+    from pandas import DataFrame, Series
 
 class ExpectedLossAprioriModel(FAbstractTableModel):
     """
@@ -139,14 +96,14 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
                 'Reported Ultimate',
                 'Paid Ultimate',
                 'Initial Selected',
-                'On-Level Earned Premium'
+                'On-Level Earned Premium',
             ]:
 
                 display_value = VALUE_STYLE.format(value)
 
             elif colname in [
                     'Reported CDF',
-                    'Paid CDF'
+                    'Paid CDF',
             ]:
 
                 display_value = RATIO_STYLE.format(value)

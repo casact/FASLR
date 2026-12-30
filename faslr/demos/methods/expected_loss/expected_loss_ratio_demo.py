@@ -1,17 +1,14 @@
 """
 Boilerplate code for writing demos.
 """
-import pandas as pd
 import sys
+
+import pandas as pd
+from PyQt6.QtWidgets import QApplication
 
 from faslr.demos.sample_db import set_sample_db
 from faslr.index import FIndex
-from faslr.methods.expected_loss import (
-    ExpectedLossRatioWidget
-)
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.methods.expected_loss import ExpectedLossRatioWidget
 
 set_sample_db()
 
@@ -26,7 +23,7 @@ origin = [
     2005,
     2006,
     2007,
-    2008
+    2008,
 ]
 
 ult_claims = [
@@ -40,7 +37,7 @@ ult_claims = [
     78497,
     65239,
     62960,
-    61262
+    61262,
 ]
 
 earned_premium = [
@@ -54,7 +51,7 @@ earned_premium = [
     138151,
     107578,
     62438,
-    47797
+    47797,
 ]
 
 prem_trend = FIndex(from_id=1)
@@ -63,12 +60,12 @@ tort_reform = FIndex(from_id=3)
 
 averages = pd.DataFrame(
     data=[
-        [True, "7-year Straight", "Straight", "7"],
-        [False, "7-year Excl. High/Low", "Medial", '7'],
-        [False, "3-year Straight", "Straight",  "3"],
-        [False, "5-year Straight", "Straight", "5"],
+        [True, "7-year Straight", "Straight", "7",],
+        [False, "7-year Excl. High/Low", "Medial", '7',],
+        [False, "3-year Straight", "Straight",  "3",],
+        [False, "5-year Straight", "Straight", "5",],
     ],
-    columns=["Selected", "Label", "Type", "Number of Years"]
+    columns=["Selected", "Label", "Type", "Number of Years",]
 )
 
 

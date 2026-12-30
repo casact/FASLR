@@ -1,17 +1,17 @@
+import os
+
 import chainladder as cl
 import pandas as pd
-import os
 from chainladder import Triangle
 
 from faslr.samples.xyz_expected_loss import (
-    XYZ_RATE_CHANGES,
-    XYZ_RATE_INDEX,
-    XYZ_SAMPLE_YEARS,
-    XYZ_TREND_INDEX,
-    XYZ_TORT_CHANGES,
-    XYZ_TORT_INDEX
+    XYZ_RATE_CHANGES as XYZ_RATE_CHANGES,
+    XYZ_RATE_INDEX as XYZ_RATE_INDEX,
+    XYZ_SAMPLE_YEARS as XYZ_SAMPLE_YEARS,
+    XYZ_TORT_CHANGES as XYZ_TORT_CHANGES,
+    XYZ_TORT_INDEX as XYZ_TORT_INDEX,
+    XYZ_TREND_INDEX as XYZ_TREND_INDEX,
 )
-
 
 samples = {
     'mack97': 'mack_1997.csv',
@@ -34,7 +34,7 @@ auto_bi_olep = [
     138151,
     107578,
     62438,
-    47797
+    47797,
 ]
 
 tort_index = {
@@ -51,7 +51,7 @@ tort_index = {
         2005,
         2006,
         2007,
-        2008
+        2008,
     ],
     'Change': [
         0,
@@ -62,7 +62,7 @@ tort_index = {
         -.25,
         0,
         0,
-        0
+        0,
     ]
 }
 
@@ -80,7 +80,7 @@ ppa_loss_trend = {
         2005,
         2006,
         2007,
-        2008
+        2008,
     ],
     'Change': [.145 for x in range(9)]
 }
@@ -99,7 +99,7 @@ ppa_premium_trend = {
         2005,
         2006,
         2007,
-        2008
+        2008,
     ],
     'Change': [.05 for x in range(9)]
 }
@@ -129,7 +129,7 @@ def load_sample(
             data=df_csv,
             origin='Accident Year',
             development='Calendar Year',
-            columns=['Paid Claims', 'Reported Claims'],
+            columns=['Paid Claims', 'Reported Claims',],
             cumulative=True
         )
     else:

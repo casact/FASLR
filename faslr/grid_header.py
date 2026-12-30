@@ -7,44 +7,20 @@ Class and method names will be in CamelCase to be consistent with those in PyQt.
 """
 from __future__ import annotations
 
-from PyQt6.QtGui import QPalette
+from typing import Any
+
+from PyQt6 import QtCore, QtGui
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QRect, QSize, Qt
+from PyQt6.QtWidgets import QHeaderView, QStyle, QStyleOptionHeader
 
 from faslr.base_table import FTableView
-from faslr.common.table import make_corner_button
-
 from faslr.constants import (
     ColumnSpanRole,
     RemoveCellLabelRole,
-    RowSpanRole,
+    RemoveColumnSpanRole,
     RemoveRowSpanRole,
-    RemoveColumnSpanRole
+    RowSpanRole,
 )
-
-from PyQt6.QtCore import (
-    QAbstractTableModel,
-    QModelIndex,
-    QRect,
-    QSize,
-    Qt
-)
-
-from PyQt6.QtWidgets import (
-    QHeaderView,
-    QStyle,
-    QStyleOptionHeader,
-    QTableView
-)
-
-from PyQt6 import QtGui
-from PyQt6 import QtCore
-
-from typing import (
-    Any,
-    TYPE_CHECKING
-)
-
-if TYPE_CHECKING: # pragma no coverage
-    from faslr.base_table import FTableView
 
 
 class TableHeaderItem:
@@ -265,7 +241,7 @@ class GridTableHeaderView(QHeaderView):
             orientation: Qt.Orientation,
             rows: int,
             columns: int,
-            parent: [FTableView, GridTableView] = None,
+            parent: [FTableView, GridTableView,] = None,
             base_section_height: int = 20,
             base_section_width: int = 50
     ):
@@ -677,19 +653,12 @@ class GridTableHeaderView(QHeaderView):
             if colSpanIdx.isValid():
                 colSpanFrom = colSpanIdx.column()
                 colSpanCnt = colSpanIdx.data(ColumnSpanRole)
-                colSpanTo = colSpanFrom + colSpanCnt - 1
                 size.setWidth(self.columnSpanSize(colSpanIdx.row(), colSpanFrom, colSpanCnt))
-
-                # if self.orientation() == Qt.Orientation.Vertical:
-                #     i = colSpanTo
 
             if rowSpanIdx.isValid():
                 rowSpanFrom = rowSpanIdx.row()
                 rowSpanCnt = rowSpanIdx.data(RowSpanRole)
-                rowSpanTo = rowSpanFrom + rowSpanCnt - 1
                 size.setHeight(self.rowSpanSize(rowSpanIdx.column(), rowSpanFrom, rowSpanCnt))
-                # if self.orientation() == Qt.Orientation.Horizontal:
-                #     i = rowSpanTo
 
             i += 1
         return size

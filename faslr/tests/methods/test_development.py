@@ -1,13 +1,10 @@
-import sys
 
 import pytest
+from PyQt6.QtCore import Qt
+from pytestqt.qtbot import QtBot
 
 from faslr.methods.development import DevelopmentTab
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication
 from faslr.utilities.sample import load_sample
-
-from pytestqt.qtbot import QtBot
 
 
 @pytest.fixture()

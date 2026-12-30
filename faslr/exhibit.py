@@ -3,45 +3,12 @@ Model-view classes for displaying the results of reserve studies.
 """
 from __future__ import annotations
 
-import pandas as pd
 import typing
+from typing import TYPE_CHECKING, List
 
-from faslr.base_table import (
-    FAbstractTableModel
-)
-
-from faslr.constants import (
-    AddColumnRole,
-    ColumnGroupRole,
-    ExhibitColumnRole,
-    ICONS_PATH,
-    ColumnSwapRole,
-    ColumnRotateRole
-)
-
-from faslr.grid_header import (
-    GridTableHeaderView,
-    GridTableView
-)
-
-from faslr.style.triangle import (
-    VALUE_STYLE,
-    RATIO_STYLE
-)
-
-from PyQt6.QtCore import (
-    QAbstractListModel,
-    QItemSelectionModel,
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtGui import (
-    QIcon,
-    QStandardItem,
-    QStandardItemModel
-)
-
+import pandas as pd
+from PyQt6.QtCore import QAbstractListModel, QItemSelectionModel, QModelIndex, Qt
+from PyQt6.QtGui import QIcon, QStandardItem, QStandardItemModel
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -50,23 +17,28 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QVBoxLayout,
     QListView,
     QPushButton,
     QTabWidget,
     QTreeView,
-    QWidget
+    QVBoxLayout,
+    QWidget,
 )
 
-from typing import (
-    List,
-    TYPE_CHECKING
+from faslr.base_table import FAbstractTableModel
+from faslr.constants import (
+    ICONS_PATH,
+    AddColumnRole,
+    ColumnGroupRole,
+    ColumnRotateRole,
+    ColumnSwapRole,
+    ExhibitColumnRole,
 )
+from faslr.grid_header import GridTableHeaderView, GridTableView
+from faslr.style.triangle import RATIO_STYLE, VALUE_STYLE
 
 if TYPE_CHECKING:  # pragma no coverage
-    from chainladder import (
-        Chainladder
-    )
+    from chainladder import Chainladder
 
 
 # Mapping of columns to their displayed versions, values incorporate things like newlines.
@@ -111,14 +83,14 @@ class ExhibitModel(FAbstractTableModel):
                 'Paid Claims',
                 'Reported Claims',
                 'Ultimate Paid Claims',
-                'Ultimate Reported Claims'
+                'Ultimate Reported Claims',
             ]:
                 display_value = VALUE_STYLE.format(value)
 
             # Development factors displayed with decimal points.
             elif colname in [
                 'Paid Claims CDF',
-                'Reported Claims CDF'
+                'Reported Claims CDF',
             ]:
                 display_value = RATIO_STYLE.format(value)
             else:
@@ -136,7 +108,7 @@ class ExhibitModel(FAbstractTableModel):
                 'Ultimate Paid Claims',
                 'Ultimate Reported Claims',
                 'Paid Claims CDF',
-                'Reported Claims CDF'
+                'Reported Claims CDF',
             ]:
                 return Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
             else:
@@ -412,8 +384,8 @@ class ExhibitView(GridTableView):
     def swap_columns(
             self,
             index: QModelIndex,
-            item_prior: [ExhibitOutputTreeItem, QStandardItem],
-            item: [ExhibitOutputTreeItem, QStandardItem]
+            item_prior: [ExhibitOutputTreeItem, QStandardItem,],
+            item: [ExhibitOutputTreeItem, QStandardItem,]
     ) -> None:
 
         self.model().setData(
@@ -552,12 +524,12 @@ class ExhibitView(GridTableView):
     def rotate_columns(
             self,
             direction: str,
-            item: [ExhibitOutputTreeItem, QStandardItem] = None
+            item: [ExhibitOutputTreeItem, QStandardItem,] = None
     ) -> None:
 
         if direction not in [
             'left',
-            'right'
+            'right',
         ]:
             raise ValueError(
                 'Invalid direction supplied. Valid values are "right" or "left".'
@@ -1205,7 +1177,7 @@ class ExhibitInputButtonBox(QWidget):
 
         for btn in [
             self.add_column_btn,
-            self.remove_column_btn
+            self.remove_column_btn,
         ]:
             self.layout.addWidget(
                 btn,
@@ -1254,7 +1226,7 @@ class ExhibitOutputButtonBox(QWidget):
             self.col_dwn_btn,
             self.add_link_btn,
             self.remove_link_btn,
-            self.col_rename_btn
+            self.col_rename_btn,
         ]:
             self.layout.addWidget(
                 widget,
@@ -1393,13 +1365,13 @@ def fetch_column_data(
         data = x.origin.to_frame().index.astype(str).tolist()
     elif colname == 'Age':
         data = list(x.development.sort_values(ascending=False))
-    elif colname in ['Reported Claims', 'Paid Claims']:
+    elif colname in ['Reported Claims', 'Paid Claims',]:
         data = list(x.latest_diagonal.to_frame().iloc[:, 0])
-    elif colname in ['Reported Claims CDF', 'Paid Claims CDF']:
+    elif colname in ['Reported Claims CDF', 'Paid Claims CDF',]:
         data = list(x.latest_diagonal.cdf_.to_frame().iloc[:, ].values.flatten())
         data.pop()
         data.reverse()
-    elif colname in ['Ultimate Reported Claims', 'Ultimate Paid Claims']:
+    elif colname in ['Ultimate Reported Claims', 'Ultimate Paid Claims',]:
         data = list(triangle.ultimate_.to_frame().iloc[:, 0])
     else:
         raise ValueError("Invalid column name specified.")
@@ -1423,7 +1395,7 @@ def get_column_listing(
 
 
 def find_column_position(
-        item: [ExhibitOutputTreeItem, QStandardItem]
+        item: [ExhibitOutputTreeItem, QStandardItem,]
 ) -> int:
     """
     Given an item from the output tree, returns the corresponding column position in the exhibit preview.
@@ -1446,7 +1418,7 @@ def find_column_position(
 
 
 def get_item_labels(
-        item: [ExhibitOutputTreeItem, QStandardItem]
+        item: [ExhibitOutputTreeItem, QStandardItem,]
 ) -> list:
     """
     Extracts the exhibit column labels given an item from the corresponding

@@ -4,19 +4,10 @@ want to add an LDF Average to a model (such as 3 yr. weighted average).
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Optional
+
 import pandas as pd
-
-from faslr.constants import (
-    AddAverageRole,
-    BASE_MODEL_AVERAGES
-)
-
-from PyQt6.QtCore import (
-    QAbstractTableModel,
-    QModelIndex,
-    Qt
-)
-
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -26,20 +17,15 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableView,
-    QVBoxLayout
+    QVBoxLayout,
 )
 
-from typing import (
-    Optional,
-    TYPE_CHECKING
-)
+from faslr.constants import BASE_MODEL_AVERAGES, AddAverageRole
 
 if TYPE_CHECKING:
     from pandas import DataFrame
-    from faslr.common.model import (
-        FSelectionModelToolbox,
-        FSelectionModelWidget
-    )
+
+    from faslr.common.model import FSelectionModelToolbox, FSelectionModelWidget
 
 class FAverageBox(QDialog):
     """
@@ -264,11 +250,11 @@ class FAverageModel(QAbstractTableModel):
         elif role == AddAverageRole:
 
             df = pd.DataFrame(
-                data=[[None, value['label'], value['avg_type'], str(value['years'])]],
+                data=[[None, value['label'], value['avg_type'], str(value['years']),]],
                 columns=self._data.columns
             )
 
-            self._data = pd.concat([self._data, df])
+            self._data = pd.concat([self._data, df,])
             self.dataChanged.emit(index, index)
             self.layoutChanged.emit()
             return True

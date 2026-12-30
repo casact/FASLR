@@ -1,22 +1,9 @@
 from chainladder import Triangle
-
-from faslr.factor import (
-    LDFAverageBox,
-    FactorModel,
-    FactorView
-)
-
-from faslr.utilities.style_parser import parse_styler
-
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QCheckBox, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
-from PyQt6.QtWidgets import (
-    QCheckBox,
-    QHBoxLayout,
-    QPushButton,
-    QWidget,
-    QVBoxLayout
-)
+from faslr.factor import FactorModel, FactorView, LDFAverageBox
+from faslr.utilities.style_parser import parse_styler
 
 
 class DevelopmentTab(QWidget):

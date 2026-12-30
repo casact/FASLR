@@ -1,16 +1,11 @@
 from .index import (
-    calculate_index_factors,
     FIndex,
     FStandardIndexItem,
-    IndexTableView,
-    IndexTableModel,
     IndexInventory,
     IndexInventoryModel,
-    IndexInventoryView
+    IndexInventoryView,
+    IndexTableModel,
+    IndexTableView,
+    calculate_index_factors,
 )
-
-from .index_matrix import (
-    IndexMatrixModel,
-    IndexMatrixView,
-    IndexMatrixWidget
-)
+from .index_matrix import IndexMatrixModel, IndexMatrixView, IndexMatrixWidget

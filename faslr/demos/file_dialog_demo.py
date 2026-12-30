@@ -3,10 +3,7 @@ Boilerplate code for writing demos.
 """
 import sys
 
-from PyQt6.QtWidgets import (
-    QApplication,
-    QFileDialog
-)
+from PyQt6.QtWidgets import QApplication, QFileDialog
 
 app = QApplication(sys.argv)
 

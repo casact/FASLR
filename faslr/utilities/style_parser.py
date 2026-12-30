@@ -28,7 +28,7 @@ def extract_color_mappings(
 
 def parse_styler(
         triangle: Triangle,
-        cmap: [str, Colormap]
+        cmap: [str, Colormap,]
 ) -> DataFrame:
     """
     Takes a triangle, calculates the heatmap, and then returns a dataframe of the colors. Used in

@@ -4,19 +4,10 @@ that of the corresponding column year.
 """
 import sys
 
-from faslr.index import (
-    FIndex,
-    IndexMatrixWidget
-)
+from PyQt6.QtWidgets import QApplication
 
-from faslr.utilities.sample import (
-    XYZ_SAMPLE_YEARS,
-    XYZ_RATE_CHANGES
-)
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.index import FIndex, IndexMatrixWidget
+from faslr.utilities.sample import XYZ_RATE_CHANGES, XYZ_SAMPLE_YEARS
 
 index = FIndex(
     origin=XYZ_SAMPLE_YEARS,

@@ -7,26 +7,10 @@ from __future__ import annotations
 import configparser
 import logging
 import os
+from typing import TYPE_CHECKING, Any
 
-from faslr.constants import (
-    CONFIG_PATH,
-    DEFAULT_DIALOG_PATH,
-    QT_FILEPATH_OPTION,
-    SETTINGS_LIST
-)
-
-from PyQt6.QtCore import (
-    QAbstractListModel,
-    QCoreApplication,
-    QModelIndex,
-    Qt
-)
-
-from PyQt6.QtGui import (
-    QCloseEvent,
-    QGuiApplication
-)
-
+from PyQt6.QtCore import QAbstractListModel, QCoreApplication, QModelIndex, Qt
+from PyQt6.QtGui import QCloseEvent, QGuiApplication
 from PyQt6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -38,16 +22,18 @@ from PyQt6.QtWidgets import (
     QLabel,
     QListView,
     QPushButton,
-    QWidget,
-    QVBoxLayout,
     QRadioButton,
     QSplitter,
-    QStackedWidget
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
-from typing import (
-    Any,
-    TYPE_CHECKING
+from faslr.constants import (
+    CONFIG_PATH,
+    DEFAULT_DIALOG_PATH,
+    QT_FILEPATH_OPTION,
+    SETTINGS_LIST,
 )
 
 if TYPE_CHECKING: # pragma no coverage
@@ -151,7 +137,7 @@ class SettingsDialog(QDialog):
             self.startup_unconnected_container,
             self.user_container,
             self.plot_container,
-            self.display_container
+            self.display_container,
         ]:
 
             self.configuration_layout.addWidget(widget)
@@ -164,7 +150,7 @@ class SettingsDialog(QDialog):
         splitter.addWidget(self.list_pane)
         splitter.addWidget(self.configuration_layout)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([250, 150])
+        splitter.setSizes([250, 150,])
 
         self.layout.addWidget(splitter)
         self.layout.addWidget(self.button_box)
@@ -254,7 +240,7 @@ class SettingsDialog(QDialog):
 
         for button in [
             regular_radio_button,
-            xkcd_radio_button
+            xkcd_radio_button,
         ]:
 
             plot_button_group.addButton(button)
@@ -273,7 +259,7 @@ class SettingsDialog(QDialog):
         theme_layout = QHBoxLayout()
         theme_label = QLabel("Theme: ")
         self.theme_combobox = QComboBox()
-        self.theme_combobox.addItems(["System", "Light", "Dark"])
+        self.theme_combobox.addItems(["System", "Light", "Dark",])
         self.theme_combobox.setCurrentText(self.config['DISPLAY']['theme'])
 
         theme_layout.setAlignment(Qt.AlignmentFlag.AlignTop)

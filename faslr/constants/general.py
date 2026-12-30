@@ -1,10 +1,10 @@
 import os
-
-from faslr._version import __version__
 from os.path import dirname
 from pathlib import Path
+
 from PyQt6.QtWidgets import QFileDialog
 
+from faslr._version import __version__
 
 BUILD_VERSION = __version__
 

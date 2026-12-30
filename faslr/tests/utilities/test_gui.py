@@ -1,9 +1,7 @@
+from PyQt6.QtWidgets import QTabWidget, QWidget
+
 from faslr.utilities import open_item_tab
 
-from PyQt6.QtWidgets import (
-    QTabWidget,
-    QWidget
-)
 
 def test_open_item_tab(qtbot):
     tab_title = "test_title"

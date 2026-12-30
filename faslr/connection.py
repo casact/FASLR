@@ -1,50 +1,35 @@
 from __future__ import annotations
-import configparser
+
 import logging
 import os
-import faslr.schema as schema
-import sqlalchemy as sa
+from typing import TYPE_CHECKING
 
-from faslr.constants import (
-    DB_NOT_FOUND_TEXT,
-    DEFAULT_DIALOG_PATH,
-    QT_FILEPATH_OPTION
+import sqlalchemy as sa
+from PyQt6.QtCore import QEvent
+from PyQt6.QtGui import QStandardItem
+from PyQt6.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
+    QFileDialog,
+    QRadioButton,
+    QVBoxLayout,
 )
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+from sqlalchemy.engine.base import Connection
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm.session import Session
 
 import faslr.core as core
-
+import faslr.schema as schema
+from faslr.constants import DB_NOT_FOUND_TEXT, DEFAULT_DIALOG_PATH, QT_FILEPATH_OPTION
+from faslr.project_item import ProjectItem
 from faslr.schema import (
     CountryTable,
     LOBTable,
     LocationTable,
     StateTable,
 )
-
-from faslr.project_item import ProjectItem
-
-from PyQt6.QtCore import QEvent
-
-from PyQt6.QtGui import (
-    QColor,
-    QStandardItem
-)
-
-from PyQt6.QtWidgets import (
-    QDialog,
-    QDialogButtonBox,
-    QFileDialog,
-    QVBoxLayout,
-    QRadioButton,
-
-)
-
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.engine import Engine
-from sqlalchemy import event
-from sqlalchemy.orm.session import Session
-from sqlalchemy.engine.base import Connection
-
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # pragma: no cover
     from faslr.__main__ import MainWindow
@@ -240,7 +225,7 @@ def populate_project_tree(
 
         country_row = [
             country_item,
-            QStandardItem(country_uuid)
+            QStandardItem(country_uuid),
         ]
 
         states = session.query(
@@ -258,7 +243,7 @@ def populate_project_tree(
                 segment_level='state'
             )
 
-            state_row = [state_item, QStandardItem(state_uuid)]
+            state_row = [state_item, QStandardItem(state_uuid),]
 
             lobs = session.query(
                 LOBTable.lob_type, LOBTable.project_id
@@ -276,7 +261,7 @@ def populate_project_tree(
                     segment_level='lob'
                 )
 
-                lob_row = [lob_item, QStandardItem(lob_uuid)]
+                lob_row = [lob_item, QStandardItem(lob_uuid),]
 
                 state_item.appendRow(lob_row)
 

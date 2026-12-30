@@ -1,30 +1,14 @@
 import configparser
+
 import pytest
+from pynput.keyboard import Controller, Key
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtWidgets import QApplication, QDialogButtonBox
+from pytestqt.qtbot import QtBot
 
 from faslr.__main__ import MainWindow
-
 from faslr.constants import DEFAULT_DIALOG_PATH
-
-import faslr.core as core
-
-from faslr.settings import (
-    SettingsDialog,
-    SettingsListModel
-)
-
-from pynput.keyboard import (
-    Controller,
-    Key
-)
-
-from PyQt6.QtCore import (
-    Qt,
-    QTimer
-)
-
-from PyQt6.QtWidgets import QApplication, QDialogButtonBox
-
-from pytestqt.qtbot import QtBot
+from faslr.settings import SettingsDialog, SettingsListModel
 
 
 @pytest.fixture()

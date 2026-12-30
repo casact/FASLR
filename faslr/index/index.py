@@ -3,42 +3,13 @@ Contains main Index class and the widgets used to add them to loss models.
 """
 from __future__ import annotations
 
-import faslr.core as core
+import typing
+from typing import TYPE_CHECKING, List
+
 import numpy as np
 import pandas as pd
-import typing
-
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.connection import connect_db
-
-from faslr.common import FOKCancel
-
-from faslr.constants import IndexConstantRole
-
-from faslr.schema import (
-    IndexTable,
-    IndexValuesTable
-)
-
-from faslr.style.triangle import (
-    RATIO_STYLE,
-    PERCENT_STYLE
-)
-
-from faslr.utilities import subset_dict
-
-from PyQt6.QtCore import (
-    QModelIndex,
-    QSize,
-    Qt
-)
-
+from PyQt6.QtCore import QModelIndex, QSize, Qt
 from PyQt6.QtGui import QStandardItem
-
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QAbstractItemView,
@@ -47,18 +18,24 @@ from PyQt6.QtWidgets import (
     QLabel,
     QStyle,
     QStyleOptionHeader,
-    QVBoxLayout
+    QVBoxLayout,
 )
 
-from typing import (
-    List,
-    TYPE_CHECKING
-)
+import faslr.core as core
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.common import FOKCancel
+from faslr.connection import connect_db
+from faslr.constants import IndexConstantRole
+from faslr.schema import IndexTable, IndexValuesTable
+from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE
+from faslr.utilities import subset_dict
 
 if TYPE_CHECKING:  # pragma no coverage
-    from faslr.model.index import IndexListView
-    from pandas import DataFrame
     from typing import Optional
+
+    from pandas import DataFrame
+
+    from faslr.model.index import IndexListView
 
 
 class FIndex:
@@ -263,11 +240,7 @@ class FIndex:
         :type values: list
         """
 
-        func = lambda x: np.asarray(x) * np.asarray(values)
-
-        res = self.matrix.apply(func)
-
-        return res
+        return self.matrix.apply(lambda x: np.asarray(x) * np.asarray(values))
 
 
     def compose(
@@ -352,7 +325,7 @@ class IndexTableModel(FAbstractTableModel):
                 index=years
             )
         else:
-            self._data = pd.DataFrame(columns=['Change', 'Factor'])
+            self._data = pd.DataFrame(columns=['Change', 'Factor',])
 
     def data(self, index: QModelIndex, role: int = ...) -> typing.Any:
 
@@ -495,7 +468,7 @@ class IndexInventory(QDialog):
         self.inventory_view.setModel(self.inventory_model)
         self.inventory_view.selectRow(0)
 
-        for column_index in [0, 1]:
+        for column_index in [0, 1,]:
             self.inventory_view.horizontalHeader().setSectionResizeMode(
                 column_index,
                 QHeaderView.ResizeMode.ResizeToContents
@@ -505,7 +478,7 @@ class IndexInventory(QDialog):
 
         for widget in [
             self.inventory_view,
-            self.button_box
+            self.button_box,
         ]:
             self.layout.addWidget(widget)
 
@@ -589,14 +562,14 @@ class IndexInventoryModel(FAbstractTableModel):
         idx_meta_columns = [
             'ID',
             'Name',
-            'Description'
+            'Description',
         ]
 
         self._data = pd.DataFrame(columns=idx_meta_columns)
 
         # Create DataFrame of index metadata.
         for idx in indexes:
-            if type(idx) == FIndex:
+            if type(idx) is FIndex:
                 idx = idx.meta_dict
 
             idx_dict = subset_dict(
@@ -604,7 +577,7 @@ class IndexInventoryModel(FAbstractTableModel):
                 keys=idx_meta_columns
             )
             df_idx = pd.DataFrame(idx_dict)
-            self._data = pd.concat([self._data, df_idx])
+            self._data = pd.concat([self._data, df_idx,])
 
     def data(self, index: QModelIndex, role: int = ...) -> typing.Any:
 

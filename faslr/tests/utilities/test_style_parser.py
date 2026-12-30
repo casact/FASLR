@@ -1,10 +1,8 @@
 import pandas as pd
+from pandas import Period
 
 from faslr.utilities.sample import load_sample
-
 from faslr.utilities.style_parser import parse_styler
-
-from pandas import Period
 
 
 def test_parse_styler():

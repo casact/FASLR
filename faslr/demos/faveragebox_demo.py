@@ -1,27 +1,22 @@
 """
 Boilerplate code for writing demos.
 """
-import pandas as pd
 import sys
 
+import pandas as pd
+from PyQt6.QtWidgets import QApplication
+
 from faslr.demos.sample_db import set_sample_db
-
-from faslr.model.average import (
-    FAverageBox
-)
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.model.average import FAverageBox
 
 test_data = pd.DataFrame(
     data=[
-        [True, "All-year Straight", "Straight", "9"],
-        [False, "All Years Excl. High/Low", "Straight Excluding High/Low", None],
-        [False, "3-year Straight", "Straight",  "3"],
-        [False, "5-year Straight", "Straight", "5"],
+        [True, "All-year Straight", "Straight", "9",],
+        [False, "All Years Excl. High/Low", "Straight Excluding High/Low", None,],
+        [False, "3-year Straight", "Straight",  "3",],
+        [False, "5-year Straight", "Straight", "5",],
     ],
-    columns=["Selected", "Label", "Type", "Number of Years"]
+    columns=["Selected", "Label", "Type", "Number of Years",]
 )
 
 set_sample_db()

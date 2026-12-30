@@ -1,38 +1,18 @@
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
 from chainladder import Triangle
+from PyQt6.QtCore import Qt, QVariant
+from PyQt6.QtGui import QAction, QGuiApplication, QKeySequence
+from PyQt6.QtWidgets import QMenu
 
+from faslr.base_table import FAbstractTableModel, FTableView
 from faslr.common.table import make_corner_button
-
 from faslr.style.triangle import (
     BLANK_TEXT,
     LOWER_DIAG_COLOR_DARK,
     LOWER_DIAG_COLOR_LIGHT,
     RATIO_STYLE,
-    VALUE_STYLE
+    VALUE_STYLE,
 )
-
-from faslr.utilities import (
-    df_set_false
-)
-
-from PyQt6.QtCore import (
-    Qt,
-    QVariant
-)
-
-from PyQt6.QtGui import (
-    QAction,
-    QGuiApplication,
-    QKeySequence
-)
-
-from PyQt6.QtWidgets import (
-    QMenu
-)
+from faslr.utilities import df_set_false
 
 
 class TriangleModel(FAbstractTableModel):

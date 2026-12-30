@@ -1,11 +1,11 @@
 import sys
 
-from faslr.constants import DEFAULT_DIALOG_PATH
-import faslr.core as core
-from faslr.data import DataPane
-from faslr.__main__ import MainWindow
-
 from PyQt6.QtWidgets import QApplication, QTabWidget
+
+import faslr.core as core
+from faslr.constants import DEFAULT_DIALOG_PATH
+from faslr.data import DataPane
+
 app = QApplication(sys.argv)
 
 # main_window = MainWindow()

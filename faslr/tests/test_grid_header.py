@@ -1,28 +1,12 @@
-import sys
 
 import pytest
-
-from faslr.grid_header import (
-    GridTableView,
-    GridTableHeaderView
-)
-
-from PyQt6.QtCore import Qt, QRect
-
-from PyQt6.QtGui import (
-    QPainter,
-    QStandardItem,
-    QStandardItemModel
-)
-
-
-from PyQt6.QtWidgets import (
-    QApplication,
-    QVBoxLayout,
-    QWidget
-)
-
+from PyQt6.QtCore import QRect, Qt
+from PyQt6.QtGui import QPainter, QStandardItem, QStandardItemModel
+from PyQt6.QtWidgets import QVBoxLayout, QWidget
 from pytestqt.qtbot import QtBot
+
+from faslr.grid_header import GridTableHeaderView, GridTableView
+
 
 @pytest.fixture()
 def grid_header_widget(qtbot: QtBot) -> QWidget:

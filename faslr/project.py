@@ -3,41 +3,11 @@ Contains classes to display and interact with project information located to the
 """
 from __future__ import annotations
 
-import faslr.core as core
+from typing import TYPE_CHECKING
+from uuid import uuid4
 
-from faslr.connection import connect_db
-
-from faslr.country import CountryTab
-
-from faslr.data import (
-    DataPane
-)
-
-from faslr.schema import (
-    CountryTable,
-    LOBTable,
-    LocationTable,
-    ProjectTable,
-    StateTable
-)
-
-from faslr.project_item import ProjectItem
-
-from faslr.utilities import open_item_tab
-
-from PyQt6.QtCore import (
-    Qt,
-    QModelIndex
-)
-
-from PyQt6.QtGui import (
-    QAction,
-    QColor,
-    QKeySequence,
-    QStandardItem,
-    QStandardItemModel
-)
-
+from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtGui import QAction, QColor, QKeySequence, QStandardItem, QStandardItemModel
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -45,11 +15,16 @@ from PyQt6.QtWidgets import (
     QFormLayout,
     QLineEdit,
     QMenu,
-    QTreeView
+    QTreeView,
 )
 
-from typing import TYPE_CHECKING
-from uuid import uuid4
+import faslr.core as core
+from faslr.connection import connect_db
+from faslr.country import CountryTab
+from faslr.data import DataPane
+from faslr.project_item import ProjectItem
+from faslr.schema import CountryTable, LOBTable, LocationTable, ProjectTable, StateTable
+from faslr.utilities import open_item_tab
 
 if TYPE_CHECKING:  # pragma: no coverage
     from faslr.__main__ import MainWindow
@@ -193,12 +168,12 @@ class ProjectDialog(QDialog):
             new_state_project.state = [new_state]
 
             # Add entries into the project tree
-            country.appendRow([state, QStandardItem(state_uuid)])
-            state.appendRow([lob, QStandardItem(lob_uuid)])
+            country.appendRow([state, QStandardItem(state_uuid),])
+            state.appendRow([lob, QStandardItem(lob_uuid),])
 
             main_window.project_model.project_root.appendRow([
                 country,
-                QStandardItem(country_uuid)
+                QStandardItem(country_uuid),
             ])
 
             # Add entries to the database session
@@ -296,8 +271,8 @@ class ProjectDialog(QDialog):
                     ix = main_window.project_model.indexFromItem(country_tree_item[0])
                     ix_col_0 = main_window.project_model.sibling(ix.row(), 0, ix)
                     it_col_0 = main_window.project_model.itemFromIndex(ix_col_0)
-                    it_col_0.appendRow([state, QStandardItem(state_uuid)])
-                    state.appendRow([lob, QStandardItem(lob_uuid)])
+                    it_col_0.appendRow([state, QStandardItem(state_uuid),])
+                    state.appendRow([lob, QStandardItem(lob_uuid),])
 
             # If the state already exists append the LOB to it
             else:
@@ -333,7 +308,7 @@ class ProjectDialog(QDialog):
                     ix = main_window.project_model.indexFromItem(state_tree_item[0])
                     ix_col_0 = main_window.project_model.sibling(ix.row(), 0, ix)
                     it_col_0 = main_window.project_model.itemFromIndex(ix_col_0)
-                    it_col_0.appendRow([lob, QStandardItem(lob_uuid)])
+                    it_col_0.appendRow([lob, QStandardItem(lob_uuid),])
 
         session.commit()
 
@@ -530,7 +505,7 @@ class ProjectTreeView(QTreeView):
 
             country_row = [
                 country_item,
-                QStandardItem(country_uuid)
+                QStandardItem(country_uuid),
             ]
 
             states = session.query(
@@ -548,7 +523,7 @@ class ProjectTreeView(QTreeView):
                     segment_level='state'
                 )
 
-                state_row = [state_item, QStandardItem(state_uuid)]
+                state_row = [state_item, QStandardItem(state_uuid),]
 
                 lobs = session.query(
                     LOBTable.lob_type, LOBTable.project_id
@@ -568,7 +543,7 @@ class ProjectTreeView(QTreeView):
                         text_color=QColor(0, 77, 122)
                     )
 
-                    lob_row = [lob_item, QStandardItem(lob_uuid)]
+                    lob_row = [lob_item, QStandardItem(lob_uuid),]
 
                     state_item.appendRow(lob_row)
 
@@ -585,6 +560,6 @@ class ProjectModel(QStandardItemModel):
     def __init__(self):
         super().__init__()
 
-        self.setHorizontalHeaderLabels(["Project", "Project_UUID"])
+        self.setHorizontalHeaderLabels(["Project", "Project_UUID",])
 
         self.project_root = self.invisibleRootItem()

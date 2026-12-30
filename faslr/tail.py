@@ -1,52 +1,17 @@
 from __future__ import annotations
-import chainladder as cl
-import numpy as np
-import pandas as pd
-
-import matplotlib.pyplot as plt
 
 from contextlib import nullcontext
-
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.base_classes import (
-    FComboBox,
-    FDoubleSpinBox,
-    FHContainer,
-    FSpinBox
-)
-
-from faslr.common import (
-    AddRemoveButtonWidget
-)
-
-from faslr.constants import (
-    ICONS_PATH
-)
-
-from faslr.style.plot.xkcd import (
-    draw_stick_figure
-)
-
 from functools import partial
+from typing import TYPE_CHECKING
 
-from matplotlib.backends.backend_qt5agg import (
-    FigureCanvasQTAgg
-)
-
+import chainladder as cl
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
-
-from PyQt6.QtCore import (
-    Qt
-)
-
-from PyQt6.QtGui import (
-    QIcon
-)
-
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -56,15 +21,16 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QRadioButton,
-    QWidget,
     QStackedWidget,
     QTabWidget,
-    QVBoxLayout
+    QVBoxLayout,
+    QWidget,
 )
 
-from typing import (
-    TYPE_CHECKING
-)
+from faslr.base_classes import FComboBox, FDoubleSpinBox, FHContainer, FSpinBox
+from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.common import AddRemoveButtonWidget
+from faslr.constants import ICONS_PATH
 
 if TYPE_CHECKING:  # pragma no coverage
     from chainladder import Triangle
@@ -349,7 +315,7 @@ class TailPane(QWidget):
                 # Create a grid of scenarios
                 param_grid = dict(
                     extrap_periods=list(range(1, 100, 6)),
-                    curve=['inverse_power', 'exponential'])
+                    curve=['inverse_power', 'exponential',])
 
                 # Fit Grid
                 model = cl.GridSearch(
@@ -505,7 +471,7 @@ class TailChartToggle(QWidget):
             self.curve_btn,
             self.tail_comps_btn,
             self.extrap_btn,
-            self.reg_btn
+            self.reg_btn,
         ]:
             self.layout.addWidget(widget)
 
@@ -632,7 +598,7 @@ class ConstantConfig(QWidget):
             self.sb_tail_constant,
             self.sb_decay,
             self.sb_attach,
-            self.sb_projection
+            self.sb_projection,
         ]:
             self.layout.addWidget(widget)
 
@@ -658,7 +624,7 @@ class CurveConfig(QWidget):
         self.curve_type = FComboBox(label="Curve Type:")
         self.curve_type.combo_box.addItems([
             "Inverse Power",
-            "Exponential"
+            "Exponential",
         ])
 
         fit_period = FHContainer()
@@ -679,7 +645,7 @@ class CurveConfig(QWidget):
         for widget in [
             fit_period_label,
             self.fit_from,
-            self.fit_to
+            self.fit_to,
         ]:
             fit_period.layout.addWidget(widget)
 
@@ -701,7 +667,7 @@ class CurveConfig(QWidget):
         for widget in [
             errors_label,
             errors_ignore,
-            errors_raise
+            errors_raise,
         ]:
             self.errors.layout.addWidget(widget)
 
@@ -725,7 +691,7 @@ class CurveConfig(QWidget):
             self.extrap_periods,
             self.errors,
             self.attachment_age,
-            self.projection
+            self.projection,
         ]:
             layout.addWidget(widget)
 
@@ -778,14 +744,14 @@ class ClarkConfig(QWidget):
 
         self.growth.combo_box.addItems([
             'Loglogistic',
-            'Weibull'
+            'Weibull',
         ])
 
         for widget in [
             self.growth,
             self.truncation_age,
             self.attachment_age,
-            self.projection
+            self.projection,
         ]:
             layout.addWidget(widget)
 
@@ -833,7 +799,7 @@ class BondyConfig(QWidget):
         for widget in [
             self.earliest_age,
             self.attachment_age,
-            self.projection
+            self.projection,
         ]:
             layout.addWidget(widget)
 
@@ -873,7 +839,7 @@ class TailConfig(QWidget):
         for widget in [
             self.gb_tail_type,
             self.gb_tail_params,
-            self.cb_mark_selected
+            self.cb_mark_selected,
         ]:
             self.layout.addWidget(widget)
 
@@ -905,7 +871,7 @@ class TailTypeGroupBox(QGroupBox):
             self.constant_btn,
             self.curve_btn,
             self.bondy_btn,
-            self.clark_btn
+            self.clark_btn,
         ]
 
         for button in buttons:
@@ -952,7 +918,7 @@ class TailParamsGroupBox(QGroupBox):
             self.constant_config,
             self.curve_config,
             self.bondy_config,
-            self.clark_config
+            self.clark_config,
         ]
 
         for config in configs:

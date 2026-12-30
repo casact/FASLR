@@ -1,9 +1,10 @@
-import chainladder as cl
 import sys
+
+import chainladder as cl
+from PyQt6.QtWidgets import QApplication
 
 from faslr.exhibit import ExhibitBuilder
 from faslr.utilities.sample import load_sample
-from PyQt6.QtWidgets import QApplication
 
 triangle = load_sample('xyz')
 
@@ -18,7 +19,7 @@ cl_reported = cl.Chainladder().fit(reported_dev)
 app = QApplication(sys.argv)
 
 exhibit_builder = ExhibitBuilder(
-    triangles=[cl_paid, cl_reported]
+    triangles=[cl_paid, cl_reported,]
 )
 
 exhibit_builder.show()
