@@ -7,7 +7,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pandas as pd
-from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
 from PyQt6.QtGui import QStandardItemModel
 from PyQt6.QtWidgets import (
     QAbstractItemView,
@@ -30,7 +33,10 @@ from faslr.index import (
 )
 
 if TYPE_CHECKING:
-    from typing import Literal, Optional
+    from typing import (
+        Literal,
+        Optional,
+    )
 
     from faslr.model import FModelWidget
 

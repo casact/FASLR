@@ -1,9 +1,16 @@
 import sys
 
-from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtCore import (
+    QSize,
+    Qt,
+)
 from PyQt6.QtWidgets import QApplication
 
-from faslr.analysis import AnalysisTab, MackCriticalSpinBox, MackValuationModel
+from faslr.analysis import (
+    AnalysisTab,
+    MackCriticalSpinBox,
+    MackValuationModel,
+)
 from faslr.constants import MACK_VALUATION_CRITICAL
 from faslr.utilities.sample import load_sample
 

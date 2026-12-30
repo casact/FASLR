@@ -1,4 +1,7 @@
-from PyQt6.QtWidgets import QTabWidget, QWidget
+from PyQt6.QtWidgets import (
+    QTabWidget,
+    QWidget,
+)
 
 from faslr.utilities import open_item_tab
 

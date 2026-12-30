@@ -1,6 +1,12 @@
-from faslr.constants.analysis import VALUE_TYPES, VALUE_TYPES_COMBO_BOX_WIDTH
+from faslr.constants.analysis import (
+    VALUE_TYPES,
+    VALUE_TYPES_COMBO_BOX_WIDTH,
+)
 from faslr.constants.connection import DB_NOT_FOUND_TEXT
-from faslr.constants.development import LDF_AVERAGES, TEMP_LDF_LIST
+from faslr.constants.development import (
+    LDF_AVERAGES,
+    TEMP_LDF_LIST,
+)
 from faslr.constants.diagnostics import (
     MACK_DEVELOPMENT_CRITICAL,
     MACK_VALUATION_CRITICAL,

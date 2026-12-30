@@ -5,11 +5,23 @@ Model-view classes for displaying the results of reserve studies.
 from __future__ import annotations
 
 import typing
-from typing import TYPE_CHECKING, List
+from typing import (
+    TYPE_CHECKING,
+    List,
+)
 
 import pandas as pd
-from PyQt6.QtCore import QAbstractListModel, QItemSelectionModel, QModelIndex, Qt
-from PyQt6.QtGui import QIcon, QStandardItem, QStandardItemModel
+from PyQt6.QtCore import (
+    QAbstractListModel,
+    QItemSelectionModel,
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QIcon,
+    QStandardItem,
+    QStandardItemModel,
+)
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -35,8 +47,14 @@ from faslr.constants import (
     ColumnSwapRole,
     ExhibitColumnRole,
 )
-from faslr.grid_header import GridTableHeaderView, GridTableView
-from faslr.style.triangle import RATIO_STYLE, VALUE_STYLE
+from faslr.grid_header import (
+    GridTableHeaderView,
+    GridTableView,
+)
+from faslr.style.triangle import (
+    RATIO_STYLE,
+    VALUE_STYLE,
+)
 
 if TYPE_CHECKING:  # pragma no coverage
     from chainladder import Chainladder

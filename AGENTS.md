@@ -15,5 +15,16 @@ VALUE_TYPES = [
 ]
 ```
 
+When importing two or more names from the same module, use parentheses
+and put each name on its own line. Include a trailing comma after the
+last name so Ruff preserves the layout. Keep single-name imports inline.
+
+```python
+from PyQt6.QtWidgets import (
+    QApplication,
+    QWidget,
+)
+```
+
 After editing Python files, run `uv run --locked ruff check .` and
 `uv run --locked ruff format --check .` from the repository root.

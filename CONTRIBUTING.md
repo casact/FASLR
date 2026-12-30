@@ -34,9 +34,10 @@ uv run --locked ruff format faslr/project.py
 git diff -- faslr/project.py
 ```
 
-Write lists with two or more elements on separate lines. Add a trailing
-comma after the last element so Ruff keeps even short lists multiline.
-See [AGENTS.md](AGENTS.md) for an example.
+In lists with two or more elements, put each element on its own line.
+When importing multiple names from one module, use parentheses and put
+each name on its own line. In both cases, include a trailing comma so
+Ruff preserves the line breaks. See [AGENTS.md](AGENTS.md) for examples.
 
 ### IDE
 

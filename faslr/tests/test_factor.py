@@ -1,12 +1,21 @@
 import pytest
-from pynput.keyboard import Controller, Key
-from PyQt6.QtCore import Qt, QTimer
+from pynput.keyboard import (
+    Controller,
+    Key,
+)
+from PyQt6.QtCore import (
+    Qt,
+    QTimer,
+)
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
 from faslr.factor import AddLDFDialog
 from faslr.methods.development import DevelopmentTab
-from faslr.style.triangle import LOWER_DIAG_COLOR_LIGHT, MAIN_TRIANGLE_COLOR
+from faslr.style.triangle import (
+    LOWER_DIAG_COLOR_LIGHT,
+    MAIN_TRIANGLE_COLOR,
+)
 from faslr.utilities.sample import load_sample
 
 

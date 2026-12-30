@@ -14,10 +14,20 @@ if TYPE_CHECKING:
 
     from pandas import DataFrame
 
-from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtWidgets import (
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.common.table import make_corner_button
 from faslr.model.average import FAverageBox
 

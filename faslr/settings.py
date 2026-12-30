@@ -7,10 +7,21 @@ from __future__ import annotations
 import configparser
 import logging
 import os
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+    Any,
+)
 
-from PyQt6.QtCore import QAbstractListModel, QCoreApplication, QModelIndex, Qt
-from PyQt6.QtGui import QCloseEvent, QGuiApplication
+from PyQt6.QtCore import (
+    QAbstractListModel,
+    QCoreApplication,
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QCloseEvent,
+    QGuiApplication,
+)
 from PyQt6.QtWidgets import (
     QButtonGroup,
     QComboBox,

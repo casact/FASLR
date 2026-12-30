@@ -1,9 +1,15 @@
 import chainladder as cl
 import pytest
 from pynput.keyboard import Controller
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import (
+    Qt,
+    QTimer,
+)
 from PyQt6.QtGui import QStandardItemModel
-from PyQt6.QtWidgets import QApplication, QListView
+from PyQt6.QtWidgets import (
+    QApplication,
+    QListView,
+)
 from pytestqt.qtbot import QtBot
 
 from faslr.exhibit import (

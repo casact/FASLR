@@ -1,6 +1,10 @@
 from pytestqt.qtbot import QtBot
 
-from faslr.common import AddRemoveButtonWidget, FOKCancel, make_corner_button
+from faslr.common import (
+    AddRemoveButtonWidget,
+    FOKCancel,
+    make_corner_button,
+)
 
 
 def test_add_remove_btn_widget(qtbot: QtBot) -> None:

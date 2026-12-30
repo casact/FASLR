@@ -1,6 +1,9 @@
 import sys
 
-from PyQt6.QtWidgets import QApplication, QTabWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QTabWidget,
+)
 
 from faslr.analysis import AnalysisTab
 from faslr.utilities.sample import load_sample

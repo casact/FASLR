@@ -8,8 +8,15 @@ import platform
 import sys
 from shutil import copyfile
 
-from PyQt6.QtCore import QEvent, Qt, QThreadPool
-from PyQt6.QtGui import QGuiApplication, QIcon
+from PyQt6.QtCore import (
+    QEvent,
+    Qt,
+    QThreadPool,
+)
+from PyQt6.QtGui import (
+    QGuiApplication,
+    QIcon,
+)
 from PyQt6.QtWidgets import (
     QApplication,
     QHBoxLayout,
@@ -37,7 +44,10 @@ from faslr.constants import (
 )
 from faslr.desktop import sync_launcher_icon
 from faslr.menu import MainMenuBar
-from faslr.project import ProjectModel, ProjectTreeView
+from faslr.project import (
+    ProjectModel,
+    ProjectTreeView,
+)
 from faslr.style.main import (
     MAIN_WINDOW_BACKGROUND_COLOR_DARK,
     MAIN_WINDOW_BACKGROUND_COLOR_LIGHT,

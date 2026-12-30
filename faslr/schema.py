@@ -9,7 +9,10 @@ from sqlalchemy import (
     Integer,
     String,
 )
-from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy.orm import (
+    declarative_base,
+    relationship,
+)
 
 Base = declarative_base()
 

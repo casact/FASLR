@@ -9,7 +9,10 @@ from PyQt6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
 import faslr.core as core
-from faslr.index import IndexInventory, calculate_index_factors
+from faslr.index import (
+    IndexInventory,
+    calculate_index_factors,
+)
 from faslr.methods.expected_loss import ExpectedLossWidget
 from faslr.utilities import (
     load_sample,

@@ -5,11 +5,18 @@ Contains main Index class and the widgets used to add them to loss models.
 from __future__ import annotations
 
 import typing
-from typing import TYPE_CHECKING, List
+from typing import (
+    TYPE_CHECKING,
+    List,
+)
 
 import numpy as np
 import pandas as pd
-from PyQt6.QtCore import QModelIndex, QSize, Qt
+from PyQt6.QtCore import (
+    QModelIndex,
+    QSize,
+    Qt,
+)
 from PyQt6.QtGui import QStandardItem
 from PyQt6.QtWidgets import (
     QAbstractButton,
@@ -23,12 +30,21 @@ from PyQt6.QtWidgets import (
 )
 
 import faslr.core as core
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.common import FOKCancel
 from faslr.connection import connect_db
 from faslr.constants import IndexConstantRole
-from faslr.schema import IndexTable, IndexValuesTable
-from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE
+from faslr.schema import (
+    IndexTable,
+    IndexValuesTable,
+)
+from faslr.style.triangle import (
+    PERCENT_STYLE,
+    RATIO_STYLE,
+)
 from faslr.utilities import subset_dict
 
 if TYPE_CHECKING:  # pragma no coverage

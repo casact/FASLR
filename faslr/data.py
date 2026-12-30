@@ -1,13 +1,22 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+    Any,
+)
 
 import numpy as np
 import pandas as pd
 from chainladder import Triangle
-from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QAction,
+    QIcon,
+)
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialogButtonBox,
@@ -29,7 +38,10 @@ from PyQt6.QtWidgets import (
 
 import faslr.core as core
 from faslr.analysis import AnalysisTab
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.connection import FaslrConnection
 from faslr.constants import (
     DEVELOPMENT_FIELDS,
@@ -40,7 +52,10 @@ from faslr.constants import (
     QT_FILEPATH_OPTION,
     SAMPLE_DIALOG_PATH,
 )
-from faslr.schema import ProjectViewData, ProjectViewTable
+from faslr.schema import (
+    ProjectViewData,
+    ProjectViewTable,
+)
 from faslr.utilities import open_item_tab
 
 if TYPE_CHECKING:  # pragma no cover

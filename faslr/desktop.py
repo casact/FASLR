@@ -3,7 +3,11 @@
 import logging
 from pathlib import Path
 
-from PyQt6.QtCore import QIODevice, QSaveFile, QStandardPaths
+from PyQt6.QtCore import (
+    QIODevice,
+    QSaveFile,
+    QStandardPaths,
+)
 
 from faslr.constants.general import (
     APPLICATION_NAME,

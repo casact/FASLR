@@ -10,9 +10,22 @@ from __future__ import annotations
 
 from typing import Any
 
-from PyQt6 import QtCore, QtGui
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QRect, QSize, Qt
-from PyQt6.QtWidgets import QHeaderView, QStyle, QStyleOptionHeader
+from PyQt6 import (
+    QtCore,
+    QtGui,
+)
+from PyQt6.QtCore import (
+    QAbstractTableModel,
+    QModelIndex,
+    QRect,
+    QSize,
+    Qt,
+)
+from PyQt6.QtWidgets import (
+    QHeaderView,
+    QStyle,
+    QStyleOptionHeader,
+)
 
 from faslr.base_table import FTableView
 from faslr.constants import (

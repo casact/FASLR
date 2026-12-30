@@ -1,6 +1,9 @@
 import sys
 
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QWidget,
+)
 
 app = QApplication(sys.argv)
 

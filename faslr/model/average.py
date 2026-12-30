@@ -5,10 +5,17 @@ want to add an LDF Average to a model (such as 3 yr. weighted average).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional
+from typing import (
+    TYPE_CHECKING,
+    Optional,
+)
 
 import pandas as pd
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PyQt6.QtCore import (
+    QAbstractTableModel,
+    QModelIndex,
+    Qt,
+)
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -21,12 +28,18 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from faslr.constants import BASE_MODEL_AVERAGES, AddAverageRole
+from faslr.constants import (
+    BASE_MODEL_AVERAGES,
+    AddAverageRole,
+)
 
 if TYPE_CHECKING:
     from pandas import DataFrame
 
-    from faslr.common.model import FSelectionModelToolbox, FSelectionModelWidget
+    from faslr.common.model import (
+        FSelectionModelToolbox,
+        FSelectionModelWidget,
+    )
 
 
 class FAverageBox(QDialog):

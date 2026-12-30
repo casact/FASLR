@@ -1,12 +1,25 @@
 import pytest
-from pynput.keyboard import Controller, Key
-from PyQt6.QtCore import QPoint, Qt, QTimer
-from PyQt6.QtWidgets import QApplication, QTabWidget
+from pynput.keyboard import (
+    Controller,
+    Key,
+)
+from PyQt6.QtCore import (
+    QPoint,
+    Qt,
+    QTimer,
+)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QTabWidget,
+)
 from pytestqt.qtbot import QtBot
 
 import faslr.core as core
 from faslr.__main__ import MainWindow
-from faslr.data import DataImportWizard, DataPane
+from faslr.data import (
+    DataImportWizard,
+    DataPane,
+)
 
 
 @pytest.fixture()

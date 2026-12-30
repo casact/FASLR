@@ -4,22 +4,40 @@ Widgets for the Bornhuetter-Ferguson technique.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+    Any,
+)
 
 import numpy as np
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QTabWidget, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QTabWidget,
+    QVBoxLayout,
+)
 
 from faslr.grid_header import GridTableView
 from faslr.methods.expected_loss import (
     ExpectedLossAprioriWidget,
     ExpectedLossRatioWidget,
 )
-from faslr.model import FIBNRModel, FIBNRWidget, FModelIndex, FModelWidget
-from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE, VALUE_STYLE
+from faslr.model import (
+    FIBNRModel,
+    FIBNRWidget,
+    FModelIndex,
+    FModelWidget,
+)
+from faslr.style.triangle import (
+    PERCENT_STYLE,
+    RATIO_STYLE,
+    VALUE_STYLE,
+)
 
 if TYPE_CHECKING:
-    from typing import List, Optional
+    from typing import (
+        List,
+        Optional,
+    )
 
     from chainladder import Chainladder
     from pandas import DataFrame

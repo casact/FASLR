@@ -7,7 +7,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PyQt6.QtWidgets import QTabWidget, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QTabWidget,
+    QVBoxLayout,
+)
 
 from faslr.analysis import AnalysisTab
 from faslr.model import FModelWidget

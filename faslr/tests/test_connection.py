@@ -2,8 +2,14 @@ import os
 from pathlib import Path
 
 import pytest
-from pynput.keyboard import Controller, Key
-from PyQt6.QtCore import Qt, QTimer
+from pynput.keyboard import (
+    Controller,
+    Key,
+)
+from PyQt6.QtCore import (
+    Qt,
+    QTimer,
+)
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 from sqlalchemy.engine import Engine
@@ -11,7 +17,11 @@ from sqlalchemy.engine.base import Connection
 from sqlalchemy.orm.session import Session
 
 from faslr.__main__ import MainWindow
-from faslr.connection import ConnectionDialog, FaslrConnection, connect_db
+from faslr.connection import (
+    ConnectionDialog,
+    FaslrConnection,
+    connect_db,
+)
 from faslr.constants import (
     DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,

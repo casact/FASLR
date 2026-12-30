@@ -6,7 +6,10 @@ from PyQt6.QtWidgets import QApplication
 
 from faslr.demos.sample_db import set_sample_db
 from faslr.methods import ExpectedLossWidget
-from faslr.utilities import auto_bi_olep, load_sample
+from faslr.utilities import (
+    auto_bi_olep,
+    load_sample,
+)
 
 set_sample_db()
 

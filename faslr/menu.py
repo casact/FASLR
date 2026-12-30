@@ -7,7 +7,10 @@ from __future__ import annotations
 import webbrowser
 from typing import TYPE_CHECKING
 
-from PyQt6.QtWidgets import QMenu, QMenuBar
+from PyQt6.QtWidgets import (
+    QMenu,
+    QMenuBar,
+)
 
 import faslr.core as core
 from faslr.about import AboutDialog

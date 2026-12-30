@@ -9,7 +9,10 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
-from PyQt6.QtCore import QModelIndex, Qt
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
 from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -25,11 +28,24 @@ from faslr.methods.expected_loss import (
     ExpectedLossAprioriWidget,
     ExpectedLossRatioWidget,
 )
-from faslr.model import FIBNRModel, FIBNRWidget, FModelIndex, FModelWidget
-from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE, VALUE_STYLE
+from faslr.model import (
+    FIBNRModel,
+    FIBNRWidget,
+    FModelIndex,
+    FModelWidget,
+)
+from faslr.style.triangle import (
+    PERCENT_STYLE,
+    RATIO_STYLE,
+    VALUE_STYLE,
+)
 
 if TYPE_CHECKING:
-    from typing import Any, List, Optional
+    from typing import (
+        Any,
+        List,
+        Optional,
+    )
 
     from chainladder import Chainladder
     from pandas import DataFrame

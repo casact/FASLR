@@ -6,7 +6,10 @@ import sys
 
 from PyQt6.QtWidgets import QApplication
 
-from faslr.project import ProjectModel, ProjectTreeView
+from faslr.project import (
+    ProjectModel,
+    ProjectTreeView,
+)
 
 app = QApplication(sys.argv)
 

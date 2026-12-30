@@ -1,4 +1,7 @@
-from PyQt6.QtWidgets import QTabWidget, QWidget
+from PyQt6.QtWidgets import (
+    QTabWidget,
+    QWidget,
+)
 
 
 def open_item_tab(title: str, tab_widget: QTabWidget, item_widget: QWidget) -> None:

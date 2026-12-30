@@ -2,7 +2,12 @@
 Module containing commonly used button classes.
 """
 
-from PyQt6.QtWidgets import QDialogButtonBox, QHBoxLayout, QToolButton, QWidget
+from PyQt6.QtWidgets import (
+    QDialogButtonBox,
+    QHBoxLayout,
+    QToolButton,
+    QWidget,
+)
 
 
 class AddRemoveButtonWidget(QWidget):

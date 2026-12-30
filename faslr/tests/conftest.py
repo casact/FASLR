@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from faslr.constants import CONFIG_TEMPLATES_PATH, DEFAULT_DIALOG_PATH
+from faslr.constants import (
+    CONFIG_TEMPLATES_PATH,
+    DEFAULT_DIALOG_PATH,
+)
 
 
 @pytest.fixture()

@@ -22,7 +22,11 @@ from sqlalchemy.orm.session import Session
 
 import faslr.core as core
 import faslr.schema as schema
-from faslr.constants import DB_NOT_FOUND_TEXT, DEFAULT_DIALOG_PATH, QT_FILEPATH_OPTION
+from faslr.constants import (
+    DB_NOT_FOUND_TEXT,
+    DEFAULT_DIALOG_PATH,
+    QT_FILEPATH_OPTION,
+)
 from faslr.project_item import ProjectItem
 from faslr.schema import (
     CountryTable,

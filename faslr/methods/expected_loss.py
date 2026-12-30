@@ -1,20 +1,48 @@
 from __future__ import annotations
 
 import typing
-from typing import TYPE_CHECKING, Any, List
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    List,
+)
 
 import numpy as np
 import pandas as pd
-from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtWidgets import QLabel, QTabWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtWidgets import (
+    QLabel,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
-from faslr.base_table import FAbstractTableModel, FTableView
-from faslr.common.model import FModelView, FSelectionModel, FSelectionModelWidget
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
+from faslr.common.model import (
+    FModelView,
+    FSelectionModel,
+    FSelectionModelWidget,
+)
 from faslr.constants import UpdateIndexRole
 from faslr.grid_header import GridTableView
 from faslr.index import FIndex
-from faslr.model import FIBNRModel, FIBNRWidget, FModelIndex, FModelWidget
-from faslr.style.triangle import PERCENT_STYLE, RATIO_STYLE, VALUE_STYLE
+from faslr.model import (
+    FIBNRModel,
+    FIBNRWidget,
+    FModelIndex,
+    FModelWidget,
+)
+from faslr.style.triangle import (
+    PERCENT_STYLE,
+    RATIO_STYLE,
+    VALUE_STYLE,
+)
 from faslr.utilities import (
     fetch_cdf,
     fetch_latest_diagonal,
@@ -23,11 +51,17 @@ from faslr.utilities import (
 )
 
 if TYPE_CHECKING:
-    from typing import Literal, Optional
+    from typing import (
+        Literal,
+        Optional,
+    )
 
     from chainladder import Chainladder
     from numpy.typing import ArrayLike
-    from pandas import DataFrame, Series
+    from pandas import (
+        DataFrame,
+        Series,
+    )
 
 
 class ExpectedLossAprioriModel(FAbstractTableModel):

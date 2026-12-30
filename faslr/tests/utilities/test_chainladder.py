@@ -2,7 +2,11 @@ import chainladder as cl
 import pandas as pd
 
 from faslr.tests import ASSET_PATH
-from faslr.utilities import fetch_cdf, load_sample, table_from_tri
+from faslr.utilities import (
+    fetch_cdf,
+    load_sample,
+    table_from_tri,
+)
 
 xyz_tri = load_sample("xyz")["Paid Claims"]
 xyz_cl = cl.Chainladder().fit(xyz_tri)

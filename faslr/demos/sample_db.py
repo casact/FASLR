@@ -3,7 +3,10 @@ import subprocess
 
 import faslr.core
 import faslr.core as core
-from faslr.constants import ROOT_PATH, SAMPLE_DB_DEFAULT_PATH
+from faslr.constants import (
+    ROOT_PATH,
+    SAMPLE_DB_DEFAULT_PATH,
+)
 
 
 def set_sample_db() -> None:

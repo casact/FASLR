@@ -1,6 +1,9 @@
 from chainladder import Triangle
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QGuiApplication
+from PyQt6.QtGui import (
+    QColor,
+    QGuiApplication,
+)
 from PyQt6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
@@ -14,15 +17,24 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.constants import (
     MACK_DEVELOPMENT_CRITICAL,
     MACK_VALUATION_CRITICAL,
     VALUE_TYPES,
     VALUE_TYPES_COMBO_BOX_WIDTH,
 )
-from faslr.style.analysis import qss_analysis_tab_palette, qss_column_tab
-from faslr.triangle_model import TriangleModel, TriangleView
+from faslr.style.analysis import (
+    qss_analysis_tab_palette,
+    qss_column_tab,
+)
+from faslr.triangle_model import (
+    TriangleModel,
+    TriangleView,
+)
 from faslr.utilities.accessors import get_column
 
 pass_alias = {True: "Fail", False: "Pass"}

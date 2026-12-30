@@ -1,6 +1,11 @@
 from pytestqt.qtbot import QtBot
 
-from faslr.base_classes import FComboBox, FDoubleSpinBox, FHContainer, FSpinBox
+from faslr.base_classes import (
+    FComboBox,
+    FDoubleSpinBox,
+    FHContainer,
+    FSpinBox,
+)
 
 
 def test_f_double_spin_box(qtbot: QtBot) -> None:

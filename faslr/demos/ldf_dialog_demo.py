@@ -2,7 +2,10 @@ import sys
 
 from PyQt6.QtWidgets import QApplication
 
-from faslr.factor import CheckBoxStyle, LDFAverageBox
+from faslr.factor import (
+    CheckBoxStyle,
+    LDFAverageBox,
+)
 
 app = QApplication(sys.argv)
 

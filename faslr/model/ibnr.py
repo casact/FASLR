@@ -8,10 +8,19 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QVBoxLayout,
+    QWidget,
+)
 
-from faslr.base_table import FAbstractTableModel, FTableView
-from faslr.style.triangle import PERCENT_STYLE, VALUE_STYLE
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
+from faslr.style.triangle import (
+    PERCENT_STYLE,
+    VALUE_STYLE,
+)
 
 if TYPE_CHECKING:
     from typing import Any

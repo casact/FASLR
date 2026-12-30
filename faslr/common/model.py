@@ -8,8 +8,14 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
-from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtGui import QKeyEvent, QKeySequence
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QKeyEvent,
+    QKeySequence,
+)
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -19,15 +25,24 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.common.table import make_corner_button
-from faslr.constants import SelectAverageRole, UpdateIndexRole
+from faslr.constants import (
+    SelectAverageRole,
+    UpdateIndexRole,
+)
 from faslr.model import FModelWidget
 from faslr.model.average import FAverageBox
 
 if TYPE_CHECKING:
     import typing
-    from typing import Any, Optional
+    from typing import (
+        Any,
+        Optional,
+    )
 
     from pandas import DataFrame
     from PyQt6.QtCore import QAbstractItemModel

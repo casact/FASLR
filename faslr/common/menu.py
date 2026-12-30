@@ -4,7 +4,12 @@ import os
 from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence
+from PyQt6.QtGui import (
+    QAction,
+    QGuiApplication,
+    QIcon,
+    QKeySequence,
+)
 
 if TYPE_CHECKING:
     from typing import Callable

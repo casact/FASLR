@@ -5,10 +5,19 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
-from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtWidgets import (
+    QVBoxLayout,
+    QWidget,
+)
 
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.common.table import make_corner_button
 from faslr.style.triangle import RATIO_STYLE
 

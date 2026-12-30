@@ -6,7 +6,10 @@ import csv
 import io
 
 import pandas as pd
-from PyQt6.QtCore import QAbstractTableModel, QEvent
+from PyQt6.QtCore import (
+    QAbstractTableModel,
+    QEvent,
+)
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QApplication,

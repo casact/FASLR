@@ -1,6 +1,9 @@
 import sys
 
-from PyQt6.QtWidgets import QApplication, QTabWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QTabWidget,
+)
 
 import faslr.core as core
 from faslr.constants import DEFAULT_DIALOG_PATH

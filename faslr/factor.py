@@ -5,8 +5,20 @@ import numpy as np
 import pandas as pd
 from chainladder import Triangle
 from pandas import DataFrame
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QSize, Qt, QVariant
-from PyQt6.QtGui import QAction, QColor, QFont, QKeyEvent, QKeySequence
+from PyQt6.QtCore import (
+    QAbstractTableModel,
+    QModelIndex,
+    QSize,
+    Qt,
+    QVariant,
+)
+from PyQt6.QtGui import (
+    QAction,
+    QColor,
+    QFont,
+    QKeyEvent,
+    QKeySequence,
+)
 from PyQt6.QtWidgets import (
     QAbstractButton,
     QComboBox,
@@ -25,8 +37,14 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from faslr.base_table import FAbstractTableModel, FTableView
-from faslr.constants import LDF_AVERAGES, TEMP_LDF_LIST
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
+from faslr.constants import (
+    LDF_AVERAGES,
+    TEMP_LDF_LIST,
+)
 from faslr.style.factor import FACTOR_VIEW_QSS
 from faslr.style.triangle import (
     BLANK_TEXT,

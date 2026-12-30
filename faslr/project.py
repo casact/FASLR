@@ -7,8 +7,17 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from PyQt6.QtCore import QModelIndex, Qt
-from PyQt6.QtGui import QAction, QColor, QKeySequence, QStandardItem, QStandardItemModel
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QAction,
+    QColor,
+    QKeySequence,
+    QStandardItem,
+    QStandardItemModel,
+)
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -24,7 +33,13 @@ from faslr.connection import connect_db
 from faslr.country import CountryTab
 from faslr.data import DataPane
 from faslr.project_item import ProjectItem
-from faslr.schema import CountryTable, LOBTable, LocationTable, ProjectTable, StateTable
+from faslr.schema import (
+    CountryTable,
+    LOBTable,
+    LocationTable,
+    ProjectTable,
+    StateTable,
+)
 from faslr.utilities import open_item_tab
 
 if TYPE_CHECKING:  # pragma: no coverage

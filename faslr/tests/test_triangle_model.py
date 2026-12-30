@@ -3,14 +3,27 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from pynput.keyboard import Controller, Key
-from PyQt6.QtCore import QPoint, Qt, QTimer
+from pynput.keyboard import (
+    Controller,
+    Key,
+)
+from PyQt6.QtCore import (
+    QPoint,
+    Qt,
+    QTimer,
+)
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QApplication
 
 from faslr.methods.development import DevelopmentTab
-from faslr.style.triangle import LOWER_DIAG_COLOR_DARK, LOWER_DIAG_COLOR_LIGHT
-from faslr.triangle_model import TriangleModel, TriangleView
+from faslr.style.triangle import (
+    LOWER_DIAG_COLOR_DARK,
+    LOWER_DIAG_COLOR_LIGHT,
+)
+from faslr.triangle_model import (
+    TriangleModel,
+    TriangleView,
+)
 from faslr.utilities import load_sample
 
 if TYPE_CHECKING:

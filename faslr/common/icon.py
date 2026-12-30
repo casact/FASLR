@@ -3,8 +3,14 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QObject, Qt
-from PyQt6.QtGui import QGuiApplication, QIcon
+from PyQt6.QtCore import (
+    QObject,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QGuiApplication,
+    QIcon,
+)
 from PyQt6.QtSvgWidgets import QSvgWidget
 
 if TYPE_CHECKING:

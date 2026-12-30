@@ -1,4 +1,8 @@
-from PyQt6.QtWidgets import QDialog, QRadioButton, QVBoxLayout
+from PyQt6.QtWidgets import (
+    QDialog,
+    QRadioButton,
+    QVBoxLayout,
+)
 
 
 class EngineDialog(QDialog):

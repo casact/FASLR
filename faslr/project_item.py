@@ -1,5 +1,10 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QFont, QGuiApplication, QStandardItem
+from PyQt6.QtGui import (
+    QColor,
+    QFont,
+    QGuiApplication,
+    QStandardItem,
+)
 
 from faslr.style.project import (
     DEFAULT_PROJECT_FONT,

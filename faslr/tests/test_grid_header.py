@@ -1,10 +1,23 @@
 import pytest
-from PyQt6.QtCore import QRect, Qt
-from PyQt6.QtGui import QPainter, QStandardItem, QStandardItemModel
-from PyQt6.QtWidgets import QVBoxLayout, QWidget
+from PyQt6.QtCore import (
+    QRect,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QPainter,
+    QStandardItem,
+    QStandardItemModel,
+)
+from PyQt6.QtWidgets import (
+    QVBoxLayout,
+    QWidget,
+)
 from pytestqt.qtbot import QtBot
 
-from faslr.grid_header import GridTableHeaderView, GridTableView
+from faslr.grid_header import (
+    GridTableHeaderView,
+    GridTableView,
+)
 
 
 @pytest.fixture()

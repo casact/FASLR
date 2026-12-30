@@ -27,8 +27,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from faslr.base_classes import FComboBox, FDoubleSpinBox, FHContainer, FSpinBox
-from faslr.base_table import FAbstractTableModel, FTableView
+from faslr.base_classes import (
+    FComboBox,
+    FDoubleSpinBox,
+    FHContainer,
+    FSpinBox,
+)
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
 from faslr.common import AddRemoveButtonWidget
 from faslr.constants import ICONS_PATH
 

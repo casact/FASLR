@@ -8,4 +8,8 @@ from .index import (
     IndexTableView,
     calculate_index_factors,
 )
-from .index_matrix import IndexMatrixModel, IndexMatrixView, IndexMatrixWidget
+from .index_matrix import (
+    IndexMatrixModel,
+    IndexMatrixView,
+    IndexMatrixWidget,
+)

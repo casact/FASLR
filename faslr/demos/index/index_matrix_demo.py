@@ -7,8 +7,14 @@ import sys
 
 from PyQt6.QtWidgets import QApplication
 
-from faslr.index import FIndex, IndexMatrixWidget
-from faslr.utilities.sample import XYZ_RATE_CHANGES, XYZ_SAMPLE_YEARS
+from faslr.index import (
+    FIndex,
+    IndexMatrixWidget,
+)
+from faslr.utilities.sample import (
+    XYZ_RATE_CHANGES,
+    XYZ_SAMPLE_YEARS,
+)
 
 index = FIndex(origin=XYZ_SAMPLE_YEARS, changes=XYZ_RATE_CHANGES)
 

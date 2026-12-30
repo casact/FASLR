@@ -26,7 +26,11 @@ from faslr.schema import (
     ProjectViewTable,
     StateTable,
 )
-from faslr.utilities.sample import XYZ_RATE_INDEX, XYZ_TORT_INDEX, XYZ_TREND_INDEX
+from faslr.utilities.sample import (
+    XYZ_RATE_INDEX,
+    XYZ_TORT_INDEX,
+    XYZ_TREND_INDEX,
+)
 
 db_name = SAMPLE_DB_NAME
 
