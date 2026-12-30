@@ -51,21 +51,37 @@ if TYPE_CHECKING:  # pragma no cover
 # Starting contents of data preview when no files have been uploaded yet
 dummy_df = pd.DataFrame(
     data={
-        'A': [np.nan, np.nan, np.nan,],
-        'B': [np.nan, np.nan, np.nan,],
-        'C': [np.nan, np.nan, np.nan,],
-        'D': [np.nan, np.nan, np.nan,]
+        "A": [
+            np.nan,
+            np.nan,
+            np.nan,
+        ],
+        "B": [
+            np.nan,
+            np.nan,
+            np.nan,
+        ],
+        "C": [
+            np.nan,
+            np.nan,
+            np.nan,
+        ],
+        "D": [
+            np.nan,
+            np.nan,
+            np.nan,
+        ],
     }
 )
 
 
 data_views_df = pd.DataFrame(
     data={
-        'View Id': [],
-        'Name': [],
-        'Description': [],
-        'Created': [],
-        'Modified': [],
+        "View Id": [],
+        "Name": [],
+        "Description": [],
+        "Created": [],
+        "Modified": [],
         # 'Origin': [],
         # 'Development': [],
         # 'Columns': [],
@@ -81,11 +97,12 @@ class DataPane(QWidget):
     """
     Holds links to data views uploaded from the user.
     """
+
     def __init__(
-            self,
-            project_id: str = None,
-            parent: QTabWidget = None,
-            main_window: MainWindow = None,
+        self,
+        project_id: str = None,
+        parent: QTabWidget = None,
+        main_window: MainWindow = None,
     ):
         super().__init__()
 
@@ -101,10 +118,7 @@ class DataPane(QWidget):
         self.setLayout(self.layout)
 
         # Keep the upload button in the upper right-hand corner
-        self.layout.addWidget(
-            self.upload_btn,
-            alignment=Qt.AlignmentFlag.AlignRight
-        )
+        self.layout.addWidget(self.upload_btn, alignment=Qt.AlignmentFlag.AlignRight)
 
         self.data_view = ProjectDataView(parent=self)
         self.data_model = ProjectDataModel(
@@ -113,11 +127,10 @@ class DataPane(QWidget):
         self.data_view.setModel(self.data_model)
         self.layout.addWidget(self.data_view)
 
-        self.data_view.doubleClicked.connect(self.data_view.open_triangle) # noqa
+        self.data_view.doubleClicked.connect(self.data_view.open_triangle)  # noqa
 
         self.data_view.horizontalHeader().setSectionResizeMode(
-            2,
-            QHeaderView.ResizeMode.Stretch
+            2, QHeaderView.ResizeMode.Stretch
         )
 
         filler = QWidget()
@@ -128,12 +141,7 @@ class DataPane(QWidget):
         self.wizard = DataImportWizard(parent=self)
         self.wizard.show()
 
-    def add_record(
-            self,
-            name: str,
-            desc: str,
-            triangle: Triangle
-    ) -> None:
+    def add_record(self, name: str, desc: str, triangle: Triangle) -> None:
         """
         Adds a data view record and saves data to the database.
 
@@ -150,10 +158,7 @@ class DataPane(QWidget):
         self.data = self.wizard.args_tab.data
 
         view_id = self.save_to_db(
-            name=name,
-            description=desc,
-            created=created,
-            modified=modified
+            name=name, description=desc, created=created, modified=modified
         )
 
         test_record = [
@@ -167,11 +172,11 @@ class DataPane(QWidget):
         self.data_model.add_record(record=test_record)
 
     def save_to_db(
-            self,
-            name: str,
-            description: str,
-            created,
-            modified,
+        self,
+        name: str,
+        description: str,
+        created,
+        modified,
     ):
 
         faslr_conn = FaslrConnection(db_path=core.db)
@@ -181,11 +186,11 @@ class DataPane(QWidget):
             description=description,
             created=created,
             modified=modified,
-            origin=self.wizard.args_tab.dropdowns['origin'].currentText(),
-            development=self.wizard.args_tab.dropdowns['development'].currentText(),
-            columns=';'.join(self.wizard.preview_tab.columns),
+            origin=self.wizard.args_tab.dropdowns["origin"].currentText(),
+            development=self.wizard.args_tab.dropdowns["development"].currentText(),
+            columns=";".join(self.wizard.preview_tab.columns),
             cumulative=self.wizard.preview_tab.cumulative,
-            project_id=self.project_id
+            project_id=self.project_id,
         )
 
         faslr_conn.session.add(project_view)
@@ -196,13 +201,13 @@ class DataPane(QWidget):
         data = self.data.copy()
 
         data.columns = [
-            'accident_year',
-            'calendar_year',
-            'paid_loss',
-            'reported_loss',
+            "accident_year",
+            "calendar_year",
+            "paid_loss",
+            "reported_loss",
         ]
 
-        data['view_id'] = view_id
+        data["view_id"] = view_id
         #
         # data.to_sql(
         #     name='project_view_data',
@@ -211,7 +216,7 @@ class DataPane(QWidget):
         #     if_exists='append'
         # )
 
-        data_list = data.to_dict('records')
+        data_list = data.to_dict("records")
 
         obj_list = []
         for record in data_list:
@@ -232,10 +237,8 @@ class DataImportWizard(QWidget):
     Tool used to import external data such as those from .csv files. Contains two main tabs,
     one to specify the triangle arguments, and the other to preview the resulting triangles.
     """
-    def __init__(
-            self,
-            parent: DataPane = None
-    ):
+
+    def __init__(self, parent: DataPane = None):
         super().__init__()
 
         self.setWindowTitle("Import Wizard")
@@ -246,23 +249,12 @@ class DataImportWizard(QWidget):
         self.setLayout(self.layout)
         self.tab_container = QTabWidget()
 
-        self.args_tab = ImportArgumentsTab(
-            parent=self
-        )
-        self.preview_tab = TrianglePreviewTab(
-            sibling=self.args_tab,
-            parent=self
-        )
+        self.args_tab = ImportArgumentsTab(parent=self)
+        self.preview_tab = TrianglePreviewTab(sibling=self.args_tab, parent=self)
 
-        self.tab_container.addTab(
-            self.args_tab,
-            "Arguments"
-        )
+        self.tab_container.addTab(self.args_tab, "Arguments")
 
-        self.tab_container.addTab(
-            self.preview_tab,
-            "Preview"
-        )
+        self.tab_container.addTab(self.preview_tab, "Preview")
 
         self.layout.addWidget(self.tab_container)
 
@@ -294,7 +286,7 @@ class DataImportWizard(QWidget):
             self.parent.add_record(
                 name=self.args_tab.name_line.text(),
                 desc=self.args_tab.desc_edit.toPlainText(),
-                triangle=triangle
+                triangle=triangle,
             )
             self.close()
 
@@ -313,10 +305,8 @@ class ImportArgumentsTab(QWidget):
     The tab in the import wizard used to select a file to upload and map the field headers to chainladder
     triangle arguments.
     """
-    def __init__(
-            self,
-            parent: DataImportWizard = None
-    ):
+
+    def __init__(self, parent: DataImportWizard = None):
         super().__init__()
 
         self.setWindowTitle("Import Wizard")
@@ -337,13 +327,13 @@ class ImportArgumentsTab(QWidget):
         self.upload_container = QWidget()
         self.upload_container.setLayout(self.upload_form)
 
-        self.refresh_btn = QPushButton('')
-        self.refresh_btn.setIcon(QIcon(ICONS_PATH + 'refresh.svg'))
-        self.refresh_btn.setToolTip('Refresh')
+        self.refresh_btn = QPushButton("")
+        self.refresh_btn.setIcon(QIcon(ICONS_PATH + "refresh.svg"))
+        self.refresh_btn.setToolTip("Refresh")
 
-        self.reset_btn = QPushButton('')
-        self.reset_btn.setIcon(QIcon(ICONS_PATH + 'cancel.svg'))
-        self.reset_btn.setToolTip('Reset the form and clear contents')
+        self.reset_btn = QPushButton("")
+        self.reset_btn.setIcon(QIcon(ICONS_PATH + "cancel.svg"))
+        self.reset_btn.setToolTip("Reset the form and clear contents")
 
         self.reset_btn.pressed.connect(self.clear_contents)  # noqa
 
@@ -355,9 +345,7 @@ class ImportArgumentsTab(QWidget):
         self.file_path_layout.addWidget(self.refresh_btn)
         self.file_path_layout.addWidget(self.reset_btn)
 
-        self.upload_form.addRow(
-            self.file_path_container
-        )
+        self.upload_form.addRow(self.file_path_container)
 
         self.layout.addWidget(self.upload_container)
 
@@ -402,40 +390,30 @@ class ImportArgumentsTab(QWidget):
         self.values_container = QWidget()
         self.values_layout = QHBoxLayout()
 
-        self.values_layout.setContentsMargins(
-            0,
-            0,
-            0,
-            0
-        )
+        self.values_layout.setContentsMargins(0, 0, 0, 0)
 
         self.values_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self.values_container.setLayout(self.values_layout)
         self.values_layout.addWidget(self.values_dropdown)
-        self.values_button = QPushButton('+')
-        self.values_button.setToolTip("Map an additional column to the triangle values argument.")
-        self.remove_values_btn = QPushButton('-')
-        self.remove_values_btn.setToolTip("Remove a column from the triangle values argument.")
+        self.values_button = QPushButton("+")
+        self.values_button.setToolTip(
+            "Map an additional column to the triangle values argument."
+        )
+        self.remove_values_btn = QPushButton("-")
+        self.remove_values_btn.setToolTip(
+            "Remove a column from the triangle values argument."
+        )
         self.values_button.setFixedWidth(30)
         self.remove_values_btn.setFixedWidth(30)
 
         self.values_layout.addWidget(self.values_button)
         self.values_layout.addWidget(self.remove_values_btn)
 
-        self.mapping_layout.addRow(
-            "Origin: ",
-            self.origin_dropdown
-        )
+        self.mapping_layout.addRow("Origin: ", self.origin_dropdown)
 
-        self.mapping_layout.addRow(
-            "Development: ",
-            self.development_dropdown
-        )
+        self.mapping_layout.addRow("Development: ", self.development_dropdown)
 
-        self.mapping_layout.addRow(
-            "Values: ",
-            self.values_container
-        )
+        self.mapping_layout.addRow("Values: ", self.values_container)
 
         self.values_button.pressed.connect(  # noqa
             lambda form=self.mapping_layout: self.add_values_row(form)
@@ -463,25 +441,16 @@ class ImportArgumentsTab(QWidget):
         self.incremental_btn = QRadioButton("Incremental")
         self.cumulative_btn = QRadioButton("Cumulative")
 
-        self.measure_layout.addWidget(
-            self.cumulative_btn,
-            stretch=0
-        )
+        self.measure_layout.addWidget(self.cumulative_btn, stretch=0)
 
-        self.measure_layout.addWidget(
-            self.incremental_btn,
-            stretch=0
-        )
+        self.measure_layout.addWidget(self.incremental_btn, stretch=0)
 
         # Default is cumulative, since most triangles are expected to be cumulative.
         self.cumulative_btn.setChecked(True)
 
         # Add a spacer to keep radio buttons from expanding.
         spacer = QWidget()
-        self.measure_layout.addWidget(
-            spacer,
-            stretch=2
-        )
+        self.measure_layout.addWidget(spacer, stretch=2)
         self.layout.addWidget(self.measure_groupbox)
 
         self.grain_groupbox = QGroupBox("Grain")
@@ -495,22 +464,16 @@ class ImportArgumentsTab(QWidget):
         self.origin_grain_dropdown.setFixedWidth(COMBO_BOX_STARTING_WIDTH)
         self.dev_grain_dropdown.setFixedWidth(COMBO_BOX_STARTING_WIDTH)
         self.grain_layout = QFormLayout()
-        self.grain_layout.addRow(
-            "Origin Grain: ",
-            self.origin_grain_dropdown
-        )
-        self.grain_layout.addRow(
-            "Development Grain: ",
-            self.dev_grain_dropdown
-        )
+        self.grain_layout.addRow("Origin Grain: ", self.origin_grain_dropdown)
+        self.grain_layout.addRow("Development Grain: ", self.dev_grain_dropdown)
         self.grain_groupbox.setLayout(self.grain_layout)
         self.layout.addWidget(self.grain_groupbox)
 
         self.layout.addWidget(self.sample_groupbox)
 
-        self.dropdowns['origin'] = self.origin_dropdown
-        self.dropdowns['development'] = self.development_dropdown
-        self.dropdowns['values_1'] = self.values_dropdown
+        self.dropdowns["origin"] = self.origin_dropdown
+        self.dropdowns["development"] = self.development_dropdown
+        self.dropdowns["values_1"] = self.values_dropdown
 
     def load_file(self) -> None:
         """
@@ -519,21 +482,19 @@ class ImportArgumentsTab(QWidget):
 
         filename = QFileDialog.getOpenFileName(
             parent=self,
-            caption='Open File',
+            caption="Open File",
             directory=SAMPLE_DIALOG_PATH,
-            filter='CSV (*.csv)',
-            options=QT_FILEPATH_OPTION
+            filter="CSV (*.csv)",
+            options=QT_FILEPATH_OPTION,
         )[0]
 
         # Do nothing if the user cancels loading the file
-        if filename == '':
+        if filename == "":
             return
 
         self.file_path.setText(filename)
 
-        self.upload_sample_model.read_header(
-            file_path=filename
-        )
+        self.upload_sample_model.read_header(file_path=filename)
 
         self.upload_sample_view.resizeColumnsToContents()
 
@@ -553,10 +514,7 @@ class ImportArgumentsTab(QWidget):
 
         self.smart_match()
 
-    def add_values_row(
-            self,
-            form: QFormLayout
-    ) -> None:
+    def add_values_row(self, form: QFormLayout) -> None:
         """
         This method is used to add a mapping dropdown to the triangle values field.
         """
@@ -571,12 +529,9 @@ class ImportArgumentsTab(QWidget):
         new_dropdown.setFixedWidth(COMBO_BOX_STARTING_WIDTH)
 
         # add new entry to dropdowns dictionary
-        self.dropdowns['values_' + str(new_value_key)] = new_dropdown
+        self.dropdowns["values_" + str(new_value_key)] = new_dropdown
 
-        form.addRow(
-            "",
-            new_dropdown
-        )
+        form.addRow("", new_dropdown)
 
         # add fields if there are any
         if self.data is None:
@@ -585,9 +540,7 @@ class ImportArgumentsTab(QWidget):
             new_dropdown.addItems(self.data.columns)
             new_dropdown.setFixedWidth(new_dropdown.sizeHint().width() - 1)
 
-    def delete_values_row(
-            self
-    ) -> None:
+    def delete_values_row(self) -> None:
         """
         This method is to remove a values mapping field, although the minimum number is 1.
         """
@@ -601,7 +554,7 @@ class ImportArgumentsTab(QWidget):
 
         # remove last entry from dropdown dict
         values_key = n_row - 2
-        del self.dropdowns['values_' + str(values_key)]
+        del self.dropdowns["values_" + str(values_key)]
 
     def smart_match(self):
         """
@@ -612,11 +565,11 @@ class ImportArgumentsTab(QWidget):
 
         for column in columns:
             if column.upper() in ORIGIN_FIELDS:
-                self.dropdowns['origin'].setCurrentText(column)
+                self.dropdowns["origin"].setCurrentText(column)
             elif column.upper() in DEVELOPMENT_FIELDS:
-                self.dropdowns['development'].setCurrentText(column)
+                self.dropdowns["development"].setCurrentText(column)
             elif column.upper() in LOSS_FIELDS:
-                self.dropdowns['values_1'].setCurrentText(column)
+                self.dropdowns["values_1"].setCurrentText(column)
 
     def clear_contents(self):
         """
@@ -628,10 +581,7 @@ class ImportArgumentsTab(QWidget):
         self.upload_sample_model._data = dummy_df
         index = QModelIndex()
         self.upload_sample_model.setData(
-            index=index,
-            value=None,
-            role=Qt.ItemDataRole.DisplayRole,
-            refresh=True
+            index=index, value=None, role=Qt.ItemDataRole.DisplayRole, refresh=True
         )
 
         n_dropdowns = len(self.dropdowns.keys())
@@ -652,19 +602,15 @@ class UploadSampleModel(FAbstractTableModel):
     """
     Model used to hold uploaded file data.
     """
+
     def __init__(self):
         super().__init__()
 
         self._data = dummy_df
 
-    def data(
-            self,
-            index: QModelIndex,
-            role: int = None
-    ) -> Any:
+    def data(self, index: QModelIndex, role: int = None) -> Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             value = str(value)
@@ -675,10 +621,7 @@ class UploadSampleModel(FAbstractTableModel):
             return value
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> Any:
 
         # section is the index of the column/row.
@@ -689,10 +632,7 @@ class UploadSampleModel(FAbstractTableModel):
             # if qt_orientation == Qt.Orientation.Vertical:
             #     return str(self._data.index[p_int])
 
-    def read_header(
-            self,
-            file_path: str
-    ):
+    def read_header(self, file_path: str):
         df = pd.read_csv(file_path)
 
         self._data = df.head()
@@ -700,18 +640,11 @@ class UploadSampleModel(FAbstractTableModel):
         index = QModelIndex()
 
         self.setData(
-            index=index,
-            value=None,
-            role=Qt.ItemDataRole.DisplayRole,
-            refresh=True
+            index=index, value=None, role=Qt.ItemDataRole.DisplayRole, refresh=True
         )
 
     def setData(
-            self,
-            index: QModelIndex,
-            value: Any,
-            role: int = None,
-            refresh: bool = False
+        self, index: QModelIndex, value: Any, role: int = None, refresh: bool = False
     ):
 
         self.layoutChanged.emit()  # noqa
@@ -730,22 +663,16 @@ class TrianglePreviewTab(QWidget):
     The tab in the import wizard where the user can preview the triangle created from the uploaded
     file data and field mappings.
     """
+
     def __init__(
-            self,
-            parent: DataImportWizard = None,
-            sibling: ImportArgumentsTab = None
+        self, parent: DataImportWizard = None, sibling: ImportArgumentsTab = None
     ):
         super().__init__()
 
         self.sibling = sibling
         self.parent = parent
         self.analysis_layout = QVBoxLayout()
-        self.analysis_layout.setContentsMargins(
-            0,
-            0,
-            0,
-            0
-        )
+        self.analysis_layout.setContentsMargins(0, 0, 0, 0)
 
         self.setLayout(self.analysis_layout)
         self.analysis_tab = None
@@ -754,7 +681,6 @@ class TrianglePreviewTab(QWidget):
         self.cumulative = None
 
     def refresh_triangle(self) -> None:
-
         """
         Builds the triangle that goes into the preview pane.
         """
@@ -775,14 +701,12 @@ class TrianglePreviewTab(QWidget):
 
         self.generate_triangle()
 
-        self.analysis_tab = AnalysisTab(
-            triangle=self.parent.triangle
-        )
+        self.analysis_tab = AnalysisTab(triangle=self.parent.triangle)
 
         self.analysis_layout.addWidget(self.analysis_tab)
 
     def generate_triangle(
-            self,
+        self,
     ) -> None:
 
         self.dropdowns = self.sibling.dropdowns
@@ -795,18 +719,17 @@ class TrianglePreviewTab(QWidget):
 
         self.parent.triangle = Triangle(
             data=self.sibling.data,
-            origin=self.dropdowns['origin'].currentText(),
-            development=self.sibling.dropdowns['development'].currentText(),
+            origin=self.dropdowns["origin"].currentText(),
+            development=self.sibling.dropdowns["development"].currentText(),
             columns=self.columns,
-            cumulative=self.cumulative
+            cumulative=self.cumulative,
         )
 
     def get_columns(self) -> list:
 
         columns = []
         for key in self.sibling.dropdowns:
-
-            if 'values' in key:
+            if "values" in key:
                 columns.append(self.dropdowns[key].currentText())
 
         return columns
@@ -824,35 +747,32 @@ class TrianglePreviewTab(QWidget):
 
 class ProjectDataModel(FAbstractTableModel):
     def __init__(
-            self,
-            parent: DataPane = None,
+        self,
+        parent: DataPane = None,
     ):
         super().__init__()
 
         self.parent = parent
 
         column_list = [
-            'View Id',
-            'Name',
-            'Description',
-            'Created',
-            'Modified',
+            "View Id",
+            "Name",
+            "Description",
+            "Created",
+            "Modified",
         ]
 
         def read_sql(fc: FaslrConnection) -> DataFrame:
 
-            df_res = pd.read_sql_table(
-                table_name='project_view',
-                con=fc.connection
-            )
+            df_res = pd.read_sql_table(table_name="project_view", con=fc.connection)
 
             df_res = df_res[
                 [
-                    'view_id',
-                    'name',
-                    'description',
-                    'created',
-                    'modified',
+                    "view_id",
+                    "name",
+                    "description",
+                    "created",
+                    "modified",
                 ]
             ]
             df_res.columns = column_list
@@ -862,18 +782,12 @@ class ProjectDataModel(FAbstractTableModel):
         # If running from main application, read project views from the database. Otherwise, return blank if
         # running in standalone demo mode.
         if self.parent.main_window:
-
-            faslr_connection = FaslrConnection(
-                db_path=core.db
-            )
+            faslr_connection = FaslrConnection(db_path=core.db)
 
             df = read_sql(fc=faslr_connection)
 
         elif core:
-
-            faslr_connection = FaslrConnection(
-                db_path=core.db
-            )
+            faslr_connection = FaslrConnection(db_path=core.db)
 
             df = read_sql(fc=faslr_connection)
 
@@ -882,14 +796,9 @@ class ProjectDataModel(FAbstractTableModel):
 
         self._data = df
 
-    def data(
-            self,
-            index: QModelIndex,
-            role: int = None
-    ) -> Any:
+    def data(self, index: QModelIndex, role: int = None) -> Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             value = str(value)
@@ -900,10 +809,7 @@ class ProjectDataModel(FAbstractTableModel):
             return value
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> Any:
 
         # section is the index of the column/row.
@@ -918,42 +824,29 @@ class ProjectDataModel(FAbstractTableModel):
         self._data.loc[len(self._data.index)] = record
         index = QModelIndex()
         self.setData(
-            index=index,
-            value=None,
-            role=Qt.ItemDataRole.DisplayRole,
-            refresh=True
+            index=index, value=None, role=Qt.ItemDataRole.DisplayRole, refresh=True
         )
 
     def setData(
-            self,
-            index: QModelIndex,
-            value: Any,
-            role: int = None,
-            refresh: bool = False
+        self, index: QModelIndex, value: Any, role: int = None, refresh: bool = False
     ):
 
         self.layoutChanged.emit()  # noqa
 
 
 class ProjectDataView(FTableView):
-    def __init__(
-            self,
-            parent: DataPane = None
-    ):
+    def __init__(self, parent: DataPane = None):
         super().__init__()
 
         self.parent = parent
         self.open_action = QAction("&Open", self)
         self.open_action.setStatusTip("Open view in new window.")
-        self.open_action.triggered.connect(self.open_triangle) # noqa
+        self.open_action.triggered.connect(self.open_triangle)  # noqa
 
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.contextMenuEvent)  # noqa
 
-    def open_triangle(
-            self,
-            val: QModelIndex
-    ) -> None:
+    def open_triangle(self, val: QModelIndex) -> None:
 
         fc = FaslrConnection(db_path=core.db)
 
@@ -962,32 +855,33 @@ class ProjectDataView(FTableView):
             ProjectViewData.accident_year,
             ProjectViewData.calendar_year,
             ProjectViewData.paid_loss,
-            ProjectViewData.reported_loss
-        ).filter(
-            ProjectViewData.view_id == view_id
-        )
+            ProjectViewData.reported_loss,
+        ).filter(ProjectViewData.view_id == view_id)
 
         df = pd.read_sql(query.statement, con=fc.connection)
 
         df.columns = [
-            'Accident Year',
-            'Calendar Year',
-            'Paid Loss',
-            'Reported Loss',
+            "Accident Year",
+            "Calendar Year",
+            "Paid Loss",
+            "Reported Loss",
         ]
 
         triangle = Triangle(
             data=df,
-            origin='Accident Year',
-            development='Calendar Year',
-            columns=['Paid Loss', 'Reported Loss',],
-            cumulative=True
+            origin="Accident Year",
+            development="Calendar Year",
+            columns=[
+                "Paid Loss",
+                "Reported Loss",
+            ],
+            cumulative=True,
         )
 
         open_item_tab(
             title="Test Triangle",
             tab_widget=self.parent.parent,
-            item_widget=AnalysisTab(triangle=triangle)
+            item_widget=AnalysisTab(triangle=triangle),
         )
 
         fc.connection.close()

@@ -5,6 +5,7 @@ Run ``.venv/bin/python packaging/install_desktop.py`` from the repository root.
 The launcher runs ``python -m faslr`` in this checkout, so source changes take
 effect the next time the application starts.
 """
+
 import os
 import subprocess
 import sys
@@ -50,7 +51,7 @@ def launcher_icon() -> str:
             stderr=subprocess.DEVNULL,
             timeout=2,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return "faslr.svg"
     return "faslr-dark.svg" if scheme.strip() == "'prefer-dark'" else "faslr.svg"
 
@@ -66,9 +67,9 @@ def desktop_entry(python: str) -> str:
     """
     # The desktop entry parser unescapes backslashes before parsing Exec.
     python = python.replace("%", "%%")
-    for char in ('\\', '"', '`', '$'):
-        python = python.replace(char, '\\' + char)
-    python = python.replace('\\', '\\\\')
+    for char in ("\\", '"', "`", "$"):
+        python = python.replace(char, "\\" + char)
+    python = python.replace("\\", "\\\\")
     return dedent(f"""\
         [Desktop Entry]
         Type=Application
@@ -104,7 +105,9 @@ def install_launcher() -> None:
     if sys.prefix == sys.base_prefix:
         python = str(ROOT / ".venv/bin/python")
         if not os.access(python, os.X_OK):
-            raise SystemExit("Run uv sync or run this script with your virtual environment's Python.")
+            raise SystemExit(
+                "Run uv sync or run this script with your virtual environment's Python."
+            )
 
     if launcher.is_symlink():
         raise SystemExit(f"Refusing to overwrite a symlink at {launcher}")

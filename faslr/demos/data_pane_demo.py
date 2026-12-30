@@ -11,7 +11,7 @@ app = QApplication(sys.argv)
 # main_window = MainWindow()
 # main_window.db = DEFAULT_DIALOG_PATH + '/sample.db'
 
-core.set_db(path=DEFAULT_DIALOG_PATH + '/sample.db')
+core.set_db(path=DEFAULT_DIALOG_PATH + "/sample.db")
 
 parent_tab = QTabWidget()
 

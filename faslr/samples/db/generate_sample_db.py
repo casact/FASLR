@@ -38,11 +38,7 @@ except OSError:
 
 # Create and connect to the database.
 engine = sa.create_engine(
-    'sqlite:///' + db_name,
-    echo=True,
-    connect_args={
-        'check_same_thread': False
-    }
+    "sqlite:///" + db_name, echo=True, connect_args={"check_same_thread": False}
 )
 
 
@@ -71,7 +67,7 @@ session.flush()
 new_country = CountryTable(
     location_id=new_country_location.location_id,
     country_name="USA",
-    project_id=new_country_project.project_id
+    project_id=new_country_project.project_id,
 )
 
 session.add(new_country)
@@ -81,17 +77,19 @@ new_state = StateTable(
     location_id=new_state_location.location_id,
     state_name="Texas",
     country_id=new_country.country_id,
-    project_id=new_state_project.project_id
+    project_id=new_state_project.project_id,
 )
 
 new_lob = LOBTable(
     lob_type="Auto",
     location_id=new_state_location.location_id,
-    project_id=new_lob_project.project_id
+    project_id=new_lob_project.project_id,
 )
 
 path = os.path.dirname(os.path.abspath(__file__))
-df_steady_state = pd.read_csv(os.path.join(path, "../friedland_us_auto_steady_state.csv"))
+df_steady_state = pd.read_csv(
+    os.path.join(path, "../friedland_us_auto_steady_state.csv")
+)
 
 project_view = ProjectViewTable(
     name="Auto",
@@ -100,7 +98,7 @@ project_view = ProjectViewTable(
     development="Calendar Year",
     columns="Paid Claims;Reported Claims",
     cumulative=True,
-    project_id=new_lob_project.project_id
+    project_id=new_lob_project.project_id,
 )
 
 session.add(new_state)
@@ -109,15 +107,15 @@ session.add(project_view)
 session.flush()
 
 df_steady_state.columns = [
-            'accident_year',
-            'calendar_year',
-            'paid_loss',
-            'reported_loss',
+    "accident_year",
+    "calendar_year",
+    "paid_loss",
+    "reported_loss",
 ]
 
-df_steady_state['view_id'] = project_view.view_id
+df_steady_state["view_id"] = project_view.view_id
 
-data_list = df_steady_state.to_dict('records')
+data_list = df_steady_state.to_dict("records")
 
 obj_list = []
 for record in data_list:
@@ -126,24 +124,23 @@ for record in data_list:
 
 session.add_all(obj_list)
 
+
 def insert_index(
-        index: dict,
-        scope: str  # 'Global' or 'Project'
+    index: dict,
+    scope: str,  # 'Global' or 'Project'
 ) -> None:
 
     new_index = IndexTable(
-        name=index['Name'][0],
-        description=index['Description'][0],
-        scope=scope
+        name=index["Name"][0], description=index["Description"][0], scope=scope
     )
 
     session.add(new_index)
     session.flush()
 
-    df_index = pd.DataFrame(data={'year': index['Origin'], 'change': index['Change']})
-    df_index['index_id'] = new_index.index_id
+    df_index = pd.DataFrame(data={"year": index["Origin"], "change": index["Change"]})
+    df_index["index_id"] = new_index.index_id
 
-    change_list = df_index.to_dict('records')
+    change_list = df_index.to_dict("records")
 
     obj_list = []
     for record in change_list:
@@ -160,10 +157,7 @@ indexes_to_add = [
 ]
 
 for index in indexes_to_add:
-    insert_index(
-        index=index,
-        scope='Global'
-    )
+    insert_index(index=index, scope="Global")
 
 session.commit()
 

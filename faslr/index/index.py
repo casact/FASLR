@@ -1,6 +1,7 @@
 """
 Contains main Index class and the widgets used to add them to loss models.
 """
+
 from __future__ import annotations
 
 import typing
@@ -40,13 +41,13 @@ if TYPE_CHECKING:  # pragma no coverage
 
 class FIndex:
     def __init__(
-            self,
-            origin: Optional[list] = None,
-            changes: Optional[list] = None,
-            name: Optional[str] = None,
-            description: Optional[str] = None,
-            from_id: Optional[int] = None,
-            db: Optional[str] = None
+        self,
+        origin: Optional[list] = None,
+        changes: Optional[list] = None,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        from_id: Optional[int] = None,
+        db: Optional[str] = None,
     ):
         """
         Represents an index, and all the things you can do with it (i.e., on-level rate index). There are two ways
@@ -79,10 +80,10 @@ class FIndex:
         elif from_id:
             index_dict = self.get_index_from_id(id_no=from_id, db=db)
             self.id = from_id
-            self.name = index_dict['Name']
-            self.description = index_dict['Description']
-            self.origin = index_dict['Origin']
-            self.changes = index_dict['Changes']
+            self.name = index_dict["Name"]
+            self.description = index_dict["Description"]
+            self.origin = index_dict["Origin"]
+            self.changes = index_dict["Changes"]
         else:
             raise ValueError(
                 """
@@ -93,10 +94,7 @@ class FIndex:
             )
 
     @staticmethod
-    def get_index_from_id(
-            id_no: int,
-            db: str
-    ) -> dict:
+    def get_index_from_id(id_no: int, db: str) -> dict:
         """
         Extracts index information from database by id and passes that info back to the __init__().
 
@@ -110,37 +108,34 @@ class FIndex:
         if db is None:
             db = core.db
 
-        res = {} # Holds the result.
+        res = {}  # Holds the result.
         session, connection = connect_db(db_path=db)
 
-        index_record = session.query(IndexTable).filter(IndexTable.index_id == id_no).one()
+        index_record = (
+            session.query(IndexTable).filter(IndexTable.index_id == id_no).one()
+        )
 
-        res['Name']: str = index_record.name
-        res['Description']: str = index_record.description
+        res["Name"]: str = index_record.name
+        res["Description"]: str = index_record.description
 
         values_query = (
             session.query(IndexValuesTable)
-                .filter(IndexValuesTable.index_id == id_no)
-                .order_by(IndexValuesTable.year)
+            .filter(IndexValuesTable.index_id == id_no)
+            .order_by(IndexValuesTable.year)
         )
 
         origin = [r.year for r in values_query]
         changes = [r.change for r in values_query]
 
-        res['Origin'] = origin
-        res['Changes'] = changes
+        res["Origin"] = origin
+        res["Changes"] = changes
 
         connection.close()
 
         return res
 
-
     @staticmethod
-    def relative_index(
-            base_yr: int,
-            years: list,
-            index: list
-    ) -> dict:
+    def relative_index(base_yr: int, years: list, index: list) -> dict:
         """
         Returns a dictionary of factors that bring the base_yr to the level of the years provided.
 
@@ -158,9 +153,9 @@ class FIndex:
         res = {}
         for x in range(len(years)):
             if years[x] < base_yr:
-                adj = float(np.array(index[x + 1:idx + 1]).prod()) ** - 1
+                adj = float(np.array(index[x + 1 : idx + 1]).prod()) ** -1
             else:
-                adj = np.array(index[idx + 1:x + 1]).prod()
+                adj = np.array(index[idx + 1 : x + 1]).prod()
             res[str(years[x])] = adj
         return res
 
@@ -171,11 +166,7 @@ class FIndex:
         """
 
         df_idx = pd.DataFrame(
-            data={
-                'Origin': self.origin,
-                'Change': self.changes,
-                'Factor': self.factors
-            }
+            data={"Origin": self.origin, "Change": self.changes, "Factor": self.factors}
         )
 
         return df_idx
@@ -205,16 +196,13 @@ class FIndex:
         incremental_factors = [x + 1.0 for x in self.changes]
 
         for year in self.origin:
-            d += [self.relative_index(
-                base_yr=year,
-                years=self.origin,
-                index=incremental_factors
-            )]
+            d += [
+                self.relative_index(
+                    base_yr=year, years=self.origin, index=incremental_factors
+                )
+            ]
 
-        df_matrix: DataFrame = pd.DataFrame(
-            data=d,
-            index=self.origin
-        )
+        df_matrix: DataFrame = pd.DataFrame(data=d, index=self.origin)
 
         return df_matrix
 
@@ -223,16 +211,9 @@ class FIndex:
         """
         Returns a dictionary of metadata about the index.
         """
-        return {
-            'ID': [self.id],
-            'Name': [self.name],
-            'Description': [self.description]
-        }
+        return {"ID": [self.id], "Name": [self.name], "Description": [self.description]}
 
-    def apply_matrix(
-            self,
-            values: list[float]
-    ) -> DataFrame:
+    def apply_matrix(self, values: list[float]) -> DataFrame:
         """
         Applies the matrix to a list of values, for example trending a list of premiums.
 
@@ -242,12 +223,11 @@ class FIndex:
 
         return self.matrix.apply(lambda x: np.asarray(x) * np.asarray(values))
 
-
     def compose(
-            self,
-            findexes: list[FIndex],
-            name: str = None,
-            description: str = None,
+        self,
+        findexes: list[FIndex],
+        name: str = None,
+        description: str = None,
     ) -> FIndex:
         """
         Multiplicatively combines several indexes.
@@ -278,7 +258,7 @@ class FIndex:
             name=name,
             description=description,
             origin=self.origin,
-            changes=combined_changes
+            changes=combined_changes,
         )
 
     def __repr__(self) -> str:
@@ -286,17 +266,13 @@ class FIndex:
         Visual display of the FIndex is its pandas DataFrame representation.
         """
         repr_str = "FIndex: " + self.name
-        repr_str += '\n' + "Description: " + self.description
-        repr_str += '\n\n' + str(self.df)
+        repr_str += "\n" + "Description: " + self.description
+        repr_str += "\n\n" + str(self.df)
         return repr_str
 
 
-
 class FStandardIndexItem(QStandardItem):
-    def __init__(
-            self,
-            findex: FIndex
-    ):
+    def __init__(self, findex: FIndex):
         """
         QStandard Item that also holds a FASLR index, used in IndexListView. This enables retrieval of the FIndex.
 
@@ -308,29 +284,28 @@ class FStandardIndexItem(QStandardItem):
         self.findex = findex
         self.setText(self.findex.name)
 
+
 class IndexTableModel(FAbstractTableModel):
-    def __init__(
-            self,
-            years: list = None
-    ):
+    def __init__(self, years: list = None):
         super().__init__()
 
         if years:
             n_years = len(years)
 
-            data = {'Change': [np.nan] * n_years, 'Factor': [np.nan] * n_years}
+            data = {"Change": [np.nan] * n_years, "Factor": [np.nan] * n_years}
 
-            self._data = pd.DataFrame(
-                data=data,
-                index=years
-            )
+            self._data = pd.DataFrame(data=data, index=years)
         else:
-            self._data = pd.DataFrame(columns=['Change', 'Factor',])
+            self._data = pd.DataFrame(
+                columns=[
+                    "Change",
+                    "Factor",
+                ]
+            )
 
     def data(self, index: QModelIndex, role: int = ...) -> typing.Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
             col = self._data.columns[index.column()]
 
@@ -344,10 +319,7 @@ class IndexTableModel(FAbstractTableModel):
                 return value
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> typing.Any:
 
         # section is the index of the column/row.
@@ -358,25 +330,19 @@ class IndexTableModel(FAbstractTableModel):
             if qt_orientation == Qt.Orientation.Vertical:
                 return str(self._data.index[p_int])
 
-    def setData(
-            self,
-            index: QModelIndex,
-            value: typing.Any,
-            role: int = ...
-    ) -> bool:
+    def setData(self, index: QModelIndex, value: typing.Any, role: int = ...) -> bool:
 
         if role == IndexConstantRole:
             values = [(1 + value) ** i for i in range(self.rowCount())]
             values.reverse()
-            self._data['Change'] = value
-            self._data['Factor'] = values
+            self._data["Change"] = value
+            self._data["Factor"] = values
 
         elif role == Qt.ItemDataRole.EditRole:
-
             value = calculate_index_factors(index=value)
 
             self._data = value
-            self._data = self._data.set_index('Origin')
+            self._data = self._data.set_index("Origin")
 
         self.layoutChanged.emit()
 
@@ -408,12 +374,11 @@ class IndexTableView(FTableView):
             """
         )
 
-        s = QSize(btn.style().sizeFromContents(
-            QStyle.ContentsType.CT_HeaderSection,
-            opt,
-            QSize(),
-            btn
-        ).expandedTo(QSize()))
+        s = QSize(
+            btn.style()
+            .sizeFromContents(QStyle.ContentsType.CT_HeaderSection, opt, QSize(), btn)
+            .expandedTo(QSize())
+        )
 
         if s.isValid():
             self.verticalHeader().setMinimumWidth(100)
@@ -433,10 +398,11 @@ class IndexInventory(QDialog):
     parent: Optional[IndexListView]
         The parent IndexListView.
     """
+
     def __init__(
-            self,
-            indexes: Optional[List[dict | FIndex]] = None,
-            parent: Optional[IndexListView] = None
+        self,
+        indexes: Optional[List[dict | FIndex]] = None,
+        parent: Optional[IndexListView] = None,
     ):
         super().__init__()
 
@@ -454,7 +420,7 @@ class IndexInventory(QDialog):
 
             self.indexes = []
             for i in range(n_index):
-                index_to_add = FIndex(from_id=i+1)
+                index_to_add = FIndex(from_id=i + 1)
                 self.indexes += [index_to_add]
 
         self.layout = QVBoxLayout()
@@ -468,10 +434,12 @@ class IndexInventory(QDialog):
         self.inventory_view.setModel(self.inventory_model)
         self.inventory_view.selectRow(0)
 
-        for column_index in [0, 1,]:
+        for column_index in [
+            0,
+            1,
+        ]:
             self.inventory_view.horizontalHeader().setSectionResizeMode(
-                column_index,
-                QHeaderView.ResizeMode.ResizeToContents
+                column_index, QHeaderView.ResizeMode.ResizeToContents
             )
 
         self.button_box = FOKCancel()
@@ -482,8 +450,8 @@ class IndexInventory(QDialog):
         ]:
             self.layout.addWidget(widget)
 
-        self.button_box.accepted.connect(self.add_indexes) # noqa
-        self.button_box.rejected.connect(self.close) # noqa
+        self.button_box.accepted.connect(self.add_indexes)  # noqa
+        self.button_box.rejected.connect(self.close)  # noqa
 
         self.setLayout(self.layout)
 
@@ -492,8 +460,9 @@ class IndexInventory(QDialog):
         Validates the values supplied to the indexes argument of the constructor. They should all be of the same
         type: dict or FIndex.
         """
-        if (all(isinstance(x, dict) for x in self.indexes)) or \
-                (all(isinstance(x, FIndex) for x in self.indexes)):
+        if (all(isinstance(x, dict) for x in self.indexes)) or (
+            all(isinstance(x, FIndex) for x in self.indexes)
+        ):
             pass
         else:
             raise TypeError("Indexes must either be all of type dict or FIndex.")
@@ -516,8 +485,7 @@ class IndexInventory(QDialog):
                     continue
 
                 idx_id: int = self.inventory_model.data(
-                    index=selected_idx,
-                    role=Qt.ItemDataRole.DisplayRole
+                    index=selected_idx, role=Qt.ItemDataRole.DisplayRole
                 )
 
                 findex = FIndex(from_id=idx_id)
@@ -531,24 +499,22 @@ class IndexInventory(QDialog):
                 self.parent.index_view.setCurrentIndex(idx)
             self.close()
 
-        
+
 class IndexInventoryView(FTableView):
     """
     TableView for displaying IndexInventory.
     """
+
     def __init__(self):
         super().__init__()
 
         self.verticalHeader().hide()
         # Whole row should be selected when user clicks on it.
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        
-        
+
+
 class IndexInventoryModel(FAbstractTableModel):
-    def __init__(
-            self,
-            indexes: List[dict | FIndex] = None
-    ):
+    def __init__(self, indexes: List[dict | FIndex] = None):
         """
         Model that holds the index inventory.
 
@@ -560,9 +526,9 @@ class IndexInventoryModel(FAbstractTableModel):
         super().__init__()
 
         idx_meta_columns = [
-            'ID',
-            'Name',
-            'Description',
+            "ID",
+            "Name",
+            "Description",
         ]
 
         self._data = pd.DataFrame(columns=idx_meta_columns)
@@ -572,12 +538,14 @@ class IndexInventoryModel(FAbstractTableModel):
             if type(idx) is FIndex:
                 idx = idx.meta_dict
 
-            idx_dict = subset_dict(
-                input_dict=idx,
-                keys=idx_meta_columns
-            )
+            idx_dict = subset_dict(input_dict=idx, keys=idx_meta_columns)
             df_idx = pd.DataFrame(idx_dict)
-            self._data = pd.concat([self._data, df_idx,])
+            self._data = pd.concat(
+                [
+                    self._data,
+                    df_idx,
+                ]
+            )
 
     def data(self, index: QModelIndex, role: int = ...) -> typing.Any:
 
@@ -587,10 +555,7 @@ class IndexInventoryModel(FAbstractTableModel):
             return str(value)
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> typing.Any:
 
         # section is the index of the column/row.
@@ -618,7 +583,7 @@ def calculate_index_factors(index: DataFrame) -> DataFrame:
         if i == row_count - 1:
             pass
         else:
-            factors[i] = factors[i + 1] * (1 + index['Change'].iloc[i + 1])
-    index['Factor'] = factors
+            factors[i] = factors[i + 1] * (1 + index["Change"].iloc[i + 1])
+    index["Factor"] = factors
 
     return index

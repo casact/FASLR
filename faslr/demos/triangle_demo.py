@@ -7,14 +7,14 @@ from faslr.utilities.sample import load_sample
 
 app = QApplication(sys.argv)
 
-xyz = load_sample('xyz')
-xyz = xyz['Reported Claims']
+xyz = load_sample("xyz")
+xyz = xyz["Reported Claims"]
 
 triangle_widget = QWidget()
 layout = QVBoxLayout()
 triangle_widget.setLayout(layout)
 
-model = TriangleModel(triangle=xyz, value_type='value')
+model = TriangleModel(triangle=xyz, value_type="value")
 view = TriangleView()
 view.setModel(model)
 

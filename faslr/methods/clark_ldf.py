@@ -2,6 +2,7 @@
 Reserving model that applies Clark growth curves. Application of 2003 paper, "LDF Curve-Fitting and Stochastic
 Reserving. A Maximum Likelihood Approach" by David Clark.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -16,11 +17,12 @@ if TYPE_CHECKING:
 
     from chainladder import Triangle
 
+
 class ClarkLDFWidget(FModelWidget):
     def __init__(
-            self,
-            triangle: Triangle,
-            premium: Optional[list] = None,
+        self,
+        triangle: Triangle,
+        premium: Optional[list] = None,
     ):
         super().__init__()
 

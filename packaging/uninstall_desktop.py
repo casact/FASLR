@@ -1,4 +1,5 @@
 """Remove this checkout's per-user Linux development launcher."""
+
 from install_desktop import ROOT, launcher_path
 
 

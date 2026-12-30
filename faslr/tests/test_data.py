@@ -10,10 +10,7 @@ from faslr.data import DataImportWizard, DataPane
 
 
 @pytest.fixture()
-def f_core(
-        sample_db: str,
-        setup_config: str
-):
+def f_core(sample_db: str, setup_config: str):
     """
     Fixture to initialize the FASLR core.
 
@@ -28,10 +25,7 @@ def f_core(
 
 
 @pytest.fixture()
-def data_pane(
-        qtbot: QtBot,
-        f_core
-) -> DataPane:
+def data_pane(qtbot: QtBot, f_core) -> DataPane:
     """
     Fixture to initialize a standalone DataPane, not attached to the main window.
 
@@ -48,9 +42,11 @@ def data_pane(
 
 @pytest.fixture()
 def data_pane_w_main(
-        qtbot: QtBot,
-        f_core
-) -> [DataPane, QTabWidget,]:
+    qtbot: QtBot, f_core
+) -> [
+    DataPane,
+    QTabWidget,
+]:
     """
     Fixture to initialize a DataPane attached to a MainWindow.
 
@@ -65,10 +61,7 @@ def data_pane_w_main(
     parent_tab = main_window.analysis_pane
     qtbot.addWidget(parent_tab)
 
-    data_pane = DataPane(
-        parent=parent_tab,
-        main_window=main_window
-    )
+    data_pane = DataPane(parent=parent_tab, main_window=main_window)
 
     qtbot.addWidget(data_pane)
 
@@ -79,10 +72,11 @@ def data_pane_w_main(
 
 @pytest.fixture()
 def us_auto_loaded(
-        qtbot: QtBot,
-        f_core,
-        data_pane_w_main: DataPane
-) -> [DataPane, DataImportWizard,]:
+    qtbot: QtBot, f_core, data_pane_w_main: DataPane
+) -> [
+    DataPane,
+    DataImportWizard,
+]:
     """
     Fixture to use a DataPane with some preview data already loaded, the us_auto_steady_state example data. This is
     prior to any actual uploading to the database.
@@ -105,42 +99,25 @@ def us_auto_loaded(
         dialog = QApplication.activeModalWidget()
         qtbot.addWidget(dialog)
 
-        qtbot.waitUntil(
-            callback=dialog.isVisible,
-            timeout=5000
-        )
+        qtbot.waitUntil(callback=dialog.isVisible, timeout=5000)
 
-        keyboard.type('friedland_us_auto_steady_state.csv')
+        keyboard.type("friedland_us_auto_steady_state.csv")
         keyboard.press(Key.enter)
         keyboard.release(Key.enter)
 
-    qtbot.mouseClick(
-        data_pane.upload_btn,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(data_pane.upload_btn, Qt.MouseButton.LeftButton, delay=1)
 
     wizard = data_pane.wizard
     qtbot.addWidget(wizard)
 
-    QTimer.singleShot(
-        500,
-        import_handler
-    )
+    QTimer.singleShot(500, import_handler)
 
-    qtbot.mouseClick(
-        wizard.args_tab.upload_btn,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(wizard.args_tab.upload_btn, Qt.MouseButton.LeftButton, delay=1)
 
     yield data_pane, wizard
 
 
-def test_data_pane_w_reject(
-        qtbot: QtBot,
-        data_pane: DataPane
-) -> None:
+def test_data_pane_w_reject(qtbot: QtBot, data_pane: DataPane) -> None:
     """
     Test to initialize a data pane and wizard, but we cancel the import.
 
@@ -165,28 +142,24 @@ def test_data_pane_w_reject(
         qtbot.mouseClick(
             dialog.button_box.button(dialog.cancel_btn),
             Qt.MouseButton.LeftButton,
-            delay=1
+            delay=1,
         )
 
-    QTimer.singleShot(
-        500,
-        wizard_handler
-    )
+    QTimer.singleShot(500, wizard_handler)
 
     # Click the upload button to initialize the wizard.
-    qtbot.mouseClick(
-        data_pane.upload_btn,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(data_pane.upload_btn, Qt.MouseButton.LeftButton, delay=1)
 
     data_pane.close()
 
 
 def test_data_pane_w_accept(
-        qtbot: QtBot,
-        f_core,
-        us_auto_loaded: [DataPane, DataImportWizard,]
+    qtbot: QtBot,
+    f_core,
+    us_auto_loaded: [
+        DataPane,
+        DataImportWizard,
+    ],
 ) -> None:
     """
     Tests loading sample data into the database.
@@ -206,16 +179,11 @@ def test_data_pane_w_accept(
     wizard.tab_container.setCurrentIndex(0)
 
     qtbot.mouseClick(
-        wizard.button_box.button(wizard.ok_btn),
-        Qt.MouseButton.LeftButton,
-        delay=1
+        wizard.button_box.button(wizard.ok_btn), Qt.MouseButton.LeftButton, delay=1
     )
 
 
-def test_data_pane_w_no_name(
-        qtbot: QtBot,
-        data_pane: DataPane
-) -> None:
+def test_data_pane_w_no_name(qtbot: QtBot, data_pane: DataPane) -> None:
     """
     We trigger the import wizard, and then trigger the upload data dialog, but we cancel the dialog.
 
@@ -234,10 +202,7 @@ def test_data_pane_w_no_name(
         dialog = QApplication.activeModalWidget()
         qtbot.addWidget(dialog)
 
-        qtbot.waitUntil(
-            callback=dialog.isVisible,
-            timeout=5000
-        )
+        qtbot.waitUntil(callback=dialog.isVisible, timeout=5000)
 
         # Hit escape to cancel the upload.
         keyboard.press(Key.esc)
@@ -245,30 +210,22 @@ def test_data_pane_w_no_name(
         keyboard.press(Key.esc)
         keyboard.release(Key.esc)
 
-    qtbot.mouseClick(
-        data_pane.upload_btn,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(data_pane.upload_btn, Qt.MouseButton.LeftButton, delay=1)
 
     wizard = data_pane.wizard
     qtbot.addWidget(wizard)
 
-    QTimer.singleShot(
-        500,
-        import_handler
-    )
+    QTimer.singleShot(500, import_handler)
 
-    qtbot.mouseClick(
-        wizard.args_tab.upload_btn,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(wizard.args_tab.upload_btn, Qt.MouseButton.LeftButton, delay=1)
 
 
 def test_clear_contents(
-        qtbot: QtBot,
-        us_auto_loaded: [DataPane, DataImportWizard,]
+    qtbot: QtBot,
+    us_auto_loaded: [
+        DataPane,
+        DataImportWizard,
+    ],
 ) -> None:
     """
     Test clearing both the arguments tab and triangle preview of the DataImportWizard.
@@ -284,18 +241,10 @@ def test_clear_contents(
     wizard.tab_container.setCurrentIndex(0)
 
     # Add a triangle column, we want to test removing it.
-    qtbot.mouseClick(
-        wizard.args_tab.values_button,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(wizard.args_tab.values_button, Qt.MouseButton.LeftButton, delay=1)
 
     # Hit the reset button.
-    qtbot.mouseClick(
-        wizard.args_tab.reset_btn,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(wizard.args_tab.reset_btn, Qt.MouseButton.LeftButton, delay=1)
 
     # Trigger the triangle preview to make sure it's clear.
     wizard.tab_container.setCurrentIndex(1)
@@ -303,7 +252,10 @@ def test_clear_contents(
 
 
 def test_cumulative_checked(
-        us_auto_loaded: [DataPane, DataImportWizard,]
+    us_auto_loaded: [
+        DataPane,
+        DataImportWizard,
+    ],
 ) -> None:
     """
     Test triangle preview features when incremental radio button is checked.
@@ -321,10 +273,7 @@ def test_cumulative_checked(
     wizard.tab_container.setCurrentIndex(1)
 
 
-def test_data_view_w_model(
-        qtbot: QtBot,
-        f_core
-) -> None:
+def test_data_view_w_model(qtbot: QtBot, f_core) -> None:
     """
     Test handling the context menu on the DataPane.
 
@@ -335,27 +284,19 @@ def test_data_view_w_model(
 
     parent_tab = QTabWidget()
 
-    data_pane = DataPane(
-        parent=parent_tab
-    )
+    data_pane = DataPane(parent=parent_tab)
 
     qtbot.addWidget(data_pane)
 
-    parent_tab.addTab(
-        data_pane,
-        "Data Pane"
-    )
+    parent_tab.addTab(data_pane, "Data Pane")
 
     parent_tab.show()
     qtbot.wait_for_window_shown(parent_tab)
 
     idx = data_pane.data_model.index(0, 0)
-    test_item = data_pane.data_model.data(
-        index=idx,
-        role=Qt.ItemDataRole.DisplayRole
-    )
+    test_item = data_pane.data_model.data(index=idx, role=Qt.ItemDataRole.DisplayRole)
 
-    assert test_item == '1'
+    assert test_item == "1"
 
     # Simulate double-clicking on a data view and opening a triangle preview.
 
@@ -375,15 +316,9 @@ def test_data_view_w_model(
         keyboard.press(Key.esc)
         keyboard.release(Key.esc)
 
-    QTimer.singleShot(
-        1000,
-        handle_menu
-    )
+    QTimer.singleShot(1000, handle_menu)
 
-    position = QPoint(
-        0,
-        0
-    )
+    position = QPoint(0, 0)
 
     data_pane.data_view.customContextMenuRequested.emit(position)
 

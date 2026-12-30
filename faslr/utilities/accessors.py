@@ -15,9 +15,12 @@ from chainladder import Triangle
 
 
 def get_column(
-        triangle: Triangle,
-        column: str,
-        lob: [str, None,]
+    triangle: Triangle,
+    column: str,
+    lob: [
+        str,
+        None,
+    ],
 ) -> Triangle:
     """
     Extracts a single column from a Triangle class. Assumes the triangle has one company divided by LOBs.
@@ -30,5 +33,5 @@ def get_column(
     if lob is None:
         triangle_column = triangle[column]
     else:
-        triangle_column = triangle[triangle['LOB'] == lob][column]
+        triangle_column = triangle[triangle["LOB"] == lob][column]
     return triangle_column

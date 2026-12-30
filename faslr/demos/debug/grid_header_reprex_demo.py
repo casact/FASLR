@@ -23,22 +23,14 @@ view.setModel(model)
 for row in range(9):
     items = []
     for col in range(2):
-        items.append(QStandardItem('item(' + str(row) + ',' + str(col) + ')'))
+        items.append(QStandardItem("item(" + str(row) + "," + str(col) + ")"))
     model.appendRow(items)
 
 layout.addWidget(view)
 
-view.setGridHeaderView(
-    orientation=Qt.Orientation.Horizontal,
-    levels=2
-)
+view.setGridHeaderView(orientation=Qt.Orientation.Horizontal, levels=2)
 
-view.hheader.setSpan(
-    row=0,
-    column=0,
-    row_span_count=1,
-    column_span_count=2
-)
+view.hheader.setSpan(row=0, column=0, row_span_count=1, column_span_count=2)
 
 # view.hheader.setSpan(
 #     row=0,

@@ -5,6 +5,7 @@ class FModelWidget(QWidget):
     """
     Base model widget. Contains selection_tab, ibnr_summary.
     """
+
     def __init__(self):
         super().__init__()
 

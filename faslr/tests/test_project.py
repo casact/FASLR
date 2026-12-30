@@ -11,11 +11,7 @@ from faslr.project import ProjectDialog, ProjectTreeView
 
 
 @pytest.fixture()
-def main_window(
-        qtbot: QtBot,
-        sample_db: str,
-        setup_config: str
-) -> MainWindow:
+def main_window(qtbot: QtBot, sample_db: str, setup_config: str) -> MainWindow:
     """
     Common main window used for testing.
 
@@ -31,19 +27,13 @@ def main_window(
     main_window = MainWindow()
     qtbot.addWidget(main_window)
 
-    populate_project_tree(
-        db_filename=core.db,
-        main_window=main_window
-    )
+    populate_project_tree(db_filename=core.db, main_window=main_window)
 
     yield main_window
 
 
 @pytest.fixture()
-def project_dialog(
-        qtbot: QtBot,
-        main_window: MainWindow
-) -> ProjectDialog:
+def project_dialog(qtbot: QtBot, main_window: MainWindow) -> ProjectDialog:
     """
     A common project dialog box used for testing.
 
@@ -52,9 +42,7 @@ def project_dialog(
     :return: A project dialog box.
     """
 
-    project_dialog = ProjectDialog(
-        parent=main_window
-    )
+    project_dialog = ProjectDialog(parent=main_window)
 
     qtbot.addWidget(project_dialog)
 
@@ -73,10 +61,7 @@ def test_project_dialog(qtbot: QtBot) -> None:
     qtbot.addWidget(project_dialog)
 
 
-def test_project_dialog_main_window(
-        qtbot: QtBot,
-        setup_config: str
-) -> None:
+def test_project_dialog_main_window(qtbot: QtBot, setup_config: str) -> None:
     """
     Test having the main window be the parent of hte project dialog.
 
@@ -88,9 +73,7 @@ def test_project_dialog_main_window(
     main_window = MainWindow()
     qtbot.addWidget(main_window)
 
-    project_dialog = ProjectDialog(
-        parent=main_window
-    )
+    project_dialog = ProjectDialog(parent=main_window)
 
     assert project_dialog.main_window == main_window
 
@@ -114,10 +97,7 @@ def test_add_project_new_country(main_window: MainWindow) -> None:
         keyboard.type("Auto")
         keyboard.tap(Key.enter)
 
-    QTimer.singleShot(
-        500,
-        handle_dialog
-    )
+    QTimer.singleShot(500, handle_dialog)
 
     main_window.menu_bar.new_project()
 
@@ -172,10 +152,7 @@ def test_add_project_existing_country(main_window: MainWindow) -> None:
         keyboard.type("Auto")
         keyboard.tap(Key.enter)
 
-    QTimer.singleShot(
-        500,
-        handle_dialog
-    )
+    QTimer.singleShot(500, handle_dialog)
 
     main_window.menu_bar.new_project()
 
@@ -199,10 +176,7 @@ def test_add_project_existing_country_state(main_window: MainWindow) -> None:
         keyboard.type("Aviation")
         keyboard.tap(Key.enter)
 
-    QTimer.singleShot(
-        500,
-        handle_dialog
-    )
+    QTimer.singleShot(500, handle_dialog)
 
     main_window.menu_bar.new_project()
 
@@ -252,10 +226,7 @@ def test_delete_project_lob(main_window) -> None:
     main_window.project_pane.delete_project()
 
 
-def test_project_tree_context(
-        qtbot: QtBot,
-        main_window: MainWindow
-) -> None:
+def test_project_tree_context(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Test activating the project tree context menu.
 
@@ -280,15 +251,9 @@ def test_project_tree_context(
         keyboard.press(Key.esc)
         keyboard.release(Key.esc)
 
-    QTimer.singleShot(
-        500,
-        handle_menu
-    )
+    QTimer.singleShot(500, handle_menu)
 
-    position = QPoint(
-        0,
-        0
-    )
+    position = QPoint(0, 0)
 
     main_window.project_pane.customContextMenuRequested.emit(position)
 

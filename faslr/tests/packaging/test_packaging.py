@@ -1,4 +1,5 @@
 """The checkout launcher and a packaged FASLR can coexist."""
+
 import runpy
 import shutil
 import subprocess

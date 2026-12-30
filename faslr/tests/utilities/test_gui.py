@@ -11,8 +11,4 @@ def test_open_item_tab(qtbot):
     qtbot.addWidget(tab_widget)
     qtbot.addWidget(tab_item)
 
-    open_item_tab(
-        title=tab_title,
-        tab_widget=tab_widget,
-        item_widget=tab_item
-    )
+    open_item_tab(title=tab_title, tab_widget=tab_widget, item_widget=tab_item)

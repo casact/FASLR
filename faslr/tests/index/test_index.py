@@ -22,10 +22,7 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture()
-def f_core(
-        sample_db: str,
-        setup_config: str
-):
+def f_core(sample_db: str, setup_config: str):
     """
     Fixture to initialize the FASLR core.
 
@@ -40,9 +37,7 @@ def f_core(
 
 
 @pytest.fixture()
-def df_tort_index(
-        input_idx: dict = tort_index
-) -> DataFrame:
+def df_tort_index(input_idx: dict = tort_index) -> DataFrame:
     """
     Sample tort reform index in DataFrame format.
     :param input_idx: An input index in dictionary format.
@@ -51,16 +46,19 @@ def df_tort_index(
 
     sub_tort = subset_dict(
         input_dict=input_idx,
-        keys=['Origin', 'Change',]
+        keys=[
+            "Origin",
+            "Change",
+        ],
     )
 
     # These are the expected factors to be calculated.
-    sub_tort['Factor'] = [
-        .67,
-        .67,
-        .67,
-        .67,
-        .75,
+    sub_tort["Factor"] = [
+        0.67,
+        0.67,
+        0.67,
+        0.67,
+        0.75,
         1,
         1,
         1,
@@ -71,11 +69,9 @@ def df_tort_index(
 
     return df_res
 
-@pytest.fixture()
-def expected_loss(
-        qtbot: QtBot
-) -> ExpectedLossWidget:
 
+@pytest.fixture()
+def expected_loss(qtbot: QtBot) -> ExpectedLossWidget:
     """
     An expected loss widget used for the testing of attaching an index to a model.
 
@@ -83,9 +79,9 @@ def expected_loss(
     :return: None
     """
 
-    triangle = load_sample('auto_bi')
-    reported = triangle['Reported Claims']
-    paid = triangle['Paid Claims']
+    triangle = load_sample("auto_bi")
+    reported = triangle["Reported Claims"]
+    paid = triangle["Paid Claims"]
 
     reported_dev = cl.TailConstant(tail=1.005).fit_transform(reported)
     reported_ult = cl.Chainladder().fit(reported_dev)
@@ -94,7 +90,10 @@ def expected_loss(
     paid_ult = cl.Chainladder().fit(paid_dev)
 
     widget = ExpectedLossWidget(
-        triangles=[reported_ult, paid_ult,]
+        triangles=[
+            reported_ult,
+            paid_ult,
+        ]
     )
 
     qtbot.addWidget(widget)
@@ -102,10 +101,7 @@ def expected_loss(
     yield widget
 
 
-def test_index_inventory(
-        qtbot: QtBot,
-        f_core
-) -> None:
+def test_index_inventory(qtbot: QtBot, f_core) -> None:
     """
     Test the index inventory widget.
 
@@ -120,26 +116,23 @@ def test_index_inventory(
     idx = index_inventory.inventory_model.index(0, 0)
 
     index_test = index_inventory.inventory_model.data(
-        index=idx,
-        role=Qt.ItemDataRole.DisplayRole
+        index=idx, role=Qt.ItemDataRole.DisplayRole
     )
 
-    assert index_test == '1'
+    assert index_test == "1"
 
     vertical_test = index_inventory.inventory_model.headerData(
         p_int=0,
         role=Qt.ItemDataRole.DisplayRole,
-        qt_orientation=Qt.Orientation.Vertical
+        qt_orientation=Qt.Orientation.Vertical,
     )
 
-    assert vertical_test == '0'
+    assert vertical_test == "0"
 
     index_inventory.add_indexes()
 
 
-def test_calculate_index_factors(
-        df_tort_index: DataFrame
-) -> None:
+def test_calculate_index_factors(df_tort_index: DataFrame) -> None:
     """
     Test to make sure calculate_index_factors produces the correct factors, given the sample tort reform index.
     :param df_tort_index:
@@ -149,16 +142,16 @@ def test_calculate_index_factors(
     df_idx = pd.DataFrame(
         subset_dict(
             input_dict=tort_index,
-            keys=['Origin', 'Change',]
+            keys=[
+                "Origin",
+                "Change",
+            ],
         )
     )
 
     df_idx = calculate_index_factors(index=df_idx)
 
-    pd.testing.assert_frame_equal(
-        left=df_idx,
-        right=df_tort_index
-    )
+    pd.testing.assert_frame_equal(left=df_idx, right=df_tort_index)
 
 
 # def test_add_indexes(

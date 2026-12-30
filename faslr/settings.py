@@ -36,8 +36,7 @@ from faslr.constants import (
     SETTINGS_LIST,
 )
 
-if TYPE_CHECKING: # pragma no coverage
-
+if TYPE_CHECKING:  # pragma no coverage
     from faslr.menu import MainMenuBar
 
 
@@ -46,28 +45,19 @@ class SettingsListModel(QAbstractListModel):
     Model for the list of settings that appears in the left-hand pane. Selecting an item should change the
     corresponding layout in the right-hand pane.
     """
-    def __init__(
-            self,
-            setting_items: list = None
-    ):
+
+    def __init__(self, setting_items: list = None):
         super(SettingsListModel, self).__init__()
         self.setting_items = setting_items or []
 
-    def data(
-            self,
-            index: QModelIndex,
-            role: Qt.ItemDataRole = None
-    ) -> Any:
+    def data(self, index: QModelIndex, role: Qt.ItemDataRole = None) -> Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
             return self.setting_items[index.row()]
         else:
             return None
 
-    def rowCount(
-            self,
-            parent: QModelIndex = None
-    ) -> int:
+    def rowCount(self, parent: QModelIndex = None) -> int:
 
         return len(self.setting_items)
 
@@ -77,10 +67,11 @@ class SettingsDialog(QDialog):
     Dialog box for settings. The left pane contains the list of available settings, and the right pane
     is a layout that contains various options one may be able to configure for the corresponding setting.
     """
+
     def __init__(
-            self,
-            parent: MainMenuBar = None,
-            config_path: str = CONFIG_PATH,
+        self,
+        parent: MainMenuBar = None,
+        config_path: str = CONFIG_PATH,
     ):
         super().__init__(parent)
 
@@ -90,12 +81,9 @@ class SettingsDialog(QDialog):
         self.config = configparser.ConfigParser()
         self.config.read(self.config_path)
         self.config.sections()
-        self.startup_db = self.config['STARTUP_CONNECTION']['startup_db']
+        self.startup_db = self.config["STARTUP_CONNECTION"]["startup_db"]
 
-        self.resize(
-            1000,
-            700
-        )
+        self.resize(1000, 700)
 
         self.setWindowTitle("Settings")
 
@@ -108,13 +96,11 @@ class SettingsDialog(QDialog):
         button_layout = QDialogButtonBox.StandardButton.Ok
         self.button_box = QDialogButtonBox(button_layout)
 
-        self.button_box.accepted.connect(self.accept) # noqa
+        self.button_box.accepted.connect(self.accept)  # noqa
 
         self.list_pane = QListView()
 
-        self.list_model = SettingsListModel(
-            setting_items=SETTINGS_LIST
-        )
+        self.list_model = SettingsListModel(setting_items=SETTINGS_LIST)
 
         self.db_label = QLabel()
 
@@ -139,7 +125,6 @@ class SettingsDialog(QDialog):
             self.plot_container,
             self.display_container,
         ]:
-
             self.configuration_layout.addWidget(widget)
 
         self.configuration_layout.setCurrentIndex(0)
@@ -150,7 +135,12 @@ class SettingsDialog(QDialog):
         splitter.addWidget(self.list_pane)
         splitter.addWidget(self.configuration_layout)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([250, 150,])
+        splitter.setSizes(
+            [
+                250,
+                150,
+            ]
+        )
 
         self.layout.addWidget(splitter)
         self.layout.addWidget(self.button_box)
@@ -159,10 +149,7 @@ class SettingsDialog(QDialog):
         # noinspection PyUnresolvedReferences
         self.list_pane.clicked.connect(self.update_config_layout)
 
-    def update_config_layout(
-            self,
-            index: QModelIndex
-    ) -> None:
+    def update_config_layout(self, index: QModelIndex) -> None:
         """
         Method that updates the configuration layout depending on which item in the settings list is selected.
         """
@@ -216,7 +203,9 @@ class SettingsDialog(QDialog):
     def user_layout(self):
         layout = QVBoxLayout()
 
-        self.delete_configuration_button.setStatusTip("Delete the user config file and quit the application.")
+        self.delete_configuration_button.setStatusTip(
+            "Delete the user config file and quit the application."
+        )
         layout.addWidget(self.delete_configuration_button)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         # noinspection PyUnresolvedReferences
@@ -242,7 +231,6 @@ class SettingsDialog(QDialog):
             regular_radio_button,
             xkcd_radio_button,
         ]:
-
             plot_button_group.addButton(button)
             button_layout.addWidget(button)
         button_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
@@ -254,13 +242,19 @@ class SettingsDialog(QDialog):
         theme_toggle = {
             "System": Qt.ColorScheme.Unknown,
             "Light": Qt.ColorScheme.Light,
-            "Dark": Qt.ColorScheme.Dark
+            "Dark": Qt.ColorScheme.Dark,
         }
         theme_layout = QHBoxLayout()
         theme_label = QLabel("Theme: ")
         self.theme_combobox = QComboBox()
-        self.theme_combobox.addItems(["System", "Light", "Dark",])
-        self.theme_combobox.setCurrentText(self.config['DISPLAY']['theme'])
+        self.theme_combobox.addItems(
+            [
+                "System",
+                "Light",
+                "Dark",
+            ]
+        )
+        self.theme_combobox.setCurrentText(self.config["DISPLAY"]["theme"])
 
         theme_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
@@ -274,7 +268,6 @@ class SettingsDialog(QDialog):
 
         self.display_container.setLayout(theme_layout)
 
-
     def reset_connection(self) -> None:
         """
         This method decouples the database from automatic connection upon startup, and returns the layout
@@ -282,8 +275,8 @@ class SettingsDialog(QDialog):
         :return: None
         """
 
-        self.config['STARTUP_CONNECTION']['startup_db'] = "None"
-        with open(self.config_path, 'w') as configfile:
+        self.config["STARTUP_CONNECTION"]["startup_db"] = "None"
+        with open(self.config_path, "w") as configfile:
             self.config.write(configfile)
         self.configuration_layout.setCurrentIndex(0)
 
@@ -297,18 +290,19 @@ class SettingsDialog(QDialog):
         # Obtain the filename
         db_filename = QFileDialog.getOpenFileName(
             parent=self,
-            caption='OpenFile',
+            caption="OpenFile",
             directory=DEFAULT_DIALOG_PATH,
             filter="Sqlite Database (*.db)",
-            options=QT_FILEPATH_OPTION)[0]
+            options=QT_FILEPATH_OPTION,
+        )[0]
 
         # If the filename is not blank or the user does not cancel, update the configuration file and layout.
         if db_filename != "":
             self.db_label.setText(db_filename)
             self.configuration_layout.setCurrentIndex(1)
             self.startup_db = db_filename
-            self.config['STARTUP_CONNECTION']['startup_db'] = db_filename
-            with open(self.config_path, 'w') as configfile:
+            self.config["STARTUP_CONNECTION"]["startup_db"] = db_filename
+            with open(self.config_path, "w") as configfile:
                 self.config.write(configfile)
             self.configuration_layout.setCurrentIndex(1)
 
@@ -331,15 +325,12 @@ class SettingsDialog(QDialog):
         :return: None
         """
         logging.info("Settings accepted.")
-        self.config['DISPLAY']['theme'] = self.theme_combobox.currentText()
-        with open(self.config_path, 'w') as configfile:
+        self.config["DISPLAY"]["theme"] = self.theme_combobox.currentText()
+        with open(self.config_path, "w") as configfile:
             self.config.write(configfile)
         self.close()
 
-    def closeEvent(
-            self,
-            event: QCloseEvent
-    ) -> None:
+    def closeEvent(self, event: QCloseEvent) -> None:
         """
         Closes the settings window.
 

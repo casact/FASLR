@@ -9,10 +9,7 @@ test = load_sample("us_industry_auto")
 
 app = QApplication(sys.argv)
 
-mytab = DevelopmentTab(
-    triangle=test,
-    column='Paid Claims'
-)
+mytab = DevelopmentTab(triangle=test, column="Paid Claims")
 
 mytab.show()
 

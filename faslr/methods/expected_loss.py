@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from numpy.typing import ArrayLike
     from pandas import DataFrame, Series
 
+
 class ExpectedLossAprioriModel(FAbstractTableModel):
     """
     Table model that holds the apriori selection of initial ultimate losses.
@@ -39,10 +40,9 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
     triangles: Optional[List[Chainladder]]
         List of paid and incurred losses, with ldfs already chosen.
     """
+
     def __init__(
-            self,
-            triangles: Optional[List[Chainladder]] = None,
-            premium: list = None
+        self, triangles: Optional[List[Chainladder]] = None, premium: list = None
     ):
         super().__init__()
 
@@ -63,49 +63,50 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
             self.reported_ultimate = []
             self.paid_ultimate = []
 
-        self._data = pd.DataFrame({
-            'Accident Year': self.origin,
-            'Reported Losses': self.reported,
-            'Paid Losses': self.paid,
-            'Reported CDF': self.reported_cdf,
-            'Paid CDF': self.paid_cdf,
-            'Reported Ultimate': self.reported_ultimate,
-            'Paid Ultimate': self.paid_ultimate
-        })
+        self._data = pd.DataFrame(
+            {
+                "Accident Year": self.origin,
+                "Reported Losses": self.reported,
+                "Paid Losses": self.paid,
+                "Reported CDF": self.reported_cdf,
+                "Paid CDF": self.paid_cdf,
+                "Reported Ultimate": self.reported_ultimate,
+                "Paid Ultimate": self.paid_ultimate,
+            }
+        )
 
-        self._data = self._data.set_index('Accident Year')
+        self._data = self._data.set_index("Accident Year")
 
-        self._data['Initial Selected'] = (self._data['Reported Ultimate'] + self._data['Paid Ultimate']) / 2
+        self._data["Initial Selected"] = (
+            self._data["Reported Ultimate"] + self._data["Paid Ultimate"]
+        ) / 2
 
         if premium:
-            self._data['On-Level Earned Premium'] = premium
+            self._data["On-Level Earned Premium"] = premium
         else:
-            self._data['On-Level Earned Premium'] = None
+            self._data["On-Level Earned Premium"] = None
 
     def data(self, index: QModelIndex, role: int = ...) -> Any:
 
         colname = self._data.columns[index.column()]
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             if colname in [
-                'Reported Losses',
-                'Paid Losses',
-                'Reported Ultimate',
-                'Paid Ultimate',
-                'Initial Selected',
-                'On-Level Earned Premium',
+                "Reported Losses",
+                "Paid Losses",
+                "Reported Ultimate",
+                "Paid Ultimate",
+                "Initial Selected",
+                "On-Level Earned Premium",
             ]:
-
                 display_value = VALUE_STYLE.format(value)
 
             elif colname in [
-                    'Reported CDF',
-                    'Paid CDF',
+                "Reported CDF",
+                "Paid CDF",
             ]:
-
                 display_value = RATIO_STYLE.format(value)
 
             else:
@@ -113,12 +114,7 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
 
             return display_value
 
-    def headerData(
-            self,
-            p_int,
-            qt_orientation,
-            role=None
-    ):
+    def headerData(self, p_int, qt_orientation, role=None):
 
         # section is the index of the column/row.
         if role == Qt.ItemDataRole.DisplayRole:
@@ -128,11 +124,7 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
             if qt_orientation == Qt.Orientation.Vertical:
                 return str(self._data.index[p_int])
 
-    def insertColumn(
-            self,
-            column: int,
-            parent: QModelIndex = ...
-    ) -> bool:
+    def insertColumn(self, column: int, parent: QModelIndex = ...) -> bool:
         """
         Adds a column to the model. This is triggered when the user adds a column to the ._data DataFrame.
         """
@@ -140,22 +132,17 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
 
         new_column = self.columnCount()
 
-        self.beginInsertColumns(
-            idx,
-            new_column,
-            new_column
-        )
+        self.beginInsertColumns(idx, new_column, new_column)
 
         self.endInsertColumns()
-        self.layoutChanged.emit() # noqa
+        self.layoutChanged.emit()  # noqa
 
         return True
 
     def setData(self, index: QModelIndex, value: Any, role: int = ...) -> bool:
 
         if role == Qt.ItemDataRole.EditRole:
-
-            self._data['factor'] = list(value)
+            self._data["factor"] = list(value)
 
             self.layoutChanged.emit()
 
@@ -163,12 +150,14 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
 
     @property
     def initial_selected_ultimate(self) -> Series:
-        return self._data['Initial Selected']
+        return self._data["Initial Selected"]
+
 
 class ExpectedLossAprioriView(GridTableView):
     """
     View to visualize the ExpectedLossApriori Model.
     """
+
     def __init__(self):
         super().__init__(corner_button_label="Accident\nYear")
 
@@ -189,11 +178,12 @@ class ExpectedLossWidget(FModelWidget):
     averages: Optional[dict]
         Averages that you want available to the model. Overrides database values.
     """
+
     def __init__(
-            self,
-            triangles: Optional[List[Chainladder]] = None,
-            premium: Optional[list] = None,
-            averages: Optional[DataFrame] = None
+        self,
+        triangles: Optional[List[Chainladder]] = None,
+        premium: Optional[list] = None,
+        averages: Optional[DataFrame] = None,
     ):
         super().__init__()
 
@@ -203,15 +193,11 @@ class ExpectedLossWidget(FModelWidget):
 
         self.main_tabs = QTabWidget()
 
-        self.indexation = FModelIndex(
-            parent=self
-        )
+        self.indexation = FModelIndex(parent=self)
 
         self.apriori_tab = ExpectedLossAprioriWidget(
-            triangles=triangles,
-            premium=premium
+            triangles=triangles, premium=premium
         )
-
 
         self.main_tabs.addTab(self.indexation, "Indexes")
         self.main_tabs.addTab(self.apriori_tab, "Apriori Selection")
@@ -226,21 +212,14 @@ class ExpectedLossWidget(FModelWidget):
             claims=self.apriori_tab.model.initial_selected_ultimate,
             premium=premium,
             averages=averages,
-            parent=self
+            parent=self,
         )
 
-        self.main_tabs.addTab(
-            self.selection_tab,
-            'Ratio Selection'
-        )
-
+        self.main_tabs.addTab(self.selection_tab, "Ratio Selection")
 
         # IBNR tab.
         self.ibnr_tab = ExpectedLossIBNRWidget(parent=self)
-        self.main_tabs.addTab(
-            self.ibnr_tab,
-            'IBNR Summary'
-        )
+        self.main_tabs.addTab(self.ibnr_tab, "IBNR Summary")
 
         # Set the IBNR model to be downstream of the ratio selection model.
         self.selection_tab.selection_model.add_downstream_model(
@@ -254,142 +233,76 @@ class ExpectedLossWidget(FModelWidget):
 
 class ExpectedLossAprioriWidget(QWidget):
     def __init__(
-            self,
-            triangles: Optional[List[Chainladder]] = None,
-            premium: list = None
+        self, triangles: Optional[List[Chainladder]] = None, premium: list = None
     ):
         super().__init__()
 
         self.view = ExpectedLossAprioriView()
-        self.model = ExpectedLossAprioriModel(
-            triangles=triangles,
-            premium=premium
-        )
+        self.model = ExpectedLossAprioriModel(triangles=triangles, premium=premium)
         self.view.setModel(self.model)
 
-        self.view.setGridHeaderView(
-            orientation=Qt.Orientation.Horizontal,
-            levels=2
+        self.view.setGridHeaderView(orientation=Qt.Orientation.Horizontal, levels=2)
+
+        self.view.hheader.setSpan(
+            row=0, column=0, row_span_count=0, column_span_count=2
         )
 
         self.view.hheader.setSpan(
-            row=0,
-            column=0,
-            row_span_count=0,
-            column_span_count=2
+            row=0, column=2, row_span_count=0, column_span_count=2
         )
 
         self.view.hheader.setSpan(
-            row=0,
-            column=2,
-            row_span_count=0,
-            column_span_count=2
+            row=0, column=4, row_span_count=0, column_span_count=2
         )
 
         self.view.hheader.setSpan(
-            row=0,
-            column=4,
-            row_span_count=0,
-            column_span_count=2
+            row=0, column=6, row_span_count=2, column_span_count=0
         )
 
         self.view.hheader.setSpan(
-            row=0,
-            column=6,
-            row_span_count=2,
-            column_span_count=0
+            row=0, column=7, row_span_count=2, column_span_count=0
         )
 
         self.view.hheader.setSpan(
-            row=0,
-            column=7,
-            row_span_count=2,
-            column_span_count=0
+            row=0, column=8, row_span_count=2, column_span_count=0
         )
 
         self.view.hheader.setSpan(
-            row=0,
-            column=8,
-            row_span_count=2,
-            column_span_count=0
+            row=0, column=9, row_span_count=2, column_span_count=0
         )
 
-        self.view.hheader.setSpan(
-            row=0,
-            column=9,
-            row_span_count=2,
-            column_span_count=0
+        self.view.hheader.setCellLabel(row=0, column=0, label="Claims at 12/31/08\n")
+
+        self.view.hheader.setCellLabel(row=1, column=0, label="Reported")
+
+        self.view.hheader.setCellLabel(row=1, column=1, label="Paid")
+
+        self.view.hheader.setCellLabel(row=0, column=2, label="CDF to Ultimate")
+
+        self.view.hheader.setCellLabel(row=1, column=2, label="Reported")
+
+        self.view.hheader.setCellLabel(row=1, column=3, label="Paid")
+
+        self.view.hheader.setCellLabel(
+            row=0, column=4, label="Projected Ultimate Claims"
+        )
+
+        self.view.hheader.setCellLabel(row=1, column=4, label="Reported")
+
+        self.view.hheader.setCellLabel(row=1, column=5, label="Paid")
+
+        self.view.hheader.setCellLabel(
+            row=0, column=6, label="Initial Selected\nUltimate Claims"
         )
 
         self.view.hheader.setCellLabel(
-            row=0,
-            column=0,
-            label="Claims at 12/31/08\n"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=1,
-            column=0,
-            label="Reported"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=1,
-            column=1,
-            label="Paid"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=0,
-            column=2,
-            label="CDF to Ultimate"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=1,
-            column=2,
-            label="Reported"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=1,
-            column=3,
-            label="Paid"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=0,
-            column=4,
-            label="Projected Ultimate Claims"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=1,
-            column=4,
-            label="Reported"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=1,
-            column=5,
-            label="Paid"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=0,
-            column=6,
-            label="Initial Selected\nUltimate Claims"
-        )
-
-        self.view.hheader.setCellLabel(
-            row=0,
-            column=7,
-            label="On-Level\nEarned Premium"
+            row=0, column=7, label="On-Level\nEarned Premium"
         )
 
         self.layout = QVBoxLayout()
         self.layout.addWidget(self.view)
         self.setLayout(self.layout)
+
 
 class ExpectedLossRatioWidget(FSelectionModelWidget):
     """
@@ -412,15 +325,16 @@ class ExpectedLossRatioWidget(FSelectionModelWidget):
     premium_indexes: Optional[list[FIndex]]
         The premium indexes to be applied to the premiums, overrides database values.
     """
+
     def __init__(
-            self,
-            parent: ExpectedLossWidget,
-            origin: Optional[list] = None,
-            claims: Optional[ArrayLike] = None,
-            premium: Optional[list] = None,
-            averages: Optional[DataFrame] = None,
-            claim_indexes: Optional[list[FIndex]] = None,
-            premium_indexes: Optional[list[FIndex]] = None,
+        self,
+        parent: ExpectedLossWidget,
+        origin: Optional[list] = None,
+        claims: Optional[ArrayLike] = None,
+        premium: Optional[list] = None,
+        averages: Optional[DataFrame] = None,
+        claim_indexes: Optional[list[FIndex]] = None,
+        premium_indexes: Optional[list[FIndex]] = None,
     ):
 
         self.parent = parent
@@ -432,17 +346,16 @@ class ExpectedLossRatioWidget(FSelectionModelWidget):
             premium=premium,
             averages=averages,
             claim_indexes=claim_indexes,
-            premium_indexes=premium_indexes
+            premium_indexes=premium_indexes,
         )
         self.selection_model_view = FModelView(parent=self)
 
         super().__init__(
-            data=self.selection_model.df_ratio,
-            averages=averages,
-            parent=self.parent
+            data=self.selection_model.df_ratio, averages=averages, parent=self.parent
         )
 
         self.layout.addWidget(self.selection_model_view)
+
 
 class ExpectedLossRatioModel(FSelectionModel):
     """
@@ -464,15 +377,16 @@ class ExpectedLossRatioModel(FSelectionModel):
     premium_indexes: Optional[list[FIndex]]
         The premium indexes to be applied to the premiums, overrides database values.
     """
+
     def __init__(
-            self,
-            parent: ExpectedLossRatioWidget,
-            origin: Optional[ArrayLike] = None,
-            claims: Optional[ArrayLike] = None,
-            premium: Optional[ArrayLike] = None,
-            averages: Optional[DataFrame] = None,
-            claim_indexes: Optional[list[FIndex]] = None,
-            premium_indexes: Optional[list[FIndex]] = None,
+        self,
+        parent: ExpectedLossRatioWidget,
+        origin: Optional[ArrayLike] = None,
+        claims: Optional[ArrayLike] = None,
+        premium: Optional[ArrayLike] = None,
+        averages: Optional[DataFrame] = None,
+        claim_indexes: Optional[list[FIndex]] = None,
+        premium_indexes: Optional[list[FIndex]] = None,
     ):
         self.parent = parent
 
@@ -481,15 +395,19 @@ class ExpectedLossRatioModel(FSelectionModel):
             self.claims = claims
             self.premium = premium
             # Create composite indexes
-            self.comp_loss_trend = self.compose_trend(origin=origin, indexes=claim_indexes)
+            self.comp_loss_trend = self.compose_trend(
+                origin=origin, indexes=claim_indexes
+            )
 
-            self.comp_prem_trend = self.compose_trend(origin=origin, indexes=premium_indexes)
+            self.comp_prem_trend = self.compose_trend(
+                origin=origin, indexes=premium_indexes
+            )
 
             adj_loss_ratios = self.calculate_loss_ratios(
                 claims=claims,
                 premium=premium,
                 loss_trend=self.comp_loss_trend,
-                prem_trend=self.comp_prem_trend
+                prem_trend=self.comp_prem_trend,
             )
         else:
             self.origin = []
@@ -498,11 +416,7 @@ class ExpectedLossRatioModel(FSelectionModel):
             self.comp_prem_trend = None
             adj_loss_ratios = pd.DataFrame()
 
-        super().__init__(
-            parent=self.parent,
-            data=adj_loss_ratios,
-            averages=averages
-        )
+        super().__init__(parent=self.parent, data=adj_loss_ratios, averages=averages)
 
         self._data = adj_loss_ratios
         self.setData(index=QModelIndex(), value=None)
@@ -510,7 +424,6 @@ class ExpectedLossRatioModel(FSelectionModel):
     def data(self, index: QModelIndex, role: int = ...) -> typing.Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             if np.isnan(value):
@@ -519,10 +432,7 @@ class ExpectedLossRatioModel(FSelectionModel):
                 return PERCENT_STYLE.format(value)
 
     @staticmethod
-    def compose_trend(
-            origin: list,
-            indexes: list
-    ) -> FIndex:
+    def compose_trend(origin: list, indexes: list) -> FIndex:
         """
         Combines multiple indexes into a single index.
 
@@ -547,10 +457,7 @@ class ExpectedLossRatioModel(FSelectionModel):
 
     @staticmethod
     def calculate_loss_ratios(
-            claims: ArrayLike,
-            premium: ArrayLike,
-            loss_trend: FIndex,
-            prem_trend: FIndex
+        claims: ArrayLike, premium: ArrayLike, loss_trend: FIndex, prem_trend: FIndex
     ) -> DataFrame:
         """
         Calculates trended and adjusted loss ratios.
@@ -573,9 +480,7 @@ class ExpectedLossRatioModel(FSelectionModel):
         return adj_loss_ratios
 
     def update_indexes(
-            self,
-            indexes: list,
-            prem_loss: Literal['premium', 'loss']
+        self, indexes: list, prem_loss: Literal["premium", "loss"]
     ) -> None:
         """
         Method that accepts and applies new indexes from an accompanying Indexation widget. Triggered when
@@ -589,36 +494,33 @@ class ExpectedLossRatioModel(FSelectionModel):
 
         # Compose the new premium or loss trend. Then apply it to construct the new trended and adjusted loss ratios.
         composite_index: FIndex = self.compose_trend(
-            origin=self.origin,
-            indexes=indexes
+            origin=self.origin, indexes=indexes
         )
 
         # If new composite trend is premium, apply it along with the existing composite loss trend.
-        if prem_loss == 'premium':
+        if prem_loss == "premium":
             adj_loss_ratios = self.calculate_loss_ratios(
                 claims=self.claims,
                 premium=self.premium,
                 loss_trend=self.comp_loss_trend,
-                prem_trend=composite_index
+                prem_trend=composite_index,
             )
             self.comp_prem_trend = composite_index
         # If new composite trend is loss, apply it along with the existing composite premium trend.
-        elif prem_loss == 'loss':
+        elif prem_loss == "loss":
             adj_loss_ratios = self.calculate_loss_ratios(
                 claims=self.claims,
                 premium=self.premium,
                 loss_trend=composite_index,
-                prem_trend=self.comp_prem_trend
+                prem_trend=self.comp_prem_trend,
             )
             self.comp_loss_trend = composite_index
         else:
-            raise ValueError("Invalid value provided to prem_loss. It should either be 'premium' or 'loss'.")
+            raise ValueError(
+                "Invalid value provided to prem_loss. It should either be 'premium' or 'loss'."
+            )
 
-        self.setData(
-            role=UpdateIndexRole,
-            value=adj_loss_ratios,
-            index=QModelIndex()
-        )
+        self.setData(role=UpdateIndexRole, value=adj_loss_ratios, index=QModelIndex())
 
 
 class ExpectedLossIBNRWidget(FIBNRWidget):
@@ -630,17 +532,12 @@ class ExpectedLossIBNRWidget(FIBNRWidget):
     parent: ExpectedLossWidget
         The containing ExpectedLossWidget.
     """
-    def __init__(
-            self,
-            parent: ExpectedLossWidget
-    ):
+
+    def __init__(self, parent: ExpectedLossWidget):
         self.parent: ExpectedLossWidget = parent
         self.ibnr_model = ExpectedLossIBNRModel(parent=self)
-        self.ibnr_view = FTableView(corner_button_label='AY')
+        self.ibnr_view = FTableView(corner_button_label="AY")
         super().__init__(parent=parent)
-
-
-
 
 
 class ExpectedLossIBNRModel(FIBNRModel):
@@ -652,27 +549,46 @@ class ExpectedLossIBNRModel(FIBNRModel):
     parent: ExpectedLossIBNRWidget
         The containing ExpectedLossIBNRWidget.
     """
-    def __init__(
-            self,
-            parent: ExpectedLossIBNRWidget
-    ):
+
+    def __init__(self, parent: ExpectedLossIBNRWidget):
         super().__init__(parent=parent)
 
-        self._data['On-Level Earned Premium'] = self.parent.parent.apriori_tab.model._data['On-Level Earned Premium']
-        self._data['Paid Losses'] = self.parent.parent.apriori_tab.model._data['Paid Losses']
-        self._data['Reported Losses'] = self.parent.parent.apriori_tab.model._data['Reported Losses']
-        self._data = self._data.rename(columns={'Selected Averages': 'Selected Loss Ratio'})
-        self._data['Ultimate Loss'] = self._data['On-Level Earned Premium'] * self._data['Selected Loss Ratio']
-        self._data['IBNR'] = self._data['Ultimate Loss'] - self._data['Reported Losses']
-        self._data['Unpaid Claims'] = self._data['Ultimate Loss'] - self._data['Paid Losses']
+        self._data["On-Level Earned Premium"] = (
+            self.parent.parent.apriori_tab.model._data["On-Level Earned Premium"]
+        )
+        self._data["Paid Losses"] = self.parent.parent.apriori_tab.model._data[
+            "Paid Losses"
+        ]
+        self._data["Reported Losses"] = self.parent.parent.apriori_tab.model._data[
+            "Reported Losses"
+        ]
+        self._data = self._data.rename(
+            columns={"Selected Averages": "Selected Loss Ratio"}
+        )
+        self._data["Ultimate Loss"] = (
+            self._data["On-Level Earned Premium"] * self._data["Selected Loss Ratio"]
+        )
+        self._data["IBNR"] = self._data["Ultimate Loss"] - self._data["Reported Losses"]
+        self._data["Unpaid Claims"] = (
+            self._data["Ultimate Loss"] - self._data["Paid Losses"]
+        )
 
-    def setData(self, index, value, role = ...) -> bool:
+    def setData(self, index, value, role=...) -> bool:
 
         if role == Qt.ItemDataRole.EditRole:
-            self._data['Selected Loss Ratio'] = self.parent_model.selected_ratios_row.T['Selected Averages']
-            self._data['Ultimate Loss'] = self._data['On-Level Earned Premium'] * self._data['Selected Loss Ratio']
-            self._data['IBNR'] = self._data['Ultimate Loss'] - self._data['Reported Losses']
-            self._data['Unpaid Claims'] = self._data['Ultimate Loss'] - self._data['Paid Losses']
+            self._data["Selected Loss Ratio"] = self.parent_model.selected_ratios_row.T[
+                "Selected Averages"
+            ]
+            self._data["Ultimate Loss"] = (
+                self._data["On-Level Earned Premium"]
+                * self._data["Selected Loss Ratio"]
+            )
+            self._data["IBNR"] = (
+                self._data["Ultimate Loss"] - self._data["Reported Losses"]
+            )
+            self._data["Unpaid Claims"] = (
+                self._data["Ultimate Loss"] - self._data["Paid Losses"]
+            )
 
         self.dataChanged.emit(index, index)
         self.layoutChanged.emit()

@@ -1,6 +1,7 @@
 """
 Module containing commonly used button classes.
 """
+
 from PyQt6.QtWidgets import QDialogButtonBox, QHBoxLayout, QToolButton, QWidget
 
 
@@ -19,47 +20,35 @@ class AddRemoveButtonWidget(QWidget):
     btn_width: int
         The width of the add/remove buttons.
     """
+
     def __init__(
-            self,
-            p_tool_tip: str = None,
-            m_tool_tip: str = None,
-            btn_height: int = 22,
-            btn_width: int = 22
+        self,
+        p_tool_tip: str = None,
+        m_tool_tip: str = None,
+        btn_height: int = 22,
+        btn_width: int = 22,
     ):
         super().__init__()
 
         # Layout holds the two +/- buttons.
         self.layout = QHBoxLayout()
 
-        self.layout.setContentsMargins(
-            0,
-            0,
-            0,
-            2
-        )
+        self.layout.setContentsMargins(0, 0, 0, 2)
 
-        self.setContentsMargins(
-            0,
-            0,
-            0,
-            0
-        )
+        self.setContentsMargins(0, 0, 0, 0)
 
         self.setLayout(self.layout)
 
         # Make corner buttons, these add and remove the tail candidate tabs.
         self.add_btn = make_corner_button(
-            text='+',
-            width=btn_width,
-            height=btn_height,
-            tool_tip=p_tool_tip
+            text="+", width=btn_width, height=btn_height, tool_tip=p_tool_tip
         )
 
         self.remove_btn = make_corner_button(
-            text='-',
+            text="-",
             width=self.add_btn.width(),
             height=self.add_btn.height(),
-            tool_tip=m_tool_tip
+            tool_tip=m_tool_tip,
         )
 
         # Add some space between the two buttons.
@@ -78,18 +67,12 @@ class FOKCancel(QDialogButtonBox):
         self.ok_button = QDialogButtonBox.StandardButton.Ok
         self.cancel_button = QDialogButtonBox.StandardButton.Cancel
 
-        super().__init__(
-             self.ok_button | self.cancel_button
-        )
+        super().__init__(self.ok_button | self.cancel_button)
 
 
 def make_corner_button(
-        text: str,
-        height: int,
-        width: int,
-        tool_tip: str
+    text: str, height: int, width: int, tool_tip: str
 ) -> QToolButton:
-
     """
     Used to make the add/remove buttons in the config tab.
 

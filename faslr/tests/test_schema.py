@@ -40,15 +40,18 @@ def test_country_table() -> None:
 
     repr(country_table)
 
+
 def test_location_table() -> None:
     location_table = LocationTable()
 
     repr(location_table)
 
+
 def test_state_table() -> None:
     state_table = StateTable()
 
     repr(state_table)
+
 
 def test_lob_table() -> None:
 
@@ -56,11 +59,13 @@ def test_lob_table() -> None:
 
     repr(lob_table)
 
+
 def test_project_table() -> None:
 
     project_table = ProjectTable()
 
     repr(project_table)
+
 
 def test_user_table() -> None:
 
@@ -68,11 +73,13 @@ def test_user_table() -> None:
 
     repr(user_table)
 
+
 def test_project_view_table() -> None:
 
     project_view_table = ProjectViewTable()
 
     repr(project_view_table)
+
 
 def test_project_view_data() -> None:
 
@@ -80,11 +87,13 @@ def test_project_view_data() -> None:
 
     repr(project_view_data)
 
+
 def test_index_table() -> None:
 
     index_table = IndexTable()
 
     repr(index_table)
+
 
 def test_index_values_table() -> None:
 

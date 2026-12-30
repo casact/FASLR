@@ -43,8 +43,8 @@ class ConnectionDialog(QDialog):
     """
 
     def __init__(
-            self,
-            parent: MainMenuBar = None,
+        self,
+        parent: MainMenuBar = None,
     ):
         super().__init__(parent)
         logging.info("Connection window initialized.")
@@ -70,7 +70,9 @@ class ConnectionDialog(QDialog):
         self.button_box = QDialogButtonBox(button_layout)
 
         # noinspection PyUnresolvedReferences
-        self.button_box.accepted.connect(lambda menu_bar=parent: self.make_connection(menu_bar))
+        self.button_box.accepted.connect(
+            lambda menu_bar=parent: self.make_connection(menu_bar)
+        )
         # noinspection PyUnresolvedReferences
         self.button_box.rejected.connect(self.reject)
 
@@ -79,10 +81,7 @@ class ConnectionDialog(QDialog):
 
         self.file_dialog = QFileDialog()
 
-    def make_connection(
-            self,
-            menu_bar: MainMenuBar
-    ) -> None:
+    def make_connection(self, menu_bar: MainMenuBar) -> None:
         """
         Depending on what the user selects, triggers function to either connect to an existing database
         or to a new one.
@@ -98,9 +97,7 @@ class ConnectionDialog(QDialog):
         elif self.new_connection.isChecked():
             core.db = self.create_new_db()
 
-    def create_new_db(
-            self
-    ) -> str:
+    def create_new_db(self) -> str:
         """
         Creates a new backend database.
         """
@@ -114,10 +111,10 @@ class ConnectionDialog(QDialog):
 
         filename = QFileDialog.getSaveFileName(
             parent=self,
-            caption='SaveFile',
+            caption="SaveFile",
             directory=DEFAULT_DIALOG_PATH,
             filter="Sqlite Database (*.db)",
-            options=QT_FILEPATH_OPTION
+            options=QT_FILEPATH_OPTION,
         )
 
         db_filename = filename[0]
@@ -126,10 +123,7 @@ class ConnectionDialog(QDialog):
             os.remove(db_filename)
 
         if not db_filename == "":
-            engine = sa.create_engine(
-                'sqlite:///' + filename[0],
-                echo=True
-            )
+            engine = sa.create_engine("sqlite:///" + filename[0], echo=True)
 
             schema.Base.metadata.create_all(engine)
             connection = engine.connect()
@@ -145,30 +139,23 @@ class ConnectionDialog(QDialog):
 
         return db_filename
 
-    def open_existing_db(
-            self,
-            main_window: MainWindow
-    ) -> str:
+    def open_existing_db(self, main_window: MainWindow) -> str:
         """
         Opens a connection to an existing database.
         """
         db_filename = self.file_dialog.getOpenFileName(
             parent=self,
-            caption='OpenFile',
+            caption="OpenFile",
             directory=DEFAULT_DIALOG_PATH,
-            filter='',
+            filter="",
             initialFilter="Sqlite Database (*.db)",
-            options=QT_FILEPATH_OPTION
+            options=QT_FILEPATH_OPTION,
         )[0]
 
         if main_window and (not db_filename == ""):
-
             core.connection_established = True
 
-            populate_project_tree(
-                db_filename=db_filename,
-                main_window=main_window
-            )
+            populate_project_tree(db_filename=db_filename, main_window=main_window)
             self.close()
 
         return db_filename
@@ -181,10 +168,7 @@ class ConnectionDialog(QDialog):
 
         self.close()
 
-    def closeEvent(
-            self,
-            event: QEvent
-    ) -> None:
+    def closeEvent(self, event: QEvent) -> None:
         """
         Closes the connection dialog box.
         """
@@ -193,10 +177,7 @@ class ConnectionDialog(QDialog):
         event.accept()  # let the window close
 
 
-def populate_project_tree(
-        db_filename: str,
-        main_window: MainWindow
-) -> None:
+def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
     """
     Upon connection to an existing database, populates the project tree in the left-hand pane of the
     main window based on what projects have been saved to the database.
@@ -207,21 +188,14 @@ def populate_project_tree(
 
     # Query all the countries
     countries = session.query(
-        CountryTable.country_id,
-        CountryTable.country_name,
-        CountryTable.project_id
+        CountryTable.country_id, CountryTable.country_name, CountryTable.project_id
     ).all()
 
     # Append each row one at a time, brute force method. For each country, add state rows, and
     # for each state, add LOB rows.
 
     for country_id, country, country_uuid in countries:
-
-        country_item = ProjectItem(
-            text=country,
-            segment_level='country',
-            set_bold=True
-        )
+        country_item = ProjectItem(text=country, segment_level="country", set_bold=True)
 
         country_row = [
             country_item,
@@ -229,39 +203,31 @@ def populate_project_tree(
         ]
 
         states = session.query(
-            StateTable.state_id,
-            StateTable.state_name,
-            StateTable.project_id
-        ).filter(
-            StateTable.country_id == country_id
-        )
+            StateTable.state_id, StateTable.state_name, StateTable.project_id
+        ).filter(StateTable.country_id == country_id)
 
         for state_id, state, state_uuid in states:
+            state_item = ProjectItem(text=state, segment_level="state")
 
-            state_item = ProjectItem(
-                text=state,
-                segment_level='state'
-            )
+            state_row = [
+                state_item,
+                QStandardItem(state_uuid),
+            ]
 
-            state_row = [state_item, QStandardItem(state_uuid),]
-
-            lobs = session.query(
-                LOBTable.lob_type, LOBTable.project_id
-            ).join(
-                LocationTable
-            ).join(
-                StateTable
-            ).filter(
-                StateTable.state_id == state_id
+            lobs = (
+                session.query(LOBTable.lob_type, LOBTable.project_id)
+                .join(LocationTable)
+                .join(StateTable)
+                .filter(StateTable.state_id == state_id)
             )
 
             for lob, lob_uuid in lobs:
-                lob_item = ProjectItem(
-                    lob,
-                    segment_level='lob'
-                )
+                lob_item = ProjectItem(lob, segment_level="lob")
 
-                lob_row = [lob_item, QStandardItem(lob_uuid),]
+                lob_row = [
+                    lob_item,
+                    QStandardItem(lob_uuid),
+                ]
 
                 state_item.appendRow(lob_row)
 
@@ -279,18 +245,12 @@ def populate_project_tree(
 
 
 class FaslrConnection:
-    def __init__(
-            self,
-            db_path: str
-    ):
+    def __init__(self, db_path: str):
 
         if not os.path.isfile(db_path):
             raise FileNotFoundError(DB_NOT_FOUND_TEXT)
 
-        self.engine = sa.create_engine(
-            'sqlite:///' + db_path,
-            echo=True
-        )
+        self.engine = sa.create_engine("sqlite:///" + db_path, echo=True)
         self.raw_connection = self.engine.raw_connection()
 
         self.session = sessionmaker(bind=self.engine)()
@@ -305,11 +265,7 @@ def connect_db(db_path: str) -> (Session, Connection):
     if not os.path.isfile(db_path):
         raise FileNotFoundError(DB_NOT_FOUND_TEXT)
 
-    engine = sa.create_engine(
-        'sqlite:///' + db_path,
-        echo=True
-    )
+    engine = sa.create_engine("sqlite:///" + db_path, echo=True)
     session = sessionmaker(bind=engine)()
     connection = engine.connect()
     return session, connection
-

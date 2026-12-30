@@ -37,28 +37,15 @@ if TYPE_CHECKING:  # pragma no coverage
 
 # matplotlib.use('qtagg')
 
-curve_alias = {
-    'Exponential': 'exponential',
-    'Inverse Power': 'inverse_power'
-}
+curve_alias = {"Exponential": "exponential", "Inverse Power": "inverse_power"}
 
-clark_alias = {
-    'Loglogistic': 'loglogistic',
-    'Weibull': 'weibull'
-}
+clark_alias = {"Loglogistic": "loglogistic", "Weibull": "weibull"}
 
-fit_errors = {
-    'Ignore': 'ignore',
-    'Raise': 'raise'
-}
+fit_errors = {"Ignore": "ignore", "Raise": "raise"}
 
 
 class TailPane(QWidget):
-    def __init__(
-            self,
-            triangle: Triangle = None,
-            xkcd: bool = False
-    ):
+    def __init__(self, triangle: Triangle = None, xkcd: bool = False):
         """
         Dialog box for conducting tail analyses. Holds configuration sub widgets for various tail-factor models
         (Constant, Curve, Clark, Bondy) as well as a canvas for plotting diagnostic charts.
@@ -72,7 +59,7 @@ class TailPane(QWidget):
         self.xkcd: bool = xkcd
 
         # Holds the currently toggled chart.
-        self.toggled_chart: str = 'curve_btn'
+        self.toggled_chart: str = "curve_btn"
 
         # List to hold each tail candidate.
         self.tail_candidates: [TailConfig] = []
@@ -81,23 +68,14 @@ class TailPane(QWidget):
         # Number of tabs that have been created, used to create default names for the candidate tabs.
         self.max_tab_idx: int = 1
 
-        self.sc = MplCanvas(
-            self,
-            dpi=100,
-            xkcd=self.xkcd
-        )
+        self.sc = MplCanvas(self, dpi=100, xkcd=self.xkcd)
 
         # Main layout.
         vlayout = QVBoxLayout()
         hlayout = QHBoxLayout()
         main_container = QWidget()
         main_container.setLayout(hlayout)
-        main_container.setContentsMargins(
-            0,
-            0,
-            0,
-            0
-        )
+        main_container.setContentsMargins(0, 0, 0, 0)
         vlayout.addWidget(main_container)
 
         # Canvas layout to enable margin adjustments.
@@ -116,29 +94,16 @@ class TailPane(QWidget):
 
         self.config_tabs.addTab(tail_config, "Tail 1")
 
-        hlayout.addWidget(
-            self.config_tabs,
-            stretch=0
-        )
+        hlayout.addWidget(self.config_tabs, stretch=0)
 
         canvas_layout.addWidget(self.sc)
 
         # The goal for setting these margins is to align the chart position with the group boxes on the left.
-        canvas_layout.setContentsMargins(
-            11,
-            26,
-            11,
-            0
-        )
+        canvas_layout.setContentsMargins(11, 26, 11, 0)
 
-        hlayout.addWidget(
-            canvas_container,
-            stretch=1
-        )
+        hlayout.addWidget(canvas_container, stretch=1)
 
-        hlayout.addWidget(
-            self.graph_toggle_btns
-        )
+        hlayout.addWidget(self.graph_toggle_btns)
 
         self.setLayout(vlayout)
 
@@ -156,73 +121,68 @@ class TailPane(QWidget):
         """
 
         with plt.xkcd() if self.xkcd else nullcontext():
-
             self.sc.axes.cla()
             tcs = []
             tcds = []
 
             # Draw a graph for each tail.
             for config in self.tail_candidates:
-
                 gb_tail_type: TailTypeGroupBox = config.gb_tail_type
                 tail_params: TailParamsGroupBox = config.gb_tail_params
 
                 if gb_tail_type.constant_btn.isChecked():
-
-                    tail_constant: float = tail_params.constant_config.sb_tail_constant.spin_box.value()
+                    tail_constant: float = (
+                        tail_params.constant_config.sb_tail_constant.spin_box.value()
+                    )
                     decay: float = tail_params.constant_config.sb_decay.spin_box.value()
                     attach: int = tail_params.constant_config.sb_attach.spin_box.value()
-                    projection: int = tail_params.constant_config.sb_projection.spin_box.value()
+                    projection: int = (
+                        tail_params.constant_config.sb_projection.spin_box.value()
+                    )
 
                     tc = cl.TailConstant(
                         tail=tail_constant,
                         decay=decay,
                         attachment_age=attach,
-                        projection_period=projection
+                        projection_period=projection,
                     ).fit_transform(self.triangle)
 
                 elif gb_tail_type.curve_btn.isChecked():
-
                     curve_config: CurveConfig = tail_params.curve_config
 
-                    curve: str = curve_alias[curve_config.curve_type.combo_box.currentText()]
+                    curve: str = curve_alias[
+                        curve_config.curve_type.combo_box.currentText()
+                    ]
                     fit_from: int = curve_config.fit_from.spin_box.value()
                     fit_to: int = curve_config.fit_to.spin_box.value()
                     extrap_periods: int = curve_config.extrap_periods.spin_box.value()
-                    errors: str = fit_errors[curve_config.bg_errors.checkedButton().text()]
+                    errors: str = fit_errors[
+                        curve_config.bg_errors.checkedButton().text()
+                    ]
                     attachment_age: int = curve_config.attachment_age.spin_box.value()
                     projection_period: int = curve_config.projection.spin_box.value()
 
                     tc = cl.TailCurve(
                         curve=curve,
-                        fit_period=(
-                            fit_from,
-                            fit_to
-                        ),
+                        fit_period=(fit_from, fit_to),
                         extrap_periods=extrap_periods,
                         errors=errors,
                         attachment_age=attachment_age,
-                        projection_period=projection_period
-
+                        projection_period=projection_period,
                     ).fit_transform(self.triangle)
 
                     tcd = cl.TailCurve(
                         curve=curve,
-                        fit_period=(
-                            fit_from,
-                            fit_to
-                        ),
+                        fit_period=(fit_from, fit_to),
                         extrap_periods=extrap_periods,
                         errors=errors,
                         attachment_age=attachment_age,
-                        projection_period=projection_period
-
+                        projection_period=projection_period,
                     ).fit(self.triangle)
 
                     tcds.append(tcd)
 
                 elif gb_tail_type.bondy_btn.isChecked():
-
                     bondy: BondyConfig = tail_params.bondy_config
                     earliest_age: int = bondy.earliest_age.spin_box.value()
                     attachment_age: int = bondy.attachment_age.spin_box.value()
@@ -231,11 +191,10 @@ class TailPane(QWidget):
                     tc = cl.TailBondy(
                         earliest_age=earliest_age,
                         attachment_age=attachment_age,
-                        projection_period=projection_period
+                        projection_period=projection_period,
                     ).fit_transform(self.triangle)
 
                 elif gb_tail_type.clark_btn.isChecked():
-
                     clark: ClarkConfig = tail_params.clark_config
 
                     growth: str = clark_alias[clark.growth.combo_box.currentText()]
@@ -247,7 +206,7 @@ class TailPane(QWidget):
                         growth=growth,
                         truncation_age=truncation_age,
                         attachment_age=attachment_age,
-                        projection_period=projection_period
+                        projection_period=projection_period,
                     ).fit_transform(self.triangle)
 
                 else:
@@ -255,36 +214,30 @@ class TailPane(QWidget):
 
                 tcs.append(tc)
 
-            if self.toggled_chart == 'curve_btn':
-
+            if self.toggled_chart == "curve_btn":
                 x = []
                 y = []
 
                 for tc in tcs:
                     x.append(list(tc.cdf_.to_frame(origin_as_datetime=True)))
-                    y.append(tc.cdf_.iloc[:len(x), 0].values.flatten().tolist())
+                    y.append(tc.cdf_.iloc[: len(x), 0].values.flatten().tolist())
 
                 for i in range(len(x)):
-                    self.sc.axes.plot(
-                        x[i],
-                        y[i],
-                        label=self.config_tabs.tabText(i)
-                    )
+                    self.sc.axes.plot(x[i], y[i], label=self.config_tabs.tabText(i))
 
                 self.sc.axes.legend()
 
                 self.sc.axes.xaxis.set_major_locator(plt.MaxNLocator(6))
 
-                self.sc.axes.spines['bottom'].set_color('0')
+                self.sc.axes.spines["bottom"].set_color("0")
 
                 self.sc.axes.set_title("Selected Cumulative Development Factor")
 
                 self.sc.draw()
 
-            elif self.toggled_chart == 'tail_comps_btn':
-
+            elif self.toggled_chart == "tail_comps_btn":
                 y = []
-                width = .4
+                width = 0.4
                 for tc in tcs:
                     tail = tc.tail_.squeeze()
                     y.append(tail)
@@ -292,75 +245,64 @@ class TailPane(QWidget):
                 for i in range(len(y)):
                     x = self.config_tabs.tabText(i)
 
-                    self.sc.axes.bar(
-                        x=x,
-                        width=width,
-                        height=y[i]
-                    )
+                    self.sc.axes.bar(x=x, width=width, height=y[i])
 
-                self.sc.axes.set_ylabel('Tail Factor')
-                self.sc.axes.set_title('Tail Factor Comparison')
+                self.sc.axes.set_ylabel("Tail Factor")
+                self.sc.axes.set_title("Tail Factor Comparison")
 
                 self.sc.draw()
 
-            elif self.toggled_chart == 'extrap_btn':
-
-                tri = cl.load_sample('clrd').groupby('LOB').sum().loc['medmal', 'CumPaidLoss']
+            elif self.toggled_chart == "extrap_btn":
+                tri = (
+                    cl.load_sample("clrd")
+                    .groupby("LOB")
+                    .sum()
+                    .loc["medmal", "CumPaidLoss"]
+                )
 
                 # Create a fuction to grab the scalar tail value.
                 def scoring(model):
-                    """ Scoring functions must return a scalar """
+                    """Scoring functions must return a scalar"""
                     return model.tail_.iloc[0, 0]
 
                 # Create a grid of scenarios
                 param_grid = dict(
                     extrap_periods=list(range(1, 100, 6)),
-                    curve=['inverse_power', 'exponential',])
+                    curve=[
+                        "inverse_power",
+                        "exponential",
+                    ],
+                )
 
                 # Fit Grid
                 model = cl.GridSearch(
-                    cl.TailCurve(),
-                    param_grid=param_grid,
-                    scoring=scoring
+                    cl.TailCurve(), param_grid=param_grid, scoring=scoring
                 ).fit(tri)
 
                 # Plot results
-                pvt = model.results_.pivot( # noqa
-                    columns='curve',
-                    index='extrap_periods',
-                    values='score'
+                pvt = model.results_.pivot(  # noqa
+                    columns="curve", index="extrap_periods", values="score"
                 )
 
                 x = list(pvt.index)
-                y1 = pvt['exponential']
-                y2 = pvt['inverse_power']
+                y1 = pvt["exponential"]
+                y2 = pvt["inverse_power"]
 
                 self.sc.axes.cla()
 
-                self.sc.axes.plot(
-                    x,
-                    y1,
-                    label='Exponential'
-                )
+                self.sc.axes.plot(x, y1, label="Exponential")
 
-                self.sc.axes.plot(
-                    x,
-                    y2,
-                    label='Inverse Power'
-                )
+                self.sc.axes.plot(x, y2, label="Inverse Power")
 
-                self.sc.axes.set_title(
-                    'Curve Fit Sensitivity to Extrapolation Period'
-                )
+                self.sc.axes.set_title("Curve Fit Sensitivity to Extrapolation Period")
 
-                self.sc.axes.set_ylabel('Tail factor')
-                self.sc.axes.set_xlabel('Extrapolation Periods')
+                self.sc.axes.set_ylabel("Tail factor")
+                self.sc.axes.set_xlabel("Extrapolation Periods")
                 self.sc.axes.legend()
 
                 self.sc.draw()
 
             else:
-
                 for config in self.tail_candidates:
                     if not config.gb_tail_type.curve_btn.isChecked():
                         self.sc.axes.cla()
@@ -373,46 +315,40 @@ class TailPane(QWidget):
                 tcb = cl.Development().fit_transform(self.triangle)
                 obs = (tcb.ldf_ - 1).T.iloc[:, 0]
                 obs[obs < 0] = np.nan
-                ax = np.log(obs).rename('Selected LDF')
+                ax = np.log(obs).rename("Selected LDF")
                 xb = list(ax.index)
 
-                yb = list(np.log(obs).rename('Selected LDF'))
+                yb = list(np.log(obs).rename("Selected LDF"))
 
                 self.sc.axes.scatter(xb, yb)
 
                 for tc in tcds:
-
                     y.append(
-                        list(pd.Series(
-                            np.arange(1, tcb.ldf_.shape[-1] + 1) *
-                            tc.slope_.sum().values + # noqa
-                            tc.intercept_.sum().values, # noqa
-                            index=tcb.ldf_.development,
-                            name=f'Ages after 36: {round(tc.tail_.values[0, 0], 3)}') # noqa
+                        list(
+                            pd.Series(
+                                np.arange(1, tcb.ldf_.shape[-1] + 1)
+                                * tc.slope_.sum().values  # noqa
+                                + tc.intercept_.sum().values,  # noqa
+                                index=tcb.ldf_.development,
+                                name=f"Ages after 36: {round(tc.tail_.values[0, 0], 3)}",
+                            )  # noqa
                         )
                     )
 
                 for i in range(len(y)):
-
                     self.sc.axes.plot(
-                        xb,
-                        y[i],
-                        linestyle='--',
-                        label=self.config_tabs.tabText(i)
+                        xb, y[i], linestyle="--", label=self.config_tabs.tabText(i)
                     )
 
-                self.sc.axes.set_xlabel('Development')
-                self.sc.axes.set_title('Fit Period Affect on Tail Estimate')
+                self.sc.axes.set_xlabel("Development")
+                self.sc.axes.set_title("Fit Period Affect on Tail Estimate")
                 self.sc.axes.legend()
 
                 self.sc.axes.xaxis.set_major_locator(plt.MaxNLocator(6))
 
                 self.sc.draw()
 
-    def toggle_chart(
-            self,
-            button_name: str
-    ) -> None:
+    def toggle_chart(self, button_name: str) -> None:
         """
         Updates the name of the toggled chart and then runs self.update_plot() using
         the button name.
@@ -424,10 +360,7 @@ class TailPane(QWidget):
 
 
 class TailChartToggle(QWidget):
-    def __init__(
-            self,
-            parent: TailPane = None
-    ):
+    def __init__(self, parent: TailPane = None):
         """
         Holds button box to toggle diagnostic charts on the TailPane. Intended to be extensible,
         will eventually allow users to add their own buttons via extensions.
@@ -444,27 +377,23 @@ class TailChartToggle(QWidget):
         self.layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.curve_btn = self.add_chart_button(
-            name='curve_btn',
-            tool_tip='Development factor comparison',
-            icon='graph-down.svg'
+            name="curve_btn",
+            tool_tip="Development factor comparison",
+            icon="graph-down.svg",
         )
 
         self.tail_comps_btn = self.add_chart_button(
-            name='tail_comps_btn',
-            tool_tip='Tail factor comparison',
-            icon='bar-chart-2.svg'
+            name="tail_comps_btn",
+            tool_tip="Tail factor comparison",
+            icon="bar-chart-2.svg",
         )
 
         self.extrap_btn = self.add_chart_button(
-            name='extrap_btn',
-            tool_tip='Extrapolation',
-            icon='curve-graph.svg'
+            name="extrap_btn", tool_tip="Extrapolation", icon="curve-graph.svg"
         )
 
         self.reg_btn = self.add_chart_button(
-            name='reg_btn',
-            tool_tip='Fit period comparison',
-            icon='scatter-plot.svg'
+            name="reg_btn", tool_tip="Fit period comparison", icon="scatter-plot.svg"
         )
 
         for widget in [
@@ -475,19 +404,9 @@ class TailChartToggle(QWidget):
         ]:
             self.layout.addWidget(widget)
 
-        self.layout.setContentsMargins(
-            0,
-            40,
-            0,
-            0
-        )
+        self.layout.setContentsMargins(0, 40, 0, 0)
 
-    def add_chart_button(
-            self,
-            name: str,
-            tool_tip: str,
-            icon: str
-    ) -> QPushButton:
+    def add_chart_button(self, name: str, tool_tip: str, icon: str) -> QPushButton:
         """
         Method that creates a chart toggle button. These buttons are used to
         switch between chart types on the tail pane.
@@ -500,10 +419,10 @@ class TailChartToggle(QWidget):
         :type icon: str
         """
 
-        btn = QPushButton('')
+        btn = QPushButton("")
         btn.setIcon(QIcon(ICONS_PATH + icon))
         btn.setToolTip(tool_tip)
-        btn.clicked.connect( # noqa
+        btn.clicked.connect(  # noqa
             partial(self.parent.toggle_chart, name)
         )
 
@@ -516,40 +435,19 @@ class MplCanvas(FigureCanvasQTAgg):
     """
 
     def __init__(
-            self,
-            parent: TailPane = None,
-            width=5,
-            height=4,
-            dpi=100,
-            xkcd: bool = False
+        self, parent: TailPane = None, width=5, height=4, dpi=100, xkcd: bool = False
     ):
         self.parent: TailPane = parent
 
         # Adjust plot margins if xkcd is toggled.
         if xkcd:
-            plot_margins = {
-                'bottom': .15,
-                'top': .9
-            }
+            plot_margins = {"bottom": 0.15, "top": 0.9}
         else:
-            plot_margins = {
-                'bottom': None,
-                'top': None
-            }
+            plot_margins = {"bottom": None, "top": None}
 
-
-        fig = Figure(
-            figsize=(
-                width,
-                height
-            ),
-            dpi=dpi,
-            linewidth=1,
-            edgecolor='#ababab'
-        )
+        fig = Figure(figsize=(width, height), dpi=dpi, linewidth=1, edgecolor="#ababab")
 
         with plt.xkcd() if xkcd else nullcontext():
-
             self.axes = fig.add_subplot(111)
             fig.subplots_adjust(**plot_margins)
 
@@ -560,10 +458,8 @@ class ConstantConfig(QWidget):
     """
     A Constant tail factor. Corresponds to TailConstant class in the chainladder package.
     """
-    def __init__(
-            self,
-            parent: TailParamsGroupBox = None
-    ):
+
+    def __init__(self, parent: TailParamsGroupBox = None):
         super().__init__()
 
         self.parent = parent
@@ -571,27 +467,15 @@ class ConstantConfig(QWidget):
         self.setLayout(self.layout)
 
         self.sb_tail_constant = FDoubleSpinBox(
-            label='Tail Constant: ',
-            value=1.00,
-            single_step=.01
+            label="Tail Constant: ", value=1.00, single_step=0.01
         )
 
-        self.sb_decay = FDoubleSpinBox(
-            label='Decay: ',
-            value=0.5,
-            single_step=.01
-        )
+        self.sb_decay = FDoubleSpinBox(label="Decay: ", value=0.5, single_step=0.01)
 
-        self.sb_attach = FSpinBox(
-            label='Attachment Age: ',
-            value=120,
-            single_step=1
-        )
+        self.sb_attach = FSpinBox(label="Attachment Age: ", value=120, single_step=1)
 
         self.sb_projection = FSpinBox(
-            label='Projection Period: ',
-            value=12,
-            single_step=1
+            label="Projection Period: ", value=12, single_step=1
         )
 
         for widget in [
@@ -602,17 +486,18 @@ class ConstantConfig(QWidget):
         ]:
             self.layout.addWidget(widget)
 
-        self.sb_tail_constant.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
+        self.sb_tail_constant.spin_box.valueChanged.connect(
+            parent.parent.parent.update_plot
+        )
         self.sb_decay.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
         self.sb_attach.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
-        self.sb_projection.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
+        self.sb_projection.spin_box.valueChanged.connect(
+            parent.parent.parent.update_plot
+        )
 
 
 class CurveConfig(QWidget):
-    def __init__(
-            self,
-            parent: TailParamsGroupBox = None
-    ):
+    def __init__(self, parent: TailParamsGroupBox = None):
         """
         Sets the tail candidate parameters for the Curve method. Corresponds to TailCurve in the chainladder package.
         """
@@ -622,10 +507,12 @@ class CurveConfig(QWidget):
         self.setLayout(layout)
 
         self.curve_type = FComboBox(label="Curve Type:")
-        self.curve_type.combo_box.addItems([
-            "Inverse Power",
-            "Exponential",
-        ])
+        self.curve_type.combo_box.addItems(
+            [
+                "Inverse Power",
+                "Exponential",
+            ]
+        )
 
         fit_period = FHContainer()
         fit_period_label = QLabel("Fit Period: ")
@@ -636,11 +523,7 @@ class CurveConfig(QWidget):
             single_step=12,
         )
 
-        self.fit_to = FSpinBox(
-            label="To: ",
-            value=120,
-            single_step=12
-        )
+        self.fit_to = FSpinBox(label="To: ", value=120, single_step=12)
 
         for widget in [
             fit_period_label,
@@ -650,9 +533,7 @@ class CurveConfig(QWidget):
             fit_period.layout.addWidget(widget)
 
         self.extrap_periods = FSpinBox(
-            label="Extrapolation Periods: ",
-            value=100,
-            single_step=1
+            label="Extrapolation Periods: ", value=100, single_step=1
         )
 
         self.errors = FHContainer()
@@ -672,16 +553,10 @@ class CurveConfig(QWidget):
             self.errors.layout.addWidget(widget)
 
         self.attachment_age = FSpinBox(
-            label='Attachment Age: ',
-            value=120,
-            single_step=1
+            label="Attachment Age: ", value=120, single_step=1
         )
 
-        self.projection = FSpinBox(
-            label='Projection Period: ',
-            value=12,
-            single_step=1
-        )
+        self.projection = FSpinBox(label="Projection Period: ", value=12, single_step=1)
 
         self.curve_type.combo_box.setCurrentText("Exponential")
 
@@ -695,20 +570,23 @@ class CurveConfig(QWidget):
         ]:
             layout.addWidget(widget)
 
-        self.curve_type.combo_box.currentTextChanged.connect(parent.parent.parent.update_plot)
+        self.curve_type.combo_box.currentTextChanged.connect(
+            parent.parent.parent.update_plot
+        )
         self.fit_from.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
         self.fit_to.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
-        self.extrap_periods.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
+        self.extrap_periods.spin_box.valueChanged.connect(
+            parent.parent.parent.update_plot
+        )
         self.bg_errors.buttonToggled.connect(parent.parent.parent.update_plot)  # noqa
-        self.attachment_age.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
+        self.attachment_age.spin_box.valueChanged.connect(
+            parent.parent.parent.update_plot
+        )
         self.projection.spin_box.valueChanged.connect(parent.parent.parent.update_plot)
 
 
 class ClarkConfig(QWidget):
-    def __init__(
-            self,
-            parent: TailParamsGroupBox = None
-    ):
+    def __init__(self, parent: TailParamsGroupBox = None):
         """
         Sets the tail candidate parameters for the Clark method. Corresponds to TailClark in the chainladder package.
         """
@@ -720,32 +598,24 @@ class ClarkConfig(QWidget):
         layout = QVBoxLayout()
         self.setLayout(layout)
 
-        self.growth = FComboBox(
-            label="Growth: "
-        )
+        self.growth = FComboBox(label="Growth: ")
 
         self.truncation_age = FSpinBox(
-            label="Truncation Age: ",
-            value=120,
-            single_step=12
+            label="Truncation Age: ", value=120, single_step=12
         )
 
         self.attachment_age = FSpinBox(
-            label="Attachment Age: ",
-            value=120,
-            single_step=12
+            label="Attachment Age: ", value=120, single_step=12
         )
 
-        self.projection = FSpinBox(
-            label='Projection Period: ',
-            value=12,
-            single_step=1
-        )
+        self.projection = FSpinBox(label="Projection Period: ", value=12, single_step=1)
 
-        self.growth.combo_box.addItems([
-            'Loglogistic',
-            'Weibull',
-        ])
+        self.growth.combo_box.addItems(
+            [
+                "Loglogistic",
+                "Weibull",
+            ]
+        )
 
         for widget in [
             self.growth,
@@ -762,10 +632,7 @@ class ClarkConfig(QWidget):
 
 
 class BondyConfig(QWidget):
-    def __init__(
-            self,
-            parent: TailParamsGroupBox = None
-    ):
+    def __init__(self, parent: TailParamsGroupBox = None):
         """
         Sets the tail candidate parameters for the Bondy method. Corresponds to TailBondy in the chainladder package.
         """
@@ -778,23 +645,13 @@ class BondyConfig(QWidget):
         layout = QVBoxLayout()
         self.setLayout(layout)
 
-        self.earliest_age = FSpinBox(
-            label="Earliest Age: ",
-            value=108,
-            single_step=12
-        )
+        self.earliest_age = FSpinBox(label="Earliest Age: ", value=108, single_step=12)
 
         self.attachment_age = FSpinBox(
-            label="Attachment Age: ",
-            value=120,
-            single_step=12
+            label="Attachment Age: ", value=120, single_step=12
         )
 
-        self.projection = FSpinBox(
-            label='Projection Period: ',
-            value=12,
-            single_step=1
-        )
+        self.projection = FSpinBox(label="Projection Period: ", value=12, single_step=1)
 
         for widget in [
             self.earliest_age,
@@ -813,10 +670,8 @@ class TailConfig(QWidget):
     Area where the user can select the tail candidate's type, along with its associated parameters. The user also
     has the option to mark a particular tail candidate as selected for the reserving model.
     """
-    def __init__(
-            self,
-            parent: TailPane = None
-    ):
+
+    def __init__(self, parent: TailPane = None):
         super().__init__()
 
         self.parent: TailPane = parent
@@ -829,12 +684,11 @@ class TailConfig(QWidget):
 
         # Group box to select the tail parameters.
         self.gb_tail_params = TailParamsGroupBox(
-            parent=self,
-            gb_tail_type=self.gb_tail_type
+            parent=self, gb_tail_type=self.gb_tail_type
         )
 
         # Check box to mark the tail candidate as selected.
-        self.cb_mark_selected = QCheckBox('Mark as selected')
+        self.cb_mark_selected = QCheckBox("Mark as selected")
 
         for widget in [
             self.gb_tail_type,
@@ -849,11 +703,8 @@ class TailTypeGroupBox(QGroupBox):
     Group box at the top of the tail pane that allows the user to select
     the candidate tail type (constant, curve, Bondy, Clark).
     """
-    def __init__(
-            self,
-            title: str = "Tail Type",
-            parent: TailConfig = None
-    ):
+
+    def __init__(self, title: str = "Tail Type", parent: TailConfig = None):
         super().__init__(title)
 
         self.parent: TailConfig = parent
@@ -862,10 +713,10 @@ class TailTypeGroupBox(QGroupBox):
 
         # Buttons to select the candidate tail type.
         self.bg_tail_type = QButtonGroup()
-        self.constant_btn = QRadioButton('Constant')
-        self.curve_btn = QRadioButton('Curve')
-        self.bondy_btn = QRadioButton('Bondy')
-        self.clark_btn = QRadioButton('Clark')
+        self.constant_btn = QRadioButton("Constant")
+        self.curve_btn = QRadioButton("Curve")
+        self.bondy_btn = QRadioButton("Bondy")
+        self.clark_btn = QRadioButton("Clark")
 
         buttons = [
             self.constant_btn,
@@ -883,7 +734,7 @@ class TailTypeGroupBox(QGroupBox):
         # Default selection is tail constant.
         self.constant_btn.setChecked(True)
 
-        self.bg_tail_type.buttonToggled.connect(self.parent.parent.update_plot) # noqa
+        self.bg_tail_type.buttonToggled.connect(self.parent.parent.update_plot)  # noqa
 
 
 class TailParamsGroupBox(QGroupBox):
@@ -891,11 +742,12 @@ class TailParamsGroupBox(QGroupBox):
     GroupBox containing a stacked widget. This stacked widget is used to toggle sets of parameters specific
     to the tail type selection from the user.
     """
+
     def __init__(
-            self,
-            title: str = "Tail Parameters",
-            gb_tail_type: TailTypeGroupBox = None,
-            parent: TailConfig = None
+        self,
+        title: str = "Tail Parameters",
+        gb_tail_type: TailTypeGroupBox = None,
+        parent: TailConfig = None,
     ):
         super().__init__(title)
 
@@ -927,7 +779,7 @@ class TailParamsGroupBox(QGroupBox):
         self.layout.addWidget(self.params_config)
 
         # Making a selection from the button group triggers the stack widget to change parameter sets.
-        self.gb_tail_type.bg_tail_type.buttonToggled.connect(self.set_config) # noqa
+        self.gb_tail_type.bg_tail_type.buttonToggled.connect(self.set_config)  # noqa
 
     def set_config(self):
 
@@ -942,10 +794,7 @@ class TailParamsGroupBox(QGroupBox):
 
 
 class ConfigTab(QTabWidget):
-    def __init__(
-            self,
-            parent: TailPane = None
-    ):
+    def __init__(self, parent: TailPane = None):
         """
         A QTabWidget that holds each tail candidate's configuration parameters
         inside a tab.
@@ -959,16 +808,12 @@ class ConfigTab(QTabWidget):
 
         # Corner widget to hold the two corner buttons.
         self.add_remove_btns = AddRemoveButtonWidget(
-            p_tool_tip='Add tail candidate.',
-            m_tool_tip='Remove tail candidate.'
+            p_tool_tip="Add tail candidate.", m_tool_tip="Remove tail candidate."
         )
 
-        self.setCornerWidget(
-            self.add_remove_btns,
-            Qt.Corner.TopRightCorner
-        )
+        self.setCornerWidget(self.add_remove_btns, Qt.Corner.TopRightCorner)
 
-        self.add_remove_btns.add_btn.pressed.connect(self.add_candidate) # noqa
+        self.add_remove_btns.add_btn.pressed.connect(self.add_candidate)  # noqa
         self.add_remove_btns.remove_btn.pressed.connect(self.remove_candidate)  # noqa
 
     def add_candidate(self) -> None:
@@ -984,10 +829,7 @@ class ConfigTab(QTabWidget):
         # Used to get the default name, just the number of current tabs + 1
         tab_count = self.parent.config_tabs.count()
 
-        self.addTab(
-            new_tab,
-            'Tail ' + str(self.parent.max_tab_idx + 1)
-        )
+        self.addTab(new_tab, "Tail " + str(self.parent.max_tab_idx + 1))
 
         self.parent.max_tab_idx += 1
 
@@ -1008,7 +850,7 @@ class ConfigTab(QTabWidget):
 
         # Use the index of the currently selected tab to remove the associated candidate.
         idx = self.currentIndex()
-        self.parent.tail_candidates.remove(self.currentWidget()) # noqa
+        self.parent.tail_candidates.remove(self.currentWidget())  # noqa
         self.removeTab(idx)
 
         # Remove information from the plots.
@@ -1024,4 +866,3 @@ class TailTableModel(FAbstractTableModel):
 class TailTableView(FTableView):
     def __init__(self):
         super().__init__()
-

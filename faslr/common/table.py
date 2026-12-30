@@ -18,10 +18,7 @@ from PyQt6.QtWidgets import (
 )
 
 
-def make_corner_button(
-        parent: FTableView,
-        label: str = 'AY'
-) -> QAbstractButton:
+def make_corner_button(parent: FTableView, label: str = "AY") -> QAbstractButton:
 
     btn = parent.findChild(QAbstractButton)
     btn.installEventFilter(parent)
@@ -43,9 +40,11 @@ def make_corner_button(
     connection = hints.colorSchemeChanged.connect(apply_style)
     btn.destroyed.connect(lambda: QObject.disconnect(connection))
 
-    s = QSize(btn.style().sizeFromContents(
-        QStyle.ContentsType.CT_HeaderSection, opt, QSize(), btn).
-              expandedTo(QSize()))
+    s = QSize(
+        btn.style()
+        .sizeFromContents(QStyle.ContentsType.CT_HeaderSection, opt, QSize(), btn)
+        .expandedTo(QSize())
+    )
 
     if s.isValid():
         parent.verticalHeader().setMinimumWidth(s.width())

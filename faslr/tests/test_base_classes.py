@@ -3,39 +3,33 @@ from pytestqt.qtbot import QtBot
 from faslr.base_classes import FComboBox, FDoubleSpinBox, FHContainer, FSpinBox
 
 
-def test_f_double_spin_box(qtbot:QtBot) -> None:
+def test_f_double_spin_box(qtbot: QtBot) -> None:
 
     f_double_spin_box = FDoubleSpinBox(
-        label="My Spin Box",
-        value=.01,
-        single_step=.01
+        label="My Spin Box", value=0.01, single_step=0.01
     )
 
     qtbot.addWidget(f_double_spin_box)
 
     assert f_double_spin_box.label.text() == "My Spin Box"
 
-    assert f_double_spin_box.spin_box.value() == .01
+    assert f_double_spin_box.spin_box.value() == 0.01
 
     # Simulate click up
     f_double_spin_box.spin_box.stepUp()
 
-    assert f_double_spin_box.spin_box.value() == .02
+    assert f_double_spin_box.spin_box.value() == 0.02
 
     # Simulate click down
 
     f_double_spin_box.spin_box.stepDown()
 
-    assert f_double_spin_box.spin_box.value() == .01
+    assert f_double_spin_box.spin_box.value() == 0.01
 
 
 def test_f_spin_box(qtbot: QtBot) -> None:
 
-    f_spin_box = FSpinBox(
-        label="My Spin Box",
-        value=1,
-        single_step=1
-    )
+    f_spin_box = FSpinBox(label="My Spin Box", value=1, single_step=1)
 
     qtbot.addWidget(f_spin_box)
 
@@ -58,9 +52,7 @@ def test_f_spin_box(qtbot: QtBot) -> None:
 
 def test_f_combo_box(qtbot: QtBot) -> None:
 
-    f_combo_box = FComboBox(
-        label="My Combo Box"
-    )
+    f_combo_box = FComboBox(label="My Combo Box")
 
     qtbot.addWidget(f_combo_box)
 

@@ -27,26 +27,28 @@ class ProjectItem(QStandardItem):
     :type text_color: QColor
 
     """
+
     def __init__(
-            self,
-            text: str,
-            segment_level: str,
-            font_size: int = 12,
-            set_bold: bool = False,
-            text_color: QColor = None
+        self,
+        text: str,
+        segment_level: str,
+        font_size: int = 12,
+        set_bold: bool = False,
+        text_color: QColor = None,
     ):
         super().__init__()
 
-        project_font = QFont(
-            DEFAULT_PROJECT_FONT,
-            font_size
-        )
+        project_font = QFont(DEFAULT_PROJECT_FONT, font_size)
         project_font.setBold(set_bold)
 
         # Set the text color based on theme.
         if not text_color:
             theme = QGuiApplication.styleHints().colorScheme()  # noqa
-            self.text_color = PROJECT_ITEM_TEXT_DARK if theme == Qt.ColorScheme.Dark else PROJECT_ITEM_TEXT_LIGHT
+            self.text_color = (
+                PROJECT_ITEM_TEXT_DARK
+                if theme == Qt.ColorScheme.Dark
+                else PROJECT_ITEM_TEXT_LIGHT
+            )
         else:
             self.text_color = text_color
 
@@ -56,10 +58,14 @@ class ProjectItem(QStandardItem):
         self.setFont(project_font)
         self.setText(text)
 
-        QGuiApplication.styleHints().colorSchemeChanged.connect(self.toggle_light_dark_text)  # noqa
+        QGuiApplication.styleHints().colorSchemeChanged.connect(
+            self.toggle_light_dark_text
+        )  # noqa
 
     def toggle_light_dark_text(self, theme: Qt.ColorScheme) -> None:
-        color = QColor(255, 255, 255) if theme == Qt.ColorScheme.Dark else QColor(0, 0, 0)
+        color = (
+            QColor(255, 255, 255) if theme == Qt.ColorScheme.Dark else QColor(0, 0, 0)
+        )
         self.setForeground(color)
         if self.model():
             idx = self.index()

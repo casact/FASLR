@@ -14,12 +14,37 @@ app = QApplication(sys.argv)
 
 averages = pd.DataFrame(
     data=[
-        [True, "7-year Straight", "Straight", "7",],
-        [False, "7-year Excl. High/Low", "Medial", '7',],
-        [False, "3-year Straight", "Straight",  "3",],
-        [False, "5-year Straight", "Straight", "5",],
+        [
+            True,
+            "7-year Straight",
+            "Straight",
+            "7",
+        ],
+        [
+            False,
+            "7-year Excl. High/Low",
+            "Medial",
+            "7",
+        ],
+        [
+            False,
+            "3-year Straight",
+            "Straight",
+            "3",
+        ],
+        [
+            False,
+            "5-year Straight",
+            "Straight",
+            "5",
+        ],
     ],
-    columns=["Selected", "Label", "Type", "Number of Years",]
+    columns=[
+        "Selected",
+        "Label",
+        "Type",
+        "Number of Years",
+    ],
 )
 
 
@@ -35,20 +60,27 @@ premium = [
     1477455,
     1551328,
 ]
-triangle = load_sample('uspp_auto_incr_claim')
-reported = triangle['Reported Claims']
-paid = triangle['Paid Claims']
+triangle = load_sample("uspp_auto_incr_claim")
+reported = triangle["Reported Claims"]
+paid = triangle["Paid Claims"]
 
-reported_ult = cl.TailConstant(tail=1).fit_transform(cl.Development(n_periods=5, average='volume').fit_transform(reported))
+reported_ult = cl.TailConstant(tail=1).fit_transform(
+    cl.Development(n_periods=5, average="volume").fit_transform(reported)
+)
 reported_ult = cl.Chainladder().fit(reported_ult)
 
-paid_ult = cl.TailConstant(tail=1).fit_transform(cl.Development(n_periods=5, average='volume').fit_transform(paid))
+paid_ult = cl.TailConstant(tail=1).fit_transform(
+    cl.Development(n_periods=5, average="volume").fit_transform(paid)
+)
 paid_ult = cl.Chainladder().fit(paid_ult)
 
 widget = BenktanderWidget(
-    triangles=[reported_ult, paid_ult,],
+    triangles=[
+        reported_ult,
+        paid_ult,
+    ],
     premium=premium,
-    averages=averages
+    averages=averages,
 )
 widget.show()
 

@@ -1,6 +1,7 @@
 """
 Demo for the About dialog box.
 """
+
 import sys
 
 from PyQt6.QtWidgets import QApplication

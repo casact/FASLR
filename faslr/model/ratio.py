@@ -1,6 +1,7 @@
 """
 Module that contains base classes for ratio selections, e.g., development factor or a priori loss ratio selections.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -22,11 +23,7 @@ from faslr.model.average import FAverageBox
 
 
 class FRatioSelectionWidget(QWidget):
-    def __init__(
-            self,
-            ratios: DataFrame = None,
-            averages: DataFrame = None
-    ):
+    def __init__(self, ratios: DataFrame = None, averages: DataFrame = None):
         """
         Containing widget for FRatioSelectionModel/View.
         """
@@ -46,8 +43,7 @@ class FRatioSelectionWidget(QWidget):
         self.average_box = FAverageBox(data=averages)
 
         self.tool_layout.addWidget(
-            self.add_average_button,
-            alignment=Qt.AlignmentFlag.AlignRight
+            self.add_average_button, alignment=Qt.AlignmentFlag.AlignRight
         )
 
         self.layout.addWidget(self.tool_space)
@@ -59,8 +55,7 @@ class FRatioSelectionWidget(QWidget):
 
         self.layout.addWidget(self.view)
 
-        self.add_average_button.clicked.connect(self.open_average_box) #noqa
-
+        self.add_average_button.clicked.connect(self.open_average_box)  # noqa
 
     def open_average_box(self) -> None:
 
@@ -68,10 +63,7 @@ class FRatioSelectionWidget(QWidget):
 
 
 class FRatioSelectionModel(FAbstractTableModel):
-    def __init__(
-            self,
-            ratios: DataFrame
-    ):
+    def __init__(self, ratios: DataFrame):
         super().__init__()
 
         # Main DataFrame of ratios to be displayed in the parent widget.
@@ -83,9 +75,7 @@ class FRatioSelectionModel(FAbstractTableModel):
 
         # Row containing the selections.
         self.selected_row = pd.DataFrame.from_dict(
-            selected_data,
-            orient="index",
-            columns=self.ratio_frame.columns
+            selected_data, orient="index", columns=self.ratio_frame.columns
         )
 
         # Get number of rows in ratio portion of tab.
@@ -94,15 +84,9 @@ class FRatioSelectionModel(FAbstractTableModel):
 
         self._data = self.concatenate_display_frames()
 
-
-    def data(
-            self,
-            index: QModelIndex,
-            role: int = None
-    ) -> Any:
+    def data(self, index: QModelIndex, role: int = None) -> Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             # if np.isnan(value):
@@ -110,11 +94,9 @@ class FRatioSelectionModel(FAbstractTableModel):
             # else:
             #     return RATIO_STYLE.format(value)
             return str(value)
+
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> Any:
 
         # section is the index of the column/row.
@@ -127,12 +109,15 @@ class FRatioSelectionModel(FAbstractTableModel):
 
     def concatenate_display_frames(self) -> pd.DataFrame:
 
-        res = pd.concat([
-            self.ratio_frame,
-            self.selected_row,
-        ])
+        res = pd.concat(
+            [
+                self.ratio_frame,
+                self.selected_row,
+            ]
+        )
 
         return res
+
 
 class FRatioSelectionView(FTableView):
     def __init__(self):

@@ -14,6 +14,11 @@ def set_sample_db() -> None:
     if os.path.exists(SAMPLE_DB_DEFAULT_PATH):
         pass
     else:
-        subprocess.run(['python', ROOT_PATH + '/samples/db/generate_sample_db.py',])
+        subprocess.run(
+            [
+                "python",
+                ROOT_PATH + "/samples/db/generate_sample_db.py",
+            ]
+        )
     core.use_sample = True
     faslr.core.set_db(SAMPLE_DB_DEFAULT_PATH)

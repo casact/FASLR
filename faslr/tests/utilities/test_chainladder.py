@@ -4,14 +4,11 @@ import pandas as pd
 from faslr.tests import ASSET_PATH
 from faslr.utilities import fetch_cdf, load_sample, table_from_tri
 
-xyz_tri = load_sample('xyz')['Paid Claims']
+xyz_tri = load_sample("xyz")["Paid Claims"]
 xyz_cl = cl.Chainladder().fit(xyz_tri)
 
 table_expectation = pd.read_csv(
-    ASSET_PATH + 'xyz_table.csv',
-    dtype={
-        'Accident Year': object
-    }
+    ASSET_PATH + "xyz_table.csv", dtype={"Accident Year": object}
 )
 
 cdf_expectation = [
@@ -28,10 +25,12 @@ cdf_expectation = [
     24.852455153667517,
 ]
 
+
 def test_table_from_tri():
 
     table_test = table_from_tri(xyz_cl)
     pd.testing.assert_frame_equal(table_test, table_expectation)
+
 
 def test_fetch_cdf():
 

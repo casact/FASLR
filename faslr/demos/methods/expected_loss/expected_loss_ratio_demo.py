@@ -1,6 +1,7 @@
 """
 Boilerplate code for writing demos.
 """
+
 import sys
 
 import pandas as pd
@@ -60,12 +61,37 @@ tort_reform = FIndex(from_id=3)
 
 averages = pd.DataFrame(
     data=[
-        [True, "7-year Straight", "Straight", "7",],
-        [False, "7-year Excl. High/Low", "Medial", '7',],
-        [False, "3-year Straight", "Straight",  "3",],
-        [False, "5-year Straight", "Straight", "5",],
+        [
+            True,
+            "7-year Straight",
+            "Straight",
+            "7",
+        ],
+        [
+            False,
+            "7-year Excl. High/Low",
+            "Medial",
+            "7",
+        ],
+        [
+            False,
+            "3-year Straight",
+            "Straight",
+            "3",
+        ],
+        [
+            False,
+            "5-year Straight",
+            "Straight",
+            "5",
+        ],
     ],
-    columns=["Selected", "Label", "Type", "Number of Years",]
+    columns=[
+        "Selected",
+        "Label",
+        "Type",
+        "Number of Years",
+    ],
 )
 
 
@@ -77,7 +103,7 @@ expected_loss_ratio_widget = ExpectedLossRatioWidget(
     # claim_indexes=[loss_trend, tort_reform],
     premium=earned_premium,
     claims=ult_claims,
-    averages=averages
+    averages=averages,
 )
 
 

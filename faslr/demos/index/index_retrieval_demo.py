@@ -15,6 +15,7 @@ set_sample_db()
 test_index = FIndex(from_id=1)
 test_index2 = FIndex(from_id=2)
 
+
 class TestWidget(QWidget):
     def __init__(self):
         super().__init__()
@@ -41,12 +42,10 @@ class TestWidget(QWidget):
 
         print(self.model.itemFromIndex(idx).findex.df)
 
+
 app = QApplication(sys.argv)
 
 test_widget = TestWidget()
 test_widget.show()
 
 app.exec()
-
-
-

@@ -16,21 +16,14 @@ from faslr.utilities import df_set_false
 
 
 class TriangleModel(FAbstractTableModel):
-    def __init__(
-            self,
-            triangle: Triangle,
-            value_type: str
-    ):
+    def __init__(self, triangle: Triangle, value_type: str):
         """
         Subclass of the FAbstractTableModel used to hold triangle data.
         :param triangle: A chainladder Triangle object.
         :param value_type: The type of values to be displayed, e.g., "value" to display scalars such as premium or
         loss, and "ratio" to display link ratios.
         """
-        super(
-            TriangleModel,
-            self
-        ).__init__()
+        super(TriangleModel, self).__init__()
 
         self.triangle = triangle
 
@@ -43,44 +36,39 @@ class TriangleModel(FAbstractTableModel):
 
         theme = QGuiApplication.styleHints().colorScheme()
 
-        self.lower_diag_color = LOWER_DIAG_COLOR_DARK if theme == Qt.ColorScheme.Dark else LOWER_DIAG_COLOR_LIGHT
+        self.lower_diag_color = (
+            LOWER_DIAG_COLOR_DARK
+            if theme == Qt.ColorScheme.Dark
+            else LOWER_DIAG_COLOR_LIGHT
+        )
 
-        QGuiApplication.styleHints().colorSchemeChanged.connect(self.on_color_scheme_changed)
+        QGuiApplication.styleHints().colorSchemeChanged.connect(
+            self.on_color_scheme_changed
+        )
 
-    def data(
-            self,
-            index,
-            role=None
-    ):
+    def data(self, index, role=None):
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             # Display blank when there are nans in the lower-right hand of the triangle.
             if str(value) == "nan":
-
                 display_value = BLANK_TEXT
             else:
                 # "value" means stuff like losses and premiums, should have 2 decimal places.
                 if self.value_type == "value":
-
                     display_value = VALUE_STYLE.format(value)
 
                 # for "ratio", want to display 3 decimal places.
                 else:
-
                     display_value = RATIO_STYLE.format(value)
 
                 display_value = str(display_value)
 
             self.setData(
-                self.index(
-                    index.row(),
-                    index.column()
-                ),
+                self.index(index.row(), index.column()),
                 QVariant(Qt.AlignmentFlag.AlignRight),
-                Qt.ItemDataRole.TextAlignmentRole
+                Qt.ItemDataRole.TextAlignmentRole,
             )
 
             return display_value
@@ -88,16 +76,12 @@ class TriangleModel(FAbstractTableModel):
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return Qt.AlignmentFlag.AlignRight
 
-        if role == Qt.ItemDataRole.BackgroundRole and (index.column() >= self.n_rows - index.row()):
-
+        if role == Qt.ItemDataRole.BackgroundRole and (
+            index.column() >= self.n_rows - index.row()
+        ):
             return self.lower_diag_color
 
-    def headerData(
-            self,
-            p_int,
-            qt_orientation,
-            role=None
-    ):
+    def headerData(self, p_int, qt_orientation, role=None):
 
         # section is the index of the column/row.
         if role == Qt.ItemDataRole.DisplayRole:
@@ -109,7 +93,9 @@ class TriangleModel(FAbstractTableModel):
 
     def on_color_scheme_changed(self, scheme):
         self.lower_diag_color = (
-            LOWER_DIAG_COLOR_DARK if scheme == Qt.ColorScheme.Dark else LOWER_DIAG_COLOR_LIGHT
+            LOWER_DIAG_COLOR_DARK
+            if scheme == Qt.ColorScheme.Dark
+            else LOWER_DIAG_COLOR_LIGHT
         )
         self.layoutChanged.emit()  # noqa
 
@@ -137,10 +123,7 @@ class TriangleView(FTableView):
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.contextMenuEvent)  # noqa
 
-    def contextMenuEvent(
-            self,
-            event
-    ) -> None:
+    def contextMenuEvent(self, event) -> None:
         """
         When right-clicking a cell, activate context menu.
 
