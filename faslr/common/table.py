@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from faslr.base_table import FTableView
 
 from PyQt6.QtCore import (
+    QObject,
     QSize,
     Qt
 )
@@ -44,8 +45,11 @@ def make_corner_button(
 
         btn.setStyleSheet(corner_button_qss(scheme=scheme))
 
-    apply_style(QGuiApplication.styleHints().colorScheme())
-    QGuiApplication.styleHints().colorSchemeChanged.connect(apply_style)  # noqa
+    hints = QGuiApplication.styleHints()
+    apply_style(hints.colorScheme())
+    # This local function outlives the button unless we disconnect it explicitly.
+    connection = hints.colorSchemeChanged.connect(apply_style)
+    btn.destroyed.connect(lambda: QObject.disconnect(connection))
 
     s = QSize(btn.style().sizeFromContents(
         QStyle.ContentsType.CT_HeaderSection, opt, QSize(), btn).
