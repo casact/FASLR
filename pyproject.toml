@@ -63,8 +63,16 @@ test = [
 all = [
     "faslr[docs, test]"
 ]
+[tool.setuptools.packages.find]
+include = [
+    "faslr",
+    "faslr.*"
+]
+
 [tool.setuptools.package-data]
 faslr = [
+    "samples/*.csv",
+    "templates/config_template.ini",
     "style/icons/*.svg",
     "style/icons/octicons/*.svg"
 ]
