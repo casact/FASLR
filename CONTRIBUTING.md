@@ -4,23 +4,39 @@ The purpose of this guide is to help people get started with making contribution
 
 Since FASLR is still a young project, I would expect these guidelines to rapidly change - for example, there is currently no naming convention for the unit tests, so one will be established in the near future. 
 
-## Virtual Environment
+## Development environment
 
-It is recommended that you establish a virtual environment with the following details below.
-
-### Python Version
-
-3.10.2 (main, Jan 15 2022, 18:02:07) [GCC 9.3.0]
-
-### Package Dependencies
-
-FASLR depends on some Python packages. These are listed in the file [requirements.txt](https://github.com/casact/FASLR/blob/main/requirements.txt).
-
-You can install these via pip:
+Use Python 3.14 and [uv](https://docs.astral.sh/uv/). Run this command from
+the repository root to install the application, Ruff, tests and documentation
+dependencies from `uv.lock`.
 
 ```shell
-pip install -r requirements.txt
+uv sync --locked --extra all
 ```
+
+## Linting and formatting
+
+Run both checks before opening a pull request. GitHub Actions runs the same
+checks on pushes and pull requests.
+
+```shell
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+```
+
+To apply automatic lint fixes, sort imports and format your changes, pass
+the paths you edited to both commands. For example, for a change to the
+project explorer, run the following commands and review the diff.
+
+```shell
+uv run --locked ruff check --fix faslr/project.py
+uv run --locked ruff format faslr/project.py
+git diff -- faslr/project.py
+```
+
+Write lists with two or more elements on separate lines. Add a trailing
+comma after the last element so Ruff keeps even short lists multiline.
+See [AGENTS.md](AGENTS.md) for an example.
 
 ### IDE
 

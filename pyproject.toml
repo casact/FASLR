@@ -63,6 +63,10 @@ test = [
 all = [
     "faslr[docs, test]"
 ]
+
+[dependency-groups]
+dev = ["ruff>=0.17.8,<0.18"]
+
 [tool.setuptools.packages.find]
 include = [
     "faslr",
@@ -80,3 +84,21 @@ faslr = [
 [tool.pytest.ini_options]
 testpaths = ["falsr/tests"]
 
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Packages re-export their public classes and constants.
+"__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
