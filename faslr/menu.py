@@ -29,12 +29,6 @@ from faslr.project import ProjectDialog
 
 from faslr.settings import SettingsDialog
 
-from PyQt6.QtGui import (
-    QAction,
-    QIcon,
-    QKeySequence
-)
-
 from PyQt6.QtWidgets import (
     QMenu,
     QMenuBar
@@ -55,64 +49,93 @@ class MainMenuBar(QMenuBar):
 
         self.parent = parent
 
-        self.connection_action = MenuAction(ICONS_PATH + "db.svg", "&Connection", self)
-        self.connection_action.setShortcut(QKeySequence("Ctrl+Shift+c"))
-        self.connection_action.setStatusTip("Edit database connection.")
-        # noinspection PyUnresolvedReferences
-        self.connection_action.triggered.connect(self.edit_connection)
+        self.connection_action = MenuAction(
+            icon_path=ICONS_PATH + "db.svg",
+            text="&Connection",
+            shortcut="Ctrl+Shift+c",
+            status_tip="Edit database connection.",
+            connection=self.edit_connection,
+            parent=self
+        )
 
-        self.new_action = QAction("&New Project", self)
-        self.new_action.setShortcut(QKeySequence("Ctrl+n"))
-        self.new_action.setStatusTip("Create new project.")
-        # noinspection PyUnresolvedReferences
-        self.new_action.triggered.connect(self.new_project)
+        self.new_action = MenuAction(
+            text="&New Project",
+            shortcut="Ctrl+n",
+            status_tip="Create new project.",
+            connection=self.new_project,
+            parent=self
+        )
 
-        self.import_action = QAction("&Import Project")
-        self.import_action.setShortcut(QKeySequence("Ctrl+Shift+i"))
-        self.import_action.setStatusTip("Import a project from another data source.")
+        self.import_action = MenuAction(
+            text="&Import Project",
+            shortcut="Ctrl+Shift+i",
+            status_tip="Import a project from another data source."
+        )
 
-        self.engine_action = QAction("&Select Engine")
-        self.engine_action.setShortcut("Ctrl+shift+e")
-        self.engine_action.setStatusTip("Select a reserving engine.")
-        self.engine_action.triggered.connect(self.display_engine) # noqa
+        self.engine_action = MenuAction(
+            text="&Select Engine",
+            shortcut="Ctrl+shift+e",
+            status_tip="Select a reserving engine.",
+            connection=self.display_engine
+        )
 
-        self.settings_action = QAction("&Settings")
-        self.settings_action.setShortcut("Ctrl+Shift+t")
-        self.settings_action.setStatusTip("Open settings dialog box.")
-        # noinspection PyUnresolvedReferences
-        self.settings_action.triggered.connect(self.display_settings)
+        self.settings_action = MenuAction(
+            text="&Settings",
+            shortcut="Ctrl+Shift+t",
+            status_tip="Open settings dialog box.",
+            connection=self.display_settings
+        )
 
-        self.about_action = QAction("&About", self)
-        self.about_action.setStatusTip("About")
-        # noinspection PyUnresolvedReferences
-        self.about_action.triggered.connect(self.display_about)
+        self.about_action = MenuAction(
+            text="&About",
+            status_tip="About",
+            connection=self.display_about,
+            parent=self
 
-        self.documentation_action = MenuAction(ICONS_PATH + "open-in-browser.svg", "&Documentation", self)
-        self.documentation_action.setStatusTip("Go to the documentation website.")
-        self.documentation_action.setShortcut("F1")
-        self.documentation_action.triggered.connect(open_documentation) # noqa
+        )
+
+        self.documentation_action = MenuAction(
+            icon_path=ICONS_PATH + "open-in-browser.svg",
+            text="&Documentation",
+            status_tip="Go to the documentation website.",
+            shortcut="F1",
+            connection=open_documentation,
+            parent=self
+        )
 
         self.github_action = MenuAction(
             icon_path=ICONS_PATH + "github.svg",
             text="&GitHub Repo",
+            status_tip="Go to the GitHub Repo.",
+            connection=open_github,
             parent=self
         )
-        self.github_action.setStatusTip("Go to the GitHub Repo.")
-        self.github_action.triggered.connect(open_github) # noqa
 
-        self.discussions_action = MenuAction(OCTICONS_PATH + "comment-discussion-24.svg", "&Discussion Board")
-        self.discussions_action.setStatusTip("Go to the discussion board.")
-        self.discussions_action.triggered.connect(open_discussions) # noqa
+        self.discussions_action = MenuAction(
+            icon_path=OCTICONS_PATH + "comment-discussion-24.svg",
+            text="&Discussion Board",
+            status_tip="Go to the discussion board.",
+            connection=open_discussions
+        )
 
-        self.issues_action = MenuAction(ICONS_PATH + "kanban-board.svg", "&Open an Issue")
-        self.issues_action.setStatusTip("Open an issue on GitHub.")
-        self.issues_action.triggered.connect(open_issue) # noqa
+        self.issues_action = MenuAction(
+            icon_path=ICONS_PATH + "kanban-board.svg",
+            text="&Open an Issue",
+            status_tip="Open an issue on GitHub.",
+            connection=open_issue
+        )
 
         file_menu = QMenu("&File", self)
         self.addMenu(file_menu)
-        self.addMenu("&Edit")
-        tools_menu = self.addMenu("&Tools")
-        help_menu = self.addMenu("&Help")
+
+        edit_menu = QMenu("&Edit", self)
+        self.addMenu(edit_menu)
+
+        tools_menu = QMenu("&Tools", self)
+        self.addMenu(tools_menu)
+
+        help_menu = QMenu("&Help", self)
+        self.addMenu(help_menu)
 
         file_menu.addAction(self.connection_action)
         file_menu.addSeparator()
