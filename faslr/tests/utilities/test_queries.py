@@ -1,9 +1,15 @@
-from faslr.connection import FaslrConnection
-from faslr.utilities.queries import delete_country
+from faslr.hierarchy import ProjectStore
+from faslr.utilities.queries import segment_views
 
 
-def test_delete_country(sample_db: str) -> None:
-
-    f_connection = FaslrConnection(db_path=sample_db)
-
-    delete_country(country_id=1, session=f_connection.session)
+def test_segment_views(sample_db):
+    """A new segment cannot see the sample's Auto view."""
+    store = ProjectStore(sample_db)
+    _, segments = store.contents()
+    key = store.save("segment", "New")
+    with store.engine.connect() as connection:
+        assert connection.execute(segment_views(key)).all() == []
+        assert (
+            connection.execute(segment_views(segments[0].segment_id)).one().name
+            == "Auto"
+        )

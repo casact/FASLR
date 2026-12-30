@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QMainWindow,
     QMenu,
+    QMessageBox,
     QSplitter,
     QStatusBar,
     QSystemTrayIcon,
@@ -29,6 +30,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from sqlalchemy.exc import SQLAlchemyError
 
 import faslr.core as core
 from faslr.analysis import AnalysisTab
@@ -128,7 +130,7 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(1, 1)
         splitter.setSizes(
             [
-                125,
+                280,
                 150,
             ]
         )
@@ -151,7 +153,10 @@ class MainWindow(QMainWindow):
 
         # If a startup db is indicated, connect to it and populate the project tree with its contents.
         if core.startup_db:
-            populate_project_tree(db_filename=core.startup_db, main_window=self)
+            try:
+                populate_project_tree(db_filename=core.startup_db, main_window=self)
+            except (ValueError, OSError, SQLAlchemyError) as error:
+                QMessageBox.warning(self, "Cannot open startup database", str(error))
 
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray_icon = QSystemTrayIcon(self.windowIcon(), self)
@@ -201,7 +206,10 @@ class MainWindow(QMainWindow):
         """
         Deletes an open tab from the analysis pane.
         """
+        widget = self.analysis_pane.widget(index)
         self.analysis_pane.removeTab(index)
+        if getattr(widget, "project_id", None) is not None:
+            widget.deleteLater()
 
     def closeEvent(self, event: QEvent) -> None:
         """

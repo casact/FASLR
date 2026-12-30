@@ -1,14 +1,20 @@
-from sqlalchemy.orm import Session
+"""Queries for the segment data pane."""
 
-from faslr.schema import LocationTable
+from sqlalchemy import select
+
+from faslr.schema import ProjectViewTable
 
 
-def delete_country(country_id: int, session: Session) -> None:
-
-    country = (
-        session.query(LocationTable)
-        .filter(LocationTable.location_id == country_id)
-        .one()
+def segment_views(segment_id: str):
+    """List only the data views owned by the specified segment."""
+    return (
+        select(
+            ProjectViewTable.view_id,
+            ProjectViewTable.name,
+            ProjectViewTable.description,
+            ProjectViewTable.created,
+            ProjectViewTable.modified,
+        )
+        .where(ProjectViewTable.project_id == segment_id)
+        .order_by(ProjectViewTable.view_id)
     )
-    session.delete(country)
-    session.commit()

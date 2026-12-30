@@ -6,34 +6,26 @@ from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
 from PyQt6.QtCore import QEvent
-from PyQt6.QtGui import QStandardItem
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFileDialog,
+    QMessageBox,
     QRadioButton,
     QVBoxLayout,
 )
-from sqlalchemy import event
-from sqlalchemy.engine import Engine
 from sqlalchemy.engine.base import Connection
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.session import Session
 
 import faslr.core as core
-import faslr.schema as schema
 from faslr.constants import (
     DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,
     QT_FILEPATH_OPTION,
 )
-from faslr.project_item import ProjectItem
-from faslr.schema import (
-    CountryTable,
-    LOBTable,
-    LocationTable,
-    StateTable,
-)
+from faslr.hierarchy import ProjectStore
 
 if TYPE_CHECKING:  # pragma: no cover
     from faslr.__main__ import MainWindow
@@ -90,79 +82,41 @@ class ConnectionDialog(QDialog):
         Depending on what the user selects, triggers function to either connect to an existing database
         or to a new one.
         """
-        if menu_bar:
-            main_window = menu_bar.parent
-        else:
-            main_window = None
-
-        if self.existing_connection.isChecked():
-            core.db = self.open_existing_db(main_window=main_window)
-
-        elif self.new_connection.isChecked():
-            core.db = self.create_new_db()
+        try:
+            if self.new_connection.isChecked():
+                filename = self.create_new_db()
+            else:
+                filename = self.file_dialog.getOpenFileName(
+                    self,
+                    "Open database",
+                    DEFAULT_DIALOG_PATH,
+                    "SQLite database (*.db);;All files (*)",
+                    options=QT_FILEPATH_OPTION,
+                )[0]
+            if not filename:
+                return
+            if menu_bar:
+                populate_project_tree(filename, menu_bar.parent)
+            else:
+                core.set_db(filename)
+            self.accept()
+        except (ValueError, OSError, SQLAlchemyError) as error:
+            QMessageBox.warning(self, "Cannot open database", str(error))
 
     def create_new_db(self) -> str:
-        """
-        Creates a new backend database.
-        """
-
-        # Enforce foreign key constraints for sqlite db
-        @event.listens_for(Engine, "connect")
-        def set_sqlite_pragma(dbapi_connection, connection_record):
-            cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA foreign_keys=ON")
-            cursor.close()
-
+        """Initialize a new database at the destination confirmed by the user."""
         filename = QFileDialog.getSaveFileName(
-            parent=self,
-            caption="SaveFile",
-            directory=DEFAULT_DIALOG_PATH,
-            filter="Sqlite Database (*.db)",
-            options=QT_FILEPATH_OPTION,
-        )
-
-        db_filename = filename[0]
-
-        if os.path.isfile(db_filename):
-            os.remove(db_filename)
-
-        if not db_filename == "":
-            engine = sa.create_engine("sqlite:///" + filename[0], echo=True)
-
-            schema.Base.metadata.create_all(engine)
-            connection = engine.connect()
-            connection.close()
-
-            self.close()
-
-        if db_filename != "":
-            core.connection_established = True
-
-            if self.parent:
-                self.parent.toggle_project_actions()
-
-        return db_filename
-
-    def open_existing_db(self, main_window: MainWindow) -> str:
-        """
-        Opens a connection to an existing database.
-        """
-        db_filename = self.file_dialog.getOpenFileName(
-            parent=self,
-            caption="OpenFile",
-            directory=DEFAULT_DIALOG_PATH,
-            filter="",
-            initialFilter="Sqlite Database (*.db)",
+            self,
+            "New database",
+            DEFAULT_DIALOG_PATH,
+            "SQLite database (*.db)",
             options=QT_FILEPATH_OPTION,
         )[0]
-
-        if main_window and (not db_filename == ""):
-            core.connection_established = True
-
-            populate_project_tree(db_filename=db_filename, main_window=main_window)
-            self.close()
-
-        return db_filename
+        if filename:
+            if os.path.isfile(filename):
+                os.remove(filename)
+            ProjectStore(filename, create=True).engine.dispose()
+        return filename
 
     def reject(self) -> None:
         """
@@ -182,67 +136,21 @@ class ConnectionDialog(QDialog):
 
 
 def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
-    """
-    Upon connection to an existing database, populates the project tree in the left-hand pane of the
-    main window based on what projects have been saved to the database.
-    """
-
-    # Open up the connection to the database
-    session, connection = connect_db(db_path=db_filename)
-
-    # Query all the countries
-    countries = session.query(
-        CountryTable.country_id, CountryTable.country_name, CountryTable.project_id
-    ).all()
-
-    # Append each row one at a time, brute force method. For each country, add state rows, and
-    # for each state, add LOB rows.
-
-    for country_id, country, country_uuid in countries:
-        country_item = ProjectItem(text=country, segment_level="country", set_bold=True)
-
-        country_row = [
-            country_item,
-            QStandardItem(country_uuid),
-        ]
-
-        states = session.query(
-            StateTable.state_id, StateTable.state_name, StateTable.project_id
-        ).filter(StateTable.country_id == country_id)
-
-        for state_id, state, state_uuid in states:
-            state_item = ProjectItem(text=state, segment_level="state")
-
-            state_row = [
-                state_item,
-                QStandardItem(state_uuid),
-            ]
-
-            lobs = (
-                session.query(LOBTable.lob_type, LOBTable.project_id)
-                .join(LocationTable)
-                .join(StateTable)
-                .filter(StateTable.state_id == state_id)
-            )
-
-            for lob, lob_uuid in lobs:
-                lob_item = ProjectItem(lob, segment_level="lob")
-
-                lob_row = [
-                    lob_item,
-                    QStandardItem(lob_uuid),
-                ]
-
-                state_item.appendRow(lob_row)
-
-            country_item.appendRow(state_row)
-
-        main_window.project_model.project_root.appendRow(country_row)
-
+    """Switch the explorer only after a successful open or upgrade."""
+    store = ProjectStore(db_filename)
+    model = main_window.project_model
+    previous = model.store
+    model.load(store)
+    if previous:
+        previous.engine.dispose()
+        tabs = main_window.analysis_pane
+        for i in reversed(range(tabs.count())):
+            widget = tabs.widget(i)
+            if getattr(widget, "project_id", None) is not None:
+                main_window.remove_tab(i)
     main_window.project_pane.expandAll()
-
-    connection.close()
-
+    core.set_db(db_filename)
+    core.connection_established = True
     main_window.connection_established = True
     main_window.db = db_filename
     main_window.menu_bar.toggle_project_actions()

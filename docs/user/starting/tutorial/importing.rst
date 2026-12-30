@@ -1,11 +1,11 @@
 Importing Data
 ==============
 
-In the project tree, double click on a project. This will open up the project data view pane in the Analysis Pane of the Main Window. This pane lists the data views associated with the project. If you have not yet uploaded data, this view will be blank.
+Double-click a segment in the project tree to open its data tab. Only views belonging to that segment appear here.
 
 .. image:: https://faslr.com/media/empty_data_view.png
 
-To upload data, click on the **Upload** button in the upper right-hand corner of the project data views pane. This will activate an import wizard, which you can use to upload a CSV file.
+To upload data, click on the **Upload** button in the upper right-hand corner of the segment data tab. This will activate an import wizard, which you can use to upload a CSV file.
 
 .. image:: https://faslr.com/media/import_wizrd.png
    :width: 400px

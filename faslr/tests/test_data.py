@@ -141,28 +141,16 @@ def test_data_pane_w_reject(qtbot: QtBot, data_pane: DataPane) -> None:
 
     data_pane.show()
 
-    # Simulate opening and closing of wizard.
-
-    def wizard_handler() -> None:
-
-        dialog = data_pane.wizard
-        qtbot.addWidget(dialog)
-
-        # Trigger triangle refresh function when no data are present.
-        dialog.tab_container.setCurrentIndex(1)
-        dialog.tab_container.setCurrentIndex(0)
-
-        qtbot.mouseClick(
-            dialog.button_box.button(dialog.cancel_btn),
-            Qt.MouseButton.LeftButton,
-            delay=1,
-        )
-
-    QTimer.singleShot(500, wizard_handler)
-
-    # Click the upload button to initialize the wizard.
-    qtbot.mouseClick(data_pane.upload_btn, Qt.MouseButton.LeftButton, delay=1)
-
+    qtbot.mouseClick(data_pane.upload_btn, Qt.MouseButton.LeftButton)
+    dialog = data_pane.wizard
+    qtbot.waitUntil(dialog.isVisible)
+    dialog.tab_container.setCurrentIndex(1)
+    dialog.tab_container.setCurrentIndex(0)
+    qtbot.mouseClick(
+        dialog.button_box.button(dialog.cancel_btn), Qt.MouseButton.LeftButton
+    )
+    assert not dialog.isVisible()
+    assert data_pane.data_model.rowCount() == 1
     data_pane.close()
 
 
@@ -194,6 +182,10 @@ def test_data_pane_w_accept(
     qtbot.mouseClick(
         wizard.button_box.button(wizard.ok_btn), Qt.MouseButton.LeftButton, delay=1
     )
+
+    reopened = DataPane(project_id=data_pane.project_id)
+    qtbot.addWidget(reopened)
+    assert reopened.data_model.rowCount() == 2
 
 
 def test_data_pane_w_no_name(qtbot: QtBot, data_pane: DataPane) -> None:

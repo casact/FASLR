@@ -1,16 +1,33 @@
 Project Tree
 ============
 
-The project tree is the pane located on the left side of the :doc:`Main Window <main>`. It contains the lists of projects that have been saved to the underlying database, organized hierarchically by geographic region.
+The **Segments** pane on the left of the :doc:`main window <main>` lists
+the segments in the connected database. Each segment owns its data views.
+Double-click a segment to open its tab or return to a tab you already opened.
 
+Folders are optional. You can organize segments by product, geography,
+team or any other grouping, and leave other segments at the top level.
+Expanding a folder shows its contents. Grouping segments does not combine
+their losses.
 
-.. image:: https://faslr.com/media/project_tree.png
-   :width: 400px
+* Choose **File → New Segment** or **File → New Folder** to start at
+  the top level. Right-click a folder to create an item inside it.
+* Right-click an item and choose **Rename or Move…** to change its name
+  or location. Moving a folder moves its contents with it. Segment IDs,
+  data views and indices stay the same.
+* Choose **Delete…** to remove an empty folder or an unused segment.
+  Close the segment's tabs first. FASLR prevents deletion if the segment
+  owns data views or indices.
 
-The current hierarchy is:
+Opening an older database
+-------------------------
 
-Country -> State -> Line of Business (LOB)
+When you first open a database with the old country, state and line of
+business structure, FASLR saves a backup next to the database with a
+``.v0-….bak`` suffix and upgrades the original file. Keep the backup if you
+need to return to the older application.
 
-This means that each country may contain multiple states, and each state can have multiple lines of business. There are `plans in the future <https://github.com/casact/FASLR/discussions/67>`_ to allow users to implement a custom hierarchy if the current one does not fit their needs.
-
-Each node in the tree is uniquely identified by a UUID string. This makes it easier to unambiguously refer to a project so that they may be shared with colleagues.
+Countries and states become folders. Each line of business becomes a
+segment. If a country or state owned views or indices, its folder also
+contains a segment with the same name for that work. Views without a
+project appear in **Unassigned views**.

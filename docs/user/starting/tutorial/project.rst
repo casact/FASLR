@@ -1,13 +1,19 @@
-Creating a New Project
-======================
+Creating a Segment
+==================
 
-To begin a reserve study, you must create a project. Projects are organized hierarchically: **Country -> State -> Line of Business**. That is, a country may contain multiple states, and a state may have multiple lines of business.
+A segment is a group of claims you want to analyze together. Start with a
+single segment and add folders later if you need them.
 
-To create a project, navigate to **Main Menu -> File -> New Project**. A dialog box will appear asking you to fill out the project's hierarchical information. Note that you must be :doc:`connected <connecting>` to a database for the New Project menu action to be active:
+#. :doc:`Connect to a database <connecting>`.
+#. Choose **File → New Segment** or press **Ctrl+N**.
+#. Enter a name such as **Personal Auto BI**. Leave **Folder** set to
+   **Top level** and select **Create**.
+#. Double-click the segment in the :doc:`project tree <../../interface/project>`
+   to :doc:`import data <importing>`. A new segment starts with an empty list
+   of data views.
 
-.. image:: https://faslr.com/media/new_project.png
-
-After filling out the information and clicking **OK**, your new project should appear in the :doc:`Project Tree <../../interface/project>` on the left side of the :doc:`Main Window <../../interface/main>`.
-
-.. image:: https://faslr.com/media/project_created.png
-
+To organize the segment later, choose **File → New Folder** and create
+**Personal Lines**. Right-click that folder and choose **New Folder** to
+create **California** inside it. Right-click **Personal Auto BI**, choose
+**Rename or Move…**, select **Personal Lines / California** and click
+**Save**. To move it back out, choose **Top level** in the same dialog.

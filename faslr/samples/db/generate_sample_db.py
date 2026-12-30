@@ -6,25 +6,18 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[3]))
 
-from uuid import uuid4
 
 import pandas as pd
-import sqlalchemy as sa
 from sqlalchemy.orm import sessionmaker
 
 import faslr.utilities  # noqa: F401
-from faslr import schema
 from faslr.constants import SAMPLE_DB_NAME
+from faslr.hierarchy import ProjectStore
 from faslr.schema import (
-    CountryTable,
     IndexTable,
     IndexValuesTable,
-    LOBTable,
-    LocationTable,
-    ProjectTable,
     ProjectViewData,
     ProjectViewTable,
-    StateTable,
 )
 from faslr.utilities.sample import (
     XYZ_RATE_INDEX,
@@ -41,54 +34,11 @@ except OSError:
     pass
 
 # Create and connect to the database.
-engine = sa.create_engine(
-    "sqlite:///" + db_name, echo=True, connect_args={"check_same_thread": False}
-)
-
-
-schema.Base.metadata.create_all(engine)
-session = sessionmaker(bind=engine)()
-connection = engine.connect()
-
-country_uuid = str(uuid4())
-state_uuid = str(uuid4())
-lob_uuid = str(uuid4())
-
-new_country_project = ProjectTable(project_id=country_uuid)
-new_state_project = ProjectTable(project_id=state_uuid)
-new_lob_project = ProjectTable(project_id=lob_uuid)
-
-new_country_location = LocationTable(hierarchy="country")
-new_state_location = LocationTable(hierarchy="state")
-
-session.add(new_country_project)
-session.add(new_country_location)
-session.add(new_lob_project)
-session.add(new_state_project)
-session.add(new_state_location)
-session.flush()
-
-new_country = CountryTable(
-    location_id=new_country_location.location_id,
-    country_name="USA",
-    project_id=new_country_project.project_id,
-)
-
-session.add(new_country)
-session.flush()
-
-new_state = StateTable(
-    location_id=new_state_location.location_id,
-    state_name="Texas",
-    country_id=new_country.country_id,
-    project_id=new_state_project.project_id,
-)
-
-new_lob = LOBTable(
-    lob_type="Auto",
-    location_id=new_state_location.location_id,
-    project_id=new_lob_project.project_id,
-)
+store = ProjectStore(db_name, create=True)
+session = sessionmaker(bind=store.engine)()
+country = store.save("folder", "USA")
+state = store.save("folder", "Texas", country)
+auto = store.save("segment", "Auto", state)
 
 path = os.path.dirname(os.path.abspath(__file__))
 df_steady_state = pd.read_csv(
@@ -102,11 +52,9 @@ project_view = ProjectViewTable(
     development="Calendar Year",
     columns="Paid Claims;Reported Claims",
     cumulative=True,
-    project_id=new_lob_project.project_id,
+    project_id=auto,
 )
 
-session.add(new_state)
-session.add(new_lob)
 session.add(project_view)
 session.flush()
 

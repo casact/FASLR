@@ -10,6 +10,7 @@ from faslr.style.project import (
     DEFAULT_PROJECT_FONT,
     PROJECT_ITEM_TEXT_DARK,
     PROJECT_ITEM_TEXT_LIGHT,
+    segment_icon,
 )
 
 
@@ -22,7 +23,7 @@ class ProjectItem(QStandardItem):
 
     :param text: The text label of the project item.
     :type text: str
-    :param segment_level: The hierarchical level of the ProjectItem, e.g., country, state, etc.
+    :param segment_level: The item type, either folder or segment.
     :type segment_level: str
     :param font_size: The font size of the label in the project tree.
     :type font_size: int
@@ -46,9 +47,11 @@ class ProjectItem(QStandardItem):
         project_font = QFont(DEFAULT_PROJECT_FONT, font_size)
         project_font.setBold(set_bold)
 
-        # Set the text color based on theme.
+        theme = QGuiApplication.styleHints().colorScheme()
+        if segment_level == "segment":
+            self.setIcon(segment_icon(theme))
+
         if not text_color:
-            theme = QGuiApplication.styleHints().colorScheme()  # noqa
             self.text_color = (
                 PROJECT_ITEM_TEXT_DARK
                 if theme == Qt.ColorScheme.Dark
@@ -67,7 +70,18 @@ class ProjectItem(QStandardItem):
             self.toggle_light_dark_text
         )  # noqa
 
+    def display_path(self) -> str:
+        """Show the full folder path without using names as identifiers."""
+        parts = [self.text()]
+        parent = self.parent()
+        while parent is not None:
+            parts.append(parent.text())
+            parent = parent.parent()
+        return " / ".join(reversed(parts))
+
     def toggle_light_dark_text(self, theme: Qt.ColorScheme) -> None:
+        if self.segment_level == "segment":
+            self.setIcon(segment_icon(theme))
         color = (
             QColor(255, 255, 255) if theme == Qt.ColorScheme.Dark else QColor(0, 0, 0)
         )
