@@ -23,7 +23,14 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3.14"
 ]
-keywords = ["actuarial", "reserving", "insurance", "chainladder", "software", "GUI"]
+keywords = [
+    "actuarial",
+    "reserving",
+    "insurance",
+    "chainladder",
+    "software",
+    "GUI"
+]
 dependencies = [
     "chainladder >= 0.8",
     "GitPython > 3",
@@ -56,6 +63,20 @@ test = [
 all = [
     "faslr[docs, test]"
 ]
+[tool.setuptools.packages.find]
+include = [
+    "faslr",
+    "faslr.*"
+]
+
+[tool.setuptools.package-data]
+faslr = [
+    "samples/*.csv",
+    "templates/config_template.ini",
+    "style/icons/*.svg",
+    "style/icons/octicons/*.svg"
+]
+
 [tool.pytest.ini_options]
 testpaths = ["falsr/tests"]
 

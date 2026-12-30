@@ -22,6 +22,7 @@ from faslr.constants.settings import (
 )
 
 from faslr.constants.general import (
+    APPLICATION_NAME,
     BRANCH_SHA,
     BUILD_VERSION,
     CONFIG_PATH,
@@ -30,11 +31,14 @@ from faslr.constants.general import (
     CURRENT_COMMIT,
     CURRENT_COMMIT_LONG,
     DEFAULT_DIALOG_PATH,
+    DESKTOP_FILE_NAME,
     DISCUSSIONS_URL,
+    DISPLAY_NAME,
     DOCUMENTATION_URL,
     GITHUB_URL,
     ICONS_PATH,
     ISSUES_URL,
+    LOG_PATH,
     OCTICONS_PATH,
     QT_FILEPATH_OPTION,
     REPO_PATH,

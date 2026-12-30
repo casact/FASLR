@@ -88,10 +88,11 @@ class AboutDialog(QDialog):
         info_grid.setLayout(info_layout)
         info_layout.addWidget(gh_svg, 0, 0)
         info_layout.addWidget(version_label, 0, 1)
-        info_layout.addWidget(branch_svg, 1, 0)
-        info_layout.addWidget(branch_label, 1, 1)
-        info_layout.addWidget(commit_svg, 2, 0)
-        info_layout.addWidget(commit_label, 2, 1)
+        if CURRENT_BRANCH:
+            info_layout.addWidget(branch_svg, 1, 0)
+            info_layout.addWidget(branch_label, 1, 1)
+            info_layout.addWidget(commit_svg, 2, 0)
+            info_layout.addWidget(commit_label, 2, 1)
 
         layout.addWidget(info_grid)
         info_grid.setFixedSize(info_grid.sizeHint())
