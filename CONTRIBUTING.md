@@ -14,7 +14,7 @@ dependencies from `uv.lock`.
 uv sync --locked --extra all
 ```
 
-See the [GitHub Actions workflows](docs/contributing/workflows.rst) for
+See [Continuous Integration](docs/contributing/workflows.rst) for
 instructions on running the checks locally, reading test coverage and
 previewing documentation changes.
 

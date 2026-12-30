@@ -1,9 +1,13 @@
-GitHub Actions workflows
-========================
+Continuous Integration
+======================
 
-FASLR runs three workflows on pushes and pull requests. When you push to
-a branch with an open pull request, you may see two runs for the same
-commit. Open the **Checks** tab on the pull request or the
+FASLR uses continuous integration (CI) to check code style and run the
+test suite on pushes and pull requests. A separate workflow publishes
+the documentation from the server's checkout.
+
+GitHub Actions runs all three workflows. When you push to a branch with
+an open pull request, you may see two runs for the same commit.
+Open the **Checks** tab on the pull request or the
 `Actions page <https://github.com/casact/FASLR/actions>`_ to see the logs.
 If a job fails, expand the first failed step to find the error.
 
