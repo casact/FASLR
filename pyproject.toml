@@ -32,7 +32,7 @@ keywords = [
     "GUI"
 ]
 dependencies = [
-    "chainladder >= 0.8",
+    "chainladder >= 0.10.1",
     "GitPython > 3",
     "pandas > 2",
     "numpy >= 2.5.3",
