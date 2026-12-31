@@ -3,9 +3,12 @@ Introducing xkcd Charts
 
 April 1, 2025
 
+.. note:: The illustrations below are recreated with the version of FASLR used to build these docs.
+
 I am pleased to announce that this special release of FASLR introduces `xkcd <https://xkcd.com/>`_ charts to brighten up your day. I know reserving might not be the most exciting part of actuarial science, as illustrated by this graph:
 
-.. image:: https://faslr.com/media/xkcd_reserving_rotation.png
+.. screenshot:: analysis/rotation
+   :alt: Health falls sharply on the first day of a reserving rotation
    :align: center
 
 ...which is why I have made it my mission to make reserving more exciting for those students awaiting greener pastures in predictive modeling or economic capital modeling. I'm already getting positive feedback as evidenced by this testimonial, which indicates that we're moving in the right direction:
@@ -21,33 +24,30 @@ I am pleased to announce that this special release of FASLR introduces `xkcd <ht
 
 Yeah. I hear you. Well the good news is that introducing `xkcd-style charts <https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.xkcd.html>`_ is as easy as a flip of the switch, turning this:
 
-.. image:: https://faslr.com/media/Tail_Analysis_018.png
+.. screenshot:: analysis/tail-regular
+   :alt: Tail development curve with standard plotting style
    :align: center
-   :width: 679
-   :target: https://faslr.com/media/Tail_Analysis_018.png
 
 |br|
 ...into this!
 
-.. image:: https://faslr.com/media/Tail_Analysis_017.png
+.. screenshot:: analysis/tail-xkcd
+   :alt: The same tail development curve with xkcd styling
    :align: center
-   :width: 679
-   :target: https://faslr.com/media/Tail_Analysis_017.png
 
 |br|
 ...and this!
 
-.. image:: https://faslr.com/media/Tail_Analysis_020.png
+.. screenshot:: analysis/tail-regression
+   :alt: Tail regression in xkcd style
    :align: center
-   :width: 679
-   :target: https://faslr.com/media/Tail_Analysis_020.png
 
 
 |br|
 To turn on xkcd charts, go to the settings menu, navigate to plots, and select the xkcd option:
 
-.. image:: https://faslr.com/media/Settings_002.png
-   :width: 500
+.. screenshot:: project/plot-settings
+   :alt: Plot settings offering Regular and xkcd styles
    :align: center
 
 

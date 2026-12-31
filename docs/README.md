@@ -9,6 +9,13 @@ Due to the documentation's current reliance on [PyData Sphinx Theme](https://pyd
 - Landing page should only be as big as what you'd see on a standard 4k monitor (that is, the user should be able to see the entire landing page without having to scroll.
 - The gallery page should not have sidebars on either side.
 
+# Local builds
+
+Run `make -C docs html SPHINXOPTS=-W` from the repository root with Python
+3.14 and uv. This generates the screenshots and builds the site. Open
+`docs/_build/html/index.html` to preview it. See [Screenshots and Media](contributing/screenshots.rst)
+for the isolated renderer, image conventions and comparison reports.
+
 # Deployment
 
 The [Docs workflow](../.github/workflows/docs.yml) builds HTML and the sample

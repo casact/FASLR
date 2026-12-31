@@ -82,21 +82,22 @@ Docs
 ----
 
 The `Docs workflow <https://github.com/casact/FASLR/blob/main/.github/workflows/docs.yml>`_
-builds the HTML and sample database on GitHub Actions using the locked
-dependencies. It checks that the Continuous Integration and Roadmap pages
-exist. Pull requests and branch pushes run these checks without publishing.
+builds the checked-out application and documentation in a pinned Linux
+environment. It runs the :doc:`screenshot generator <screenshots>` twice
+and checks that both sets of images match. Download the HTML artifact
+to preview the site or the pull request comparison to inspect visual changes.
 
-Only a successful push to ``main`` sends the built files to the server over
-SSH. The server runs ``docs/build_docs.sh`` to generate the schema diagrams,
-update the media checkout and publish the site. If the build fails, check
-the Sphinx or sample database step before investigating the server.
+The workflow also checks the Continuous Integration and Roadmap links and
+generates the sample database. Only a successful push build on ``main``
+sends the tested HTML and database to the server over SSH. The server runs
+``docs/build_docs.sh`` to generate the schema diagrams and publish the site.
 
-To preview your checkout without publishing, build the HTML locally.
-The ``-W`` option treats Sphinx warnings as errors.
+To preview the site locally, run the following command from the repository
+root. Setting ``SPHINXOPTS=-W`` tells Sphinx to treat documentation warnings
+as errors.
 
 .. code-block:: shell
 
-   uv run --locked --extra docs sphinx-build -W -b html docs docs/_build/html
+   make -C docs html SPHINXOPTS=-W
 
-Open ``docs/_build/html/index.html`` in your browser and follow the links
-to the pages you changed.
+Open ``docs/_build/html/index.html`` in your browser.

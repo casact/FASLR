@@ -17,7 +17,7 @@ The analysis pane is where the user will be able to conduct a reserve analysis. 
 
 ![basic-interface-filled](docs/_static/basic_ui_09082021.png)
 ![basic-interface-filled](docs/_static/dev_demo.gif)
-![basic-interface](https://github.com/genedan/faslr-media/blob/main/tail_scatter.png?raw=true)
+[Browse the application gallery](https://faslr.com/docs/gallery/index.html).
 
 ## Department Integration
 

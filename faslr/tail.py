@@ -70,7 +70,7 @@ class TailPane(QWidget):
         self.toggled_chart: str = "curve_btn"
 
         # List to hold each tail candidate.
-        self.tail_candidates: [TailConfig] = []
+        self.tail_candidates: list[TailConfig] = []
         self.setWindowTitle("Tail Analysis")
 
         # Number of tabs that have been created, used to create default names for the candidate tabs.

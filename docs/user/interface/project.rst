@@ -4,8 +4,8 @@ Project Tree
 The project tree is the pane located on the left side of the :doc:`Main Window <main>`. It contains the lists of projects that have been saved to the underlying database, organized hierarchically by geographic region.
 
 
-.. image:: https://faslr.com/media/project_tree.png
-   :width: 400px
+.. screenshot:: project/main-window
+   :alt: Project tree showing USA, California and Personal Auto BI
 
 The current hierarchy is:
 
