@@ -1,30 +1,34 @@
 """
 Module containing widget used to display ultimate losses and IBNR.
 """
+
 from __future__ import annotations
-
-import numpy as np
-
-from faslr.base_table import FAbstractTableModel, FTableView
-
-from faslr.style.triangle import (
-    PERCENT_STYLE,
-    VALUE_STYLE
-)
-
-from PyQt6.QtCore import Qt
-
-from PyQt6.QtWidgets import (
-    QWidget,
-    QVBoxLayout
-)
 
 from typing import TYPE_CHECKING
 
+import numpy as np
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (
+    QVBoxLayout,
+    QWidget,
+)
+
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
+from faslr.style.triangle import (
+    PERCENT_STYLE,
+    VALUE_STYLE,
+)
+
 if TYPE_CHECKING:
-    from pandas import DataFrame
-    from faslr.model import FModelWidget
     from typing import Any
+
+    from pandas import DataFrame
+
+    from faslr.model import FModelWidget
+
 
 class FIBNRWidget(QWidget):
     """
@@ -36,11 +40,8 @@ class FIBNRWidget(QWidget):
     parent: FModelWidget
         The containing FModelWidget.
     """
-    def __init__(
-            self,
-            parent: FModelWidget,
-            toolbox: QWidget = None
-    ):
+
+    def __init__(self, parent: FModelWidget, toolbox: QWidget = None):
         super().__init__()
 
         self.parent: FModelWidget = parent
@@ -54,7 +55,7 @@ class FIBNRWidget(QWidget):
             self.toolbox = None
 
         # Only initialize base ibnr model and view if they have not been overridden.
-        if not (hasattr(self, 'ibnr_model') and hasattr(self, 'ibnr_view')):
+        if not (hasattr(self, "ibnr_model") and hasattr(self, "ibnr_view")):
             self.ibnr_model = FIBNRModel(parent=self)
             self.ibnr_view = FTableView()
 
@@ -63,6 +64,7 @@ class FIBNRWidget(QWidget):
         self.layout.addWidget(self.ibnr_view)
 
         self.setLayout(self.layout)
+
 
 class FIBNRModel(FAbstractTableModel):
     """
@@ -74,10 +76,8 @@ class FIBNRModel(FAbstractTableModel):
     parent: FIBNRWidget
         The containing FIBNRWidget.
     """
-    def __init__(
-            self,
-            parent: FIBNRWidget
-    ):
+
+    def __init__(self, parent: FIBNRWidget):
         super().__init__()
 
         self.parent: FIBNRWidget = parent
@@ -85,25 +85,21 @@ class FIBNRModel(FAbstractTableModel):
 
         self._data: DataFrame = self.parent_model.selected_ratios_row.T
 
-    def data(self, index, role = ...) -> Any:
+    def data(self, index, role=...) -> Any:
 
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
             col = self._data.columns[index.column()]
 
             if np.isnan(value):
                 return ""
-            elif col == 'Selected Loss Ratio':
+            elif col == "Selected Loss Ratio":
                 return PERCENT_STYLE.format(value)
             else:
                 return VALUE_STYLE.format(value)
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> Any:
 
         # section is the index of the column/row.
@@ -114,7 +110,7 @@ class FIBNRModel(FAbstractTableModel):
             if qt_orientation == Qt.Orientation.Vertical:
                 return str(self._data.index[p_int])
 
-    def setData(self, index, value, role = ...) -> bool:
+    def setData(self, index, value, role=...) -> bool:
 
         if role == Qt.ItemDataRole.EditRole:
             self._data = self.parent_model.selected_ratios_row.T

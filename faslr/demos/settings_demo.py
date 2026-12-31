@@ -1,15 +1,12 @@
 """
 Demo for settings dialog box.
 """
+
 import sys
 
-from faslr.settings import (
-    SettingsDialog
-)
+from PyQt6.QtWidgets import QApplication
 
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.settings import SettingsDialog
 
 app = QApplication(sys.argv)
 

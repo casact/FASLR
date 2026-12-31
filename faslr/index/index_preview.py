@@ -1,6 +1,5 @@
-from PyQt6.QtWidgets import (
-    QTabWidget
-)
+from PyQt6.QtWidgets import QTabWidget
+
 
 class IndexPreview(QTabWidget):
     def __init__(self):

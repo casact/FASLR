@@ -2,33 +2,51 @@ name: Docs
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     name: Docs
-    defaults:
-      run:
-        working-directory: .
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-python@v7
-      with:
-        python-version: '3.14'
-    - name: Install ubuntu packages
-      run: sudo apt-get update
-    - name: Install requirements
-      run: sudo apt-get install -y libegl1
-    - name: Install uv
-      uses: astral-sh/setup-uv@v7
-      with:
-        version: "latest"
-        python-version: '3.14'
-    - name: Install requirements
-      run: uv sync --extra all
-    - name: Docs
-      uses: appleboy/ssh-action@v0.1.10
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USER }}
-        key: ${{ secrets.SSH_Key }}
-        script: cd /root/faslr; git pull; bash /root/faslr/docs/build_docs.sh
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.14'
+      - name: Install Qt runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0
+      - name: Build documentation
+        run: |
+          uv run --locked --extra docs sphinx-build -W -b html docs docs/_build/html
+          test -s docs/_build/html/contributing/workflows.html
+          test -s docs/_build/html/contributing/roadmap.html
+          grep -q 'href="workflows.html"' docs/_build/html/contributing/index.html
+          grep -q 'href="roadmap.html"' docs/_build/html/contributing/index.html
+      - name: Generate sample database
+        run: |
+          uv run --locked --extra docs python faslr/samples/db/generate_sample_db.py
+          test -s sample.db
+      - name: Publish the tested files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_Key }}
+        run: |
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key"
+          unset SSH_KEY
+          tar -czf - docs/_build/html docs/build_docs.sh sample.db |
+            ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" '
+              set -eu
+              stage=$(mktemp -d)
+              trap "rm -rf -- \"$stage\"" EXIT
+              cd "$stage"
+              tar -xzf -
+              bash docs/build_docs.sh
+            '

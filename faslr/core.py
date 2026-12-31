@@ -1,18 +1,17 @@
 import configparser
 import os
+
 from faslr.constants import CONFIG_PATH
 
 
-def get_startup_db_path(
-        config_path: str = CONFIG_PATH
-) -> str:
+def get_startup_db_path(config_path: str = CONFIG_PATH) -> str:
     """
     Extracts the db path when the user opts to connect to one automatically upon startup.
     """
     config = configparser.ConfigParser()
     config.read(config_path)
     config.sections()
-    startup_db = config['STARTUP_CONNECTION']['startup_db']
+    startup_db = config["STARTUP_CONNECTION"]["startup_db"]
 
     return startup_db
 
@@ -37,8 +36,7 @@ if os.path.isfile(config_path):
 else:
     startup_db: None = None
 
+
 def set_db(path: str) -> None:
     global db
     db = path
-
-
