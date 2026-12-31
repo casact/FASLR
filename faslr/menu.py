@@ -161,12 +161,18 @@ class MainMenuBar(QMenuBar):
         dlg.show()
 
     def new_project(self) -> None:
-        """Create a segment at the root or in an optional folder."""
+        """Create a segment at the root or in an optional folder.
+
+        :rtype: None
+        """
         dlg = ProjectDialog(parent=self.parent)
         dlg.exec()
 
     def new_folder(self) -> None:
-        """Create a folder at any depth."""
+        """Create a folder at any depth.
+
+        :rtype: None
+        """
         ProjectDialog(parent=self.parent, kind="folder").exec()
 
     def display_settings(self) -> None:
@@ -175,7 +181,10 @@ class MainMenuBar(QMenuBar):
         dlg.show()
 
     def toggle_project_actions(self) -> None:
-        """Enable creation only after this window has a database."""
+        """Enable creation only after this window has a database.
+
+        :rtype: None
+        """
         enabled = getattr(self.parent, "db", None) is not None
         self.new_action.setEnabled(enabled)
         self.folder_action.setEnabled(enabled)

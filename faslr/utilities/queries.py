@@ -6,7 +6,12 @@ from faslr.schema import ProjectViewTable
 
 
 def segment_views(segment_id: str):
-    """List only the data views owned by the specified segment."""
+    """List only the data views owned by the specified segment.
+
+    :param segment_id: UUID of the segment whose views to list.
+    :return: Unexecuted query for view metadata ordered by view ID.
+    :rtype: sqlalchemy.sql.Select
+    """
     return (
         select(
             ProjectViewTable.view_id,

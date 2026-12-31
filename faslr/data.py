@@ -120,6 +120,17 @@ class DataPane(QWidget):
         parent: QTabWidget = None,
         main_window: MainWindow = None,
     ):
+        """Bind a data pane to a segment in the current project store.
+
+        :param project_id: Segment UUID. If omitted, use the only segment in the
+            database.
+        :param parent: Tab widget containing this pane.
+        :param main_window: Window providing the project store. Standalone panes use the
+            active database.
+        :rtype: None
+        :raises ValueError: If no ID is supplied and the database has zero or multiple
+            segments.
+        """
         super().__init__()
 
         self.wizard = None
@@ -204,7 +215,17 @@ class DataPane(QWidget):
         created,
         modified,
     ):
+        """Store an imported view and its triangle rows in one transaction.
 
+        :param name: Display name of the data view.
+        :param description: Description of the imported claims data.
+        :param created: Creation time of the view.
+        :type created: datetime.datetime
+        :param modified: Time of the last change.
+        :type modified: datetime.datetime
+        :return: Database ID assigned to the saved view.
+        :rtype: int
+        """
         project_view = ProjectViewTable(
             name=name,
             description=description,

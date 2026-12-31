@@ -23,7 +23,14 @@ from faslr.schema import (
 
 
 def legacy_database(path, lob="Auto"):
-    """Build a pre-segment database with data owned at each geographic level."""
+    """Build a pre-segment database with data owned at each geographic level.
+
+    :param path: Destination for the legacy SQLite file.
+    :type path: pathlib.Path
+    :param lob: Line of business name. Pass an empty string to test rollback.
+    :type lob: str
+    :rtype: None
+    """
     engine = create_engine(f"sqlite:///{path}")
     Base.metadata.create_all(
         engine,
@@ -54,7 +61,12 @@ def legacy_database(path, lob="Auto"):
 
 
 def test_upgrade(tmp_path):
-    """Preserve owners, data rows and index scope and upgrade only once."""
+    """Preserve owners, data rows and index scope and upgrade only once.
+
+    :param tmp_path: Temporary directory for the test database and its backups.
+    :type tmp_path: pathlib.Path
+    :rtype: None
+    """
     path = tmp_path / "old.db"
     legacy_database(path)
     ProjectStore(path).engine.dispose()
@@ -103,7 +115,12 @@ def test_upgrade(tmp_path):
 
 
 def test_upgrade_rolls_back(tmp_path):
-    """A failed import leaves the legacy schema and all its contents intact."""
+    """A failed import leaves the legacy schema and all its contents intact.
+
+    :param tmp_path: Temporary directory for the test database and its backups.
+    :type tmp_path: pathlib.Path
+    :rtype: None
+    """
     path = tmp_path / "old.db"
     legacy_database(path, lob="")
     with pytest.raises(IntegrityError):
@@ -119,7 +136,12 @@ def test_upgrade_rolls_back(tmp_path):
 
 
 def test_folder_constraints(tmp_path):
-    """Reject cyclic moves, missing parents and deletion of nonempty folders."""
+    """Reject cyclic moves, missing parents and deletion of nonempty folders.
+
+    :param tmp_path: Temporary directory for the test database and its backups.
+    :type tmp_path: pathlib.Path
+    :rtype: None
+    """
     store = ProjectStore(tmp_path / "tree.db", create=True)
     assert "country" not in inspect(store.engine).get_table_names()
     with pytest.raises(ValueError):
@@ -147,7 +169,14 @@ def test_folder_constraints(tmp_path):
 
 @pytest.mark.parametrize("record", (IndexTable, ProjectViewTable))
 def test_protect_owned_data(tmp_path, record):
-    """A segment may not be removed while it owns an index or view."""
+    """A segment may not be removed while it owns an index or view.
+
+    :param tmp_path: Temporary directory for the test database and its backups.
+    :type tmp_path: pathlib.Path
+    :param record: Mapped class for the record that prevents deletion.
+    :type record: type[IndexTable] or type[ProjectViewTable]
+    :rtype: None
+    """
     store = ProjectStore(tmp_path / "db", create=True)
     key = store.save("segment", "Auto")
     with Session(store.engine) as session, session.begin():
@@ -157,7 +186,12 @@ def test_protect_owned_data(tmp_path, record):
 
 
 def test_moved_legacy_segment_stays_at_root(tmp_path):
-    """Reopening must not rebuild the former geographic path."""
+    """Reopening must not rebuild the former geographic path.
+
+    :param tmp_path: Temporary directory for the test database and its backups.
+    :type tmp_path: pathlib.Path
+    :rtype: None
+    """
     path = tmp_path / "old.db"
     legacy_database(path)
     store = ProjectStore(path)

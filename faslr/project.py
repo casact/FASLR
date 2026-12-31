@@ -28,6 +28,10 @@ class ProjectModel(QStandardItemModel):
     """Store stable IDs on the items, independently of their display paths."""
 
     def __init__(self):
+        """Initialize an empty segment tree and its lookup by item ID.
+
+        :rtype: None
+        """
         super().__init__()
         self.setHorizontalHeaderLabels(["Segments"])
         self.project_root = self.invisibleRootItem()
@@ -35,7 +39,12 @@ class ProjectModel(QStandardItemModel):
         self.items = {}
 
     def load(self, store):
-        """Build the tree without assuming a parent precedes its children."""
+        """Build the tree without assuming a parent precedes its children.
+
+        :param store: Database supplying the folders and segments for this model.
+        :type store: ProjectStore
+        :rtype: None
+        """
         folders, segments = store.contents()
         items = {None: self.project_root}
         for folder in folders:
@@ -60,9 +69,25 @@ class ProjectModel(QStandardItemModel):
         self.items = items
 
     def folder_paths(self, exclude=None):
-        """List destinations, omitting the folder being moved and its subtree."""
+        """List destinations, omitting the folder being moved and its subtree.
+
+        :param exclude: Folder whose subtree must be excluded. Omit to include all
+            folders.
+        :type exclude: ProjectItem or None
+        :yields: Each eligible folder path and its database ID.
+        :ytype: tuple[str, int]
+        """
 
         def visit(parent, path):
+            """Walk the child folders in display order.
+
+            :param parent: Tree item whose children to visit.
+            :type parent: QStandardItem
+            :param path: Display path prefix shared by the children.
+            :type path: str
+            :yields: Each eligible folder path and its database ID.
+            :ytype: tuple[str, int]
+            """
             for row in range(parent.rowCount()):
                 child = parent.child(row)
                 if child.segment_level == "folder" and child is not exclude:
@@ -77,6 +102,20 @@ class ProjectDialog(QDialog):
     """Create, rename or move a segment or folder in a single transaction."""
 
     def __init__(self, parent=None, *, kind="segment", item=None, folder_id=None):
+        """Prepare the name and destination controls for a new or existing item.
+
+        :param parent: Main window that owns the explorer.
+        :type parent: MainWindow or None
+        :param kind: Item type, defaulting to ``segment``. Use ``folder`` to edit
+            folders.
+        :type kind: str
+        :param item: Existing item to edit. Omit to create an item.
+        :type item: ProjectItem or None
+        :param folder_id: Initial folder for a new item. Existing items use their
+            current parent.
+        :type folder_id: int or None
+        :rtype: None
+        """
         super().__init__(parent)
         self.main_window = parent
         self.kind = kind
@@ -115,7 +154,10 @@ class ProjectDialog(QDialog):
         self.name_edit.selectAll()
 
     def save(self):
-        """Refresh the explorer only after the database accepts the change."""
+        """Refresh the explorer only after the database accepts the change.
+
+        :rtype: None
+        """
         if not self.main_window or not self.main_window.project_model.store:
             return
         store = self.main_window.project_model.store
@@ -137,6 +179,12 @@ class ProjectTreeView(QTreeView):
     """Open segment data and organize the explorer through the context menu."""
 
     def __init__(self, parent=None):
+        """Connect segment activation and the explorer context menu.
+
+        :param parent: Main window that owns the explorer.
+        :type parent: MainWindow or None
+        :rtype: None
+        """
         super().__init__(parent)
         self.main_window = parent
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -145,7 +193,12 @@ class ProjectTreeView(QTreeView):
         self.customContextMenuRequested.connect(self.show_menu)
 
     def refresh(self, selected=None):
-        """Keep tab names and selection in sync with moves and renames."""
+        """Keep tab names and selection in sync with moves and renames.
+
+        :param selected: Folder ID or segment UUID to reselect after reloading the tree.
+        :type selected: int, str or None
+        :rtype: None
+        """
         model = self.model()
         model.load(model.store)
         self.expandAll()
@@ -162,7 +215,12 @@ class ProjectTreeView(QTreeView):
                 tabs.setTabToolTip(i, segment.display_path())
 
     def open_segment(self, index):
-        """Activate the existing data tab or open one for this segment."""
+        """Activate the existing data tab or open one for this segment.
+
+        :param index: Explorer row to open. Invalid indexes and folders are ignored.
+        :type index: QModelIndex
+        :rtype: None
+        """
         item = self.model().itemFromIndex(index)
         if item is None or item.segment_level != "segment":
             return
@@ -179,7 +237,12 @@ class ProjectTreeView(QTreeView):
         tabs.setTabToolTip(tabs.indexOf(pane), item.display_path())
 
     def show_menu(self, position):
-        """Use the clicked item, including empty space for root-level creation."""
+        """Use the clicked item, including empty space for root-level creation.
+
+        :param position: Click position in viewport coordinates.
+        :type position: QPoint
+        :rtype: None
+        """
         if not self.model().store:
             return
         index = self.indexAt(position)
@@ -213,7 +276,12 @@ class ProjectTreeView(QTreeView):
         menu.deleteLater()
 
     def delete_item(self, item):
-        """Confirm deletion and protect nonempty folders and saved work."""
+        """Confirm deletion and protect nonempty folders and saved work.
+
+        :param item: Folder or segment selected for removal.
+        :type item: ProjectItem
+        :rtype: None
+        """
         key = item.data()
         tabs = self.main_window.analysis_pane
         if any(

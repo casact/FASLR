@@ -21,7 +21,17 @@ from faslr.schema import ProjectViewTable
 
 @pytest.fixture()
 def window(qtbot, tmp_path, monkeypatch):
-    """Open a blank database without touching the configured startup file."""
+    """Open a blank database without touching the configured startup file.
+
+    :param qtbot: Tracks the window for cleanup after the test.
+    :type qtbot: QtBot
+    :param tmp_path: Temporary directory for the test database and its backups.
+    :type tmp_path: pathlib.Path
+    :param monkeypatch: Restores the original database settings after the test.
+    :type monkeypatch: pytest.MonkeyPatch
+    :return: Window connected to the empty project database.
+    :rtype: MainWindow
+    """
     monkeypatch.setattr(core, "db", None)
     monkeypatch.setattr(core, "startup_db", None)
     monkeypatch.setattr(core, "connection_established", False)
@@ -37,7 +47,18 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def submit(window, name, **options):
-    """Submit the actual creation or edit dialog and return the refreshed item."""
+    """Submit the project dialog and check that the change was accepted.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :param name: Name to enter in the dialog.
+    :type name: str
+    :param options: Keyword arguments passed to ProjectDialog, such as kind, item or
+        folder_id.
+    :type options: object
+    :return: Explorer index selected after the dialog saves the item.
+    :rtype: QModelIndex
+    """
     dialog = ProjectDialog(window, **options)
     dialog.name_edit.setText(name)
     dialog.button_box.button(dialog.ok_button).click()
@@ -46,7 +67,12 @@ def submit(window, name, **options):
 
 
 def test_name_only(window):
-    """Reject whitespace and persist an unfiled segment without any folders."""
+    """Reject whitespace and persist an unfiled segment without any folders.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :rtype: None
+    """
     dialog = ProjectDialog(window)
     dialog.name_edit.setText("   ")
     assert not dialog.button_box.button(dialog.ok_button).isEnabled()
@@ -62,7 +88,12 @@ def test_name_only(window):
 
 
 def test_move_and_reopen(window):
-    """Move into nested folders and back without changing identity or tab ownership."""
+    """Move into nested folders and back without changing identity or tab ownership.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :rtype: None
+    """
     model = window.project_model
     tree = window.project_pane
     tabs = window.analysis_pane
@@ -101,7 +132,12 @@ def test_move_and_reopen(window):
 
 
 def test_views_are_isolated(window):
-    """Same-named imports stay separate through moves, refresh and reconnection."""
+    """Same-named imports stay separate through moves, refresh and reconnection.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :rtype: None
+    """
     model = window.project_model
     store = model.store
     first = store.save("segment", "Auto")
@@ -130,7 +166,14 @@ def test_views_are_isolated(window):
 
 
 def test_delete(window, monkeypatch):
-    """Deletion requires confirmation and only removes the selected empty item."""
+    """Deletion requires confirmation and only removes the selected empty item.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :param monkeypatch: Simulates declining and then confirming deletion.
+    :type monkeypatch: pytest.MonkeyPatch
+    :rtype: None
+    """
     index = submit(window, "Draft")
     item = window.project_model.itemFromIndex(index)
     for answer in (QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes):
@@ -143,9 +186,18 @@ def test_delete(window, monkeypatch):
 
 
 def test_root_menu(window):
-    """Allow creation from empty space in a newly connected explorer."""
+    """Allow creation from empty space in a newly connected explorer.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :rtype: None
+    """
 
     def close_menu():
+        """Verify the root creation actions and dismiss the popup menu.
+
+        :rtype: None
+        """
         menu = QApplication.activePopupWidget()
         assert [action.text() for action in menu.actions()] == [
             "New Segment",
@@ -158,7 +210,14 @@ def test_root_menu(window):
 
 
 def test_switch_database(window, tmp_path):
-    """A failed connection keeps the current tree. A successful switch clears its tabs."""
+    """A failed connection keeps the current tree. A successful switch clears its tabs.
+
+    :param window: Application window connected to a temporary project database.
+    :type window: MainWindow
+    :param tmp_path: Directory for the alternate database files.
+    :type tmp_path: pathlib.Path
+    :rtype: None
+    """
     tabs = window.analysis_pane
     original = tabs.count()
     index = submit(window, "Auto")

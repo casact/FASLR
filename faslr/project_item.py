@@ -71,7 +71,11 @@ class ProjectItem(QStandardItem):
         )  # noqa
 
     def display_path(self) -> str:
-        """Show the full folder path without using names as identifiers."""
+        """Show the full folder path without using names as identifiers.
+
+        :return: Names from the top-level folder to this item, separated by `` / ``.
+        :rtype: str
+        """
         parts = [self.text()]
         parent = self.parent()
         while parent is not None:

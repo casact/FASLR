@@ -34,7 +34,15 @@ CURRENT_TABLES = set(Base.metadata.tables)
 
 
 def _backup(connection, path):
-    """Take a consistent SQLite snapshot, including any committed WAL pages."""
+    """Take a consistent SQLite snapshot, including any committed WAL pages.
+
+    :param connection: Open connection to the legacy database.
+    :type connection: sqlalchemy.engine.Connection
+    :param path: Source database path. The backup is written beside it.
+    :type path: pathlib.Path
+    :rtype: None
+    :raises sqlite3.Error: If SQLite cannot copy the database.
+    """
     with NamedTemporaryFile(
         dir=path.parent, prefix=path.name + ".v0-", suffix=".bak", delete=False
     ) as file:
@@ -46,7 +54,12 @@ def _backup(connection, path):
 
 
 def _migrate(session):
-    """Map the old geography to folders without changing any view or index IDs."""
+    """Map the old geography to folders without changing any view or index IDs.
+
+    :param session: Session bound to the current upgrade transaction.
+    :type session: sqlalchemy.orm.Session
+    :rtype: None
+    """
     owners = set(
         session.scalars(
             select(ProjectViewTable.project_id).union(
@@ -69,6 +82,17 @@ def _migrate(session):
     mapped = set()
 
     def add_folder(name, parent, project_id):
+        """Create a geographic folder and a segment if the project owns data.
+
+        :param name: Country or state name.
+        :type name: str
+        :param parent: Country folder ID for a state, or ``None`` for a country.
+        :type parent: int or None
+        :param project_id: Legacy project ID to preserve for existing views and indices.
+        :type project_id: str
+        :return: Database ID of the newly inserted folder.
+        :rtype: int
+        """
         folder = FolderTable(name=name, parent_id=parent)
         session.add(folder)
         session.flush()
@@ -107,6 +131,18 @@ class ProjectStore:
     """Manage the hierarchy in one database, independent of the active tab."""
 
     def __init__(self, filename, *, create=False):
+        """Open a database and back up legacy projects before upgrading them.
+
+        :param filename: Path to the SQLite database.
+        :type filename: str or pathlib.Path
+        :param create: Allow a new or empty database to be initialized. Defaults to
+            false.
+        :type create: bool
+        :rtype: None
+        :raises FileNotFoundError: If the file is missing and creation is disabled.
+        :raises ValueError: If the schema is unsupported or incomplete, the file is
+            empty and creation is disabled, or SQLite cannot back up the database.
+        """
         self.path = Path(filename).resolve()
         if not create and not self.path.is_file():
             raise FileNotFoundError(self.path)
@@ -152,17 +188,33 @@ class ProjectStore:
 
     @staticmethod
     def _enable_constraints(connection, _record):
+        """Enable SQLite foreign key checks for each new connection.
+
+        :param connection: Driver connection opened by the engine.
+        :type connection: sqlite3.Connection
+        :param _record: Pool entry supplied by SQLAlchemy and unused by this listener.
+        :type _record: sqlalchemy.pool.ConnectionPoolEntry
+        :rtype: None
+        """
         connection.execute("PRAGMA foreign_keys = ON")
 
     @contextmanager
     def edit(self):
-        """Serialize hierarchy changes and roll back the entire edit on failure."""
+        """Serialize hierarchy changes and roll back the entire edit on failure.
+
+        :yields: Session holding a write transaction until the context exits.
+        :ytype: sqlalchemy.orm.Session
+        """
         with Session(self.engine) as session, session.begin():
             session.connection().exec_driver_sql("BEGIN IMMEDIATE")
             yield session
 
     def contents(self):
-        """Return folders and segments ordered by name for the explorer."""
+        """Return folders and segments ordered by name for the explorer.
+
+        :return: Folders followed by segments, each sorted by name.
+        :rtype: tuple[list[FolderTable], list[SegmentTable]]
+        """
         with Session(self.engine) as session:
             return (
                 session.scalars(select(FolderTable).order_by(FolderTable.name)).all(),
@@ -170,7 +222,21 @@ class ProjectStore:
             )
 
     def save(self, kind, name, parent_id=None, item_id=None):
-        """Create or move and rename an item without replacing its identifier."""
+        """Create or move and rename an item without replacing its identifier.
+
+        :param kind: Item type, either ``folder`` or ``segment``.
+        :type kind: str
+        :param name: Item name. Leading and trailing whitespace is removed.
+        :type name: str
+        :param parent_id: Destination folder ID, or ``None`` for the top level.
+        :type parent_id: int or None
+        :param item_id: Existing item ID. Omit it to create a new item.
+        :type item_id: int, str or None
+        :return: Integer folder ID or segment UUID string.
+        :rtype: int or str
+        :raises ValueError: If the name is blank, the type is unknown, or the item or
+            destination no longer exists.
+        """
         name = name.strip()
         if not name:
             raise ValueError("Enter a name.")
@@ -196,7 +262,14 @@ class ProjectStore:
 
     @staticmethod
     def _fields(kind):
-        """Return the row type and its optional folder reference."""
+        """Return the row type and its optional folder reference.
+
+        :param kind: Item type, either ``folder`` or ``segment``.
+        :type kind: str
+        :return: Mapped table class and the attribute holding its parent folder ID.
+        :rtype: tuple[type[FolderTable] | type[SegmentTable], str]
+        :raises ValueError: If the item type is unknown.
+        """
         if kind == "folder":
             return FolderTable, "parent_id"
         if kind == "segment":
@@ -204,7 +277,16 @@ class ProjectStore:
         raise ValueError("Unknown item type.")
 
     def delete(self, kind, item_id):
-        """Only remove empty folders or segments with no saved work."""
+        """Only remove empty folders or segments with no saved work.
+
+        :param kind: Item type, either ``folder`` or ``segment``.
+        :type kind: str
+        :param item_id: Folder ID or segment UUID.
+        :type item_id: int or str
+        :rtype: None
+        :raises ValueError: If the type is unknown, the item is missing, the folder has
+            children or the segment owns a view or index.
+        """
         model, _ = self._fields(kind)
         with self.edit() as session:
             item = session.get(model, item_id)

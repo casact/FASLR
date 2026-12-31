@@ -17,7 +17,12 @@ PROJECT_ITEM_TEXT_DARK = QColor(255, 255, 255)
 
 @cache
 def segment_icon(theme: Qt.ColorScheme) -> QIcon:
-    """Draw a six-cell loss triangle on a pixel-aligned 16 px grid."""
+    """Draw a six-cell loss triangle on a pixel-aligned 16 px grid.
+
+    :param theme: Color scheme that determines the normal icon color.
+    :return: Segment icon with normal and selected states at 1× and 2× scale.
+    :rtype: QIcon
+    """
     icon = QIcon()
     blue = QColor("#90b9ff" if theme == Qt.ColorScheme.Dark else "#2255ba")
     for mode, color in (

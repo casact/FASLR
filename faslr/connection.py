@@ -104,7 +104,11 @@ class ConnectionDialog(QDialog):
             QMessageBox.warning(self, "Cannot open database", str(error))
 
     def create_new_db(self) -> str:
-        """Initialize a new database at the destination confirmed by the user."""
+        """Initialize a new database at the destination confirmed by the user.
+
+        :return: Selected database path, or an empty string if the user cancels.
+        :rtype: str
+        """
         filename = QFileDialog.getSaveFileName(
             self,
             "New database",
@@ -136,7 +140,13 @@ class ConnectionDialog(QDialog):
 
 
 def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
-    """Switch the explorer only after a successful open or upgrade."""
+    """Switch the explorer only after a successful open or upgrade.
+
+    :param db_filename: Path to the database to open.
+    :param main_window: Window whose explorer and tabs should reflect the new
+        connection.
+    :rtype: None
+    """
     store = ProjectStore(db_filename)
     model = main_window.project_model
     previous = model.store
