@@ -1,13 +1,13 @@
 import os
-import pytest
 import shutil
+from pathlib import Path
+
+import pytest
 
 from faslr.constants import (
     CONFIG_TEMPLATES_PATH,
-    DEFAULT_DIALOG_PATH
+    DEFAULT_DIALOG_PATH,
 )
-
-from pathlib import Path
 
 
 @pytest.fixture()
@@ -18,7 +18,7 @@ def setup_config(tmp_path: Path) -> str:
     """
 
     if os.path.isfile(CONFIG_TEMPLATES_PATH):
-        dest_path = tmp_path / 'faslr_test.ini'
+        dest_path = tmp_path / "faslr_test.ini"
         shutil.copy(CONFIG_TEMPLATES_PATH, dest_path)
     else:
         raise FileNotFoundError("CONFIG_PATH does not point to a valid config file.")
@@ -38,8 +38,8 @@ def sample_db() -> str:
     The tests will use this copy as the backend db.
     :return: The path to the copy of the sample db.
     """
-    db_filename = DEFAULT_DIALOG_PATH + '/sample.db'
-    test_db_filename = DEFAULT_DIALOG_PATH + '/sample_test.db'
+    db_filename = DEFAULT_DIALOG_PATH + "/sample.db"
+    test_db_filename = DEFAULT_DIALOG_PATH + "/sample_test.db"
     shutil.copy(db_filename, test_db_filename)
     yield test_db_filename
 

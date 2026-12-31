@@ -11,5 +11,5 @@
 
 from faslr.project import (
     ProjectDialog,
-    ProjectTreeView
+    ProjectTreeView,
 )

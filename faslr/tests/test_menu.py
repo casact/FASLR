@@ -1,25 +1,24 @@
 from __future__ import annotations
 
-import pytest
-
-from faslr.__main__ import MainWindow
-import faslr.core as core
-
-from faslr.menu import (
-    open_documentation,
-    open_issue,
-    open_github,
-    open_discussions
-)
-
-from PyQt6.QtCore import Qt, QTimer
-
-from PyQt6.QtWidgets import QApplication
-
-from pytestqt.qtbot import QtBot
-from pytest_mock import MockFixture
-
 from typing import TYPE_CHECKING
+
+import pytest
+from PyQt6.QtCore import (
+    Qt,
+    QTimer,
+)
+from PyQt6.QtWidgets import QApplication
+from pytest_mock import MockFixture
+from pytestqt.qtbot import QtBot
+
+import faslr.core as core
+from faslr.__main__ import MainWindow
+from faslr.menu import (
+    open_discussions,
+    open_documentation,
+    open_github,
+    open_issue,
+)
 
 if TYPE_CHECKING:
     from faslr.connection import ConnectionDialog
@@ -31,20 +30,13 @@ def mock_browser(mocker: MockFixture) -> MockFixture:
 
     mock_browser = mocker.Mock()
 
-    mocker.patch(
-        'webbrowser.open',
-        return_value=mock_browser
-    )
+    mocker.patch("webbrowser.open", return_value=mock_browser)
 
     yield mock_browser
 
 
 @pytest.fixture()
-def main_window(
-        qtbot: QtBot,
-        setup_config,
-        sample_db
-) -> MainWindow:
+def main_window(qtbot: QtBot, setup_config, sample_db) -> MainWindow:
 
     core.set_db(sample_db)
 
@@ -77,10 +69,7 @@ def test_display_engine(main_window: MainWindow) -> None:
     main_window.menu_bar.display_engine()
 
 
-def test_display_edit_connection(
-        qtbot: QtBot,
-        main_window: MainWindow
-) -> None:
+def test_display_edit_connection(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Tests displaying of the edit connection dialog.
 
@@ -102,20 +91,15 @@ def test_display_edit_connection(
         qtbot.mouseClick(
             dialog.button_box.button(dialog.cancel_button),
             Qt.MouseButton.LeftButton,
-            delay=1
+            delay=1,
         )
 
-    QTimer.singleShot(
-        500,
-        handle_dialog
-    )
+    QTimer.singleShot(500, handle_dialog)
 
     main_window.menu_bar.edit_connection()
 
 
-def test_display_settings(
-        main_window: MainWindow
-) -> None:
+def test_display_settings(main_window: MainWindow) -> None:
     """
     Test displaying the settings dialog.
 
@@ -126,10 +110,7 @@ def test_display_settings(
     main_window.menu_bar.display_settings()
 
 
-def test_new_project(
-        qtbot: QtBot,
-        main_window: MainWindow
-) -> None:
+def test_new_project(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Test displaying the new project dialog.
 
@@ -150,20 +131,15 @@ def test_new_project(
         qtbot.mouseClick(
             dialog.button_box.button(dialog.cancel_button),
             Qt.MouseButton.LeftButton,
-            delay=1
+            delay=1,
         )
 
-    QTimer.singleShot(
-        500,
-        handle_dialog
-    )
+    QTimer.singleShot(500, handle_dialog)
 
     main_window.menu_bar.new_project()
 
 
-def test_toggle_project_actions(
-        main_window: MainWindow
-) -> None:
+def test_toggle_project_actions(main_window: MainWindow) -> None:
     """
     Test toggling the ability to create a new project.
 

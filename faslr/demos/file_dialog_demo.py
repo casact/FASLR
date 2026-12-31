@@ -1,11 +1,12 @@
 """
 Boilerplate code for writing demos.
 """
+
 import sys
 
 from PyQt6.QtWidgets import (
     QApplication,
-    QFileDialog
+    QFileDialog,
 )
 
 app = QApplication(sys.argv)
