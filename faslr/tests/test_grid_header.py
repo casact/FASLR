@@ -1,28 +1,24 @@
-import sys
-
 import pytest
-
-from faslr.grid_header import (
-    GridTableView,
-    GridTableHeaderView
+from PyQt6.QtCore import (
+    QRect,
+    Qt,
 )
-
-from PyQt6.QtCore import Qt, QRect
-
 from PyQt6.QtGui import (
     QPainter,
     QStandardItem,
-    QStandardItemModel
+    QStandardItemModel,
 )
-
-
 from PyQt6.QtWidgets import (
-    QApplication,
     QVBoxLayout,
-    QWidget
+    QWidget,
+)
+from pytestqt.qtbot import QtBot
+
+from faslr.grid_header import (
+    GridTableHeaderView,
+    GridTableView,
 )
 
-from pytestqt.qtbot import QtBot
 
 @pytest.fixture()
 def grid_header_widget(qtbot: QtBot) -> QWidget:
@@ -40,52 +36,19 @@ def grid_header_widget(qtbot: QtBot) -> QWidget:
     for row in range(9):
         items = []
         for col in range(9):
-            items.append(QStandardItem('item(' + str(row) + ',' + str(col) + ')'))
+            items.append(QStandardItem("item(" + str(row) + "," + str(col) + ")"))
         model.appendRow(items)
 
     layout.addWidget(view)
 
-    view.setGridHeaderView(
-        orientation=Qt.Orientation.Horizontal,
-        levels=2
-    )
+    view.setGridHeaderView(orientation=Qt.Orientation.Horizontal, levels=2)
 
-    view.hheader.setSpan(
-        row=0,
-        column=0,
-        row_span_count=2,
-        column_span_count=0
-    )
-    view.hheader.setSpan(
-        row=0,
-        column=1,
-        row_span_count=2,
-        column_span_count=0
-    )
-    view.hheader.setSpan(
-        row=0,
-        column=2,
-        row_span_count=2,
-        column_span_count=0
-    )
-    view.hheader.setSpan(
-        row=0,
-        column=3,
-        row_span_count=1,
-        column_span_count=2
-    )
-    view.hheader.setSpan(
-        row=0,
-        column=5,
-        row_span_count=2,
-        column_span_count=0
-    )
-    view.hheader.setSpan(
-        row=0,
-        column=6,
-        row_span_count=2,
-        column_span_count=0
-    )
+    view.hheader.setSpan(row=0, column=0, row_span_count=2, column_span_count=0)
+    view.hheader.setSpan(row=0, column=1, row_span_count=2, column_span_count=0)
+    view.hheader.setSpan(row=0, column=2, row_span_count=2, column_span_count=0)
+    view.hheader.setSpan(row=0, column=3, row_span_count=1, column_span_count=2)
+    view.hheader.setSpan(row=0, column=5, row_span_count=2, column_span_count=0)
+    view.hheader.setSpan(row=0, column=6, row_span_count=2, column_span_count=0)
 
     view.hheader.setCellLabel(0, 0, "cell1")
     view.hheader.setCellLabel(0, 1, "cell2")
@@ -106,12 +69,11 @@ def grid_header_widget(qtbot: QtBot) -> QWidget:
 #
 #     grid_header_widget.view
 
+
 def test_grid_table_header_view(qtbot: QtBot):
 
     grid_table_header_view = GridTableHeaderView(
-        orientation=Qt.Orientation.Horizontal,
-        rows=2,
-        columns=5
+        orientation=Qt.Orientation.Horizontal, rows=2, columns=5
     )
 
     painter = QPainter()

@@ -1,15 +1,9 @@
-import chainladder as cl
 import sys
 
+from PyQt6.QtWidgets import QApplication
+
 from faslr.demos.sample_db import set_sample_db
-
-from faslr.methods import (
-    ExpectedLossWidget
-)
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.methods import ExpectedLossWidget
 
 set_sample_db()
 

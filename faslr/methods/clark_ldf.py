@@ -2,33 +2,30 @@
 Reserving model that applies Clark growth curves. Application of 2003 paper, "LDF Curve-Fitting and Stochastic
 Reserving. A Maximum Likelihood Approach" by David Clark.
 """
+
 from __future__ import annotations
-
-from faslr.analysis import AnalysisTab
-
-from faslr.model import (
-    FModelWidget
-)
-
-from PyQt6.QtWidgets import (
-    QTabWidget,
-    QVBoxLayout
-)
 
 from typing import TYPE_CHECKING
 
+from PyQt6.QtWidgets import (
+    QTabWidget,
+    QVBoxLayout,
+)
+
+from faslr.analysis import AnalysisTab
+from faslr.model import FModelWidget
+
 if TYPE_CHECKING:
+    from typing import Optional
+
     from chainladder import Triangle
-    from typing import (
-        List,
-        Optional
-    )
+
 
 class ClarkLDFWidget(FModelWidget):
     def __init__(
-            self,
-            triangle: Triangle,
-            premium: Optional[list] = None,
+        self,
+        triangle: Triangle,
+        premium: Optional[list] = None,
     ):
         super().__init__()
 

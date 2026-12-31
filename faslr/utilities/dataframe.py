@@ -1,12 +1,14 @@
 """
 Contains commonly-used DataFrame-related routines.
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from pandas import DataFrame
+
 
 def df_set_false(df: DataFrame) -> DataFrame:
     """

@@ -5,30 +5,29 @@ from pandas import DataFrame
 from faslr.style.triangle import LOWER_DIAG_COLOR_LIGHT
 
 
-def extract_style(
-    html_str: str
-) -> str:
+def extract_style(html_str: str) -> str:
     """
     Extract the contents of the style tag from an HTML string.
     """
 
-    return html_str.split('<style type="text/css">')[1].split('</style>')[0]
+    return html_str.split('<style type="text/css">')[1].split("</style>")[0]
 
 
-def extract_color_mappings(
-     style_str: str
-) -> list:
+def extract_color_mappings(style_str: str) -> list:
     """
     Split the individual color mappings from the style string and store them in a list.
     """
 
     # Don't include last element, which is an extraneous newline.
-    return str(style_str.split('{')).split('}')[:-1]
+    return str(style_str.split("{")).split("}")[:-1]
 
 
 def parse_styler(
-        triangle: Triangle,
-        cmap: [str, Colormap]
+    triangle: Triangle,
+    cmap: [
+        str,
+        Colormap,
+    ],
 ) -> DataFrame:
     """
     Takes a triangle, calculates the heatmap, and then returns a dataframe of the colors. Used in
@@ -57,17 +56,16 @@ def parse_styler(
     color_mappings = extract_color_mappings(style_str=style_str)
 
     for mapping in color_mappings:
-
         # The last element of the mapping is the color, the preceding ones are the cells that it applies to.
-        mapping_elements = mapping.split(',')
+        mapping_elements = mapping.split(",")
         # Last row-column pair item will have a trailing space and single quote, remove them.
-        mapping_elements[-2] = mapping_elements[-2].replace(' \'', '')
+        mapping_elements[-2] = mapping_elements[-2].replace(" '", "")
         cells = mapping_elements[:-1]
         color = mapping_elements[-1][24:31]
 
         for cell in cells:
             # Isolate the row/column indices of each cell.
-            cell_parts = cell.split('_')
+            cell_parts = cell.split("_")
             row_num = int(cell_parts[2][3:])
             col_num = int(cell_parts[3][3:])
 

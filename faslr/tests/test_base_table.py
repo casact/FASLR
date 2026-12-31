@@ -1,11 +1,6 @@
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
 from pytestqt.qtbot import QtBot
 
-from PyQt6.QtCore import Qt
+from faslr.base_table import FAbstractTableModel
 
 
 def test_f_abstract_table_model(qtbot: QtBot) -> None:

@@ -1,59 +1,52 @@
 """
 Contains base model classes from which the various loss models (development, loss ratio, Cape-Cod, etc.) inherit.
 """
+
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
-
-from faslr.model import FModelWidget
-from faslr.utilities.style_parser import parse_styler
-
+from PyQt6.QtCore import (
+    QModelIndex,
+    Qt,
+)
 from PyQt6.QtGui import (
     QKeyEvent,
-    QKeySequence
+    QKeySequence,
 )
-
-from PyQt6.QtCore import Qt
-
-from faslr.base_table import (
-    FAbstractTableModel,
-    FTableView
-)
-
-from faslr.constants import (
-    SelectAverageRole,
-    UpdateIndexRole
-)
-
-from faslr.common.table import make_corner_button
-
-from faslr.model.average import FAverageBox
-
-from PyQt6.QtCore import (
-    QModelIndex
-)
-
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
     QHBoxLayout,
     QPushButton,
     QVBoxLayout,
-    QWidget
+    QWidget,
 )
 
-from typing import TYPE_CHECKING
+from faslr.base_table import (
+    FAbstractTableModel,
+    FTableView,
+)
+from faslr.common.table import make_corner_button
+from faslr.constants import (
+    SelectAverageRole,
+    UpdateIndexRole,
+)
+from faslr.model import FModelWidget
+from faslr.model.average import FAverageBox
 
 if TYPE_CHECKING:
     import typing
-    from faslr.model import FIBNRModel
-    from pandas import DataFrame
-    from PyQt6.QtCore import QAbstractItemModel
     from typing import (
         Any,
-        Optional
+        Optional,
     )
+
+    from pandas import DataFrame
+    from PyQt6.QtCore import QAbstractItemModel
+
 
 class FSelectionModel(FAbstractTableModel):
     """
@@ -73,11 +66,12 @@ class FSelectionModel(FAbstractTableModel):
         The application by default will take this data from the underlying database, but this argument will
         override that query.
     """
+
     def __init__(
-            self,
-            parent: Optional[FSelectionModelWidget] = None,
-            data: Optional[DataFrame] = None,
-            averages: Optional[DataFrame] = None
+        self,
+        parent: Optional[FSelectionModelWidget] = None,
+        data: Optional[DataFrame] = None,
+        averages: Optional[DataFrame] = None,
     ):
         super().__init__()
 
@@ -122,7 +116,6 @@ class FSelectionModel(FAbstractTableModel):
             Usually set to Qt.ItemDataRole.DisplayRole.
         """
         if role == Qt.ItemDataRole.DisplayRole:
-
             value = self._data.iloc[index.row(), index.column()]
 
             # If value is nan, display blank. Otherwise, display the string representation.
@@ -132,10 +125,7 @@ class FSelectionModel(FAbstractTableModel):
                 return str(value)
 
     def headerData(
-            self,
-            p_int: int,
-            qt_orientation: Qt.Orientation,
-            role: int = None
+        self, p_int: int, qt_orientation: Qt.Orientation, role: int = None
     ) -> typing.Any:
 
         # section is the index of the column/row.
@@ -146,7 +136,7 @@ class FSelectionModel(FAbstractTableModel):
             if qt_orientation == Qt.Orientation.Vertical:
                 return str(self._data.index[p_int])
 
-    def setData(self, index: QModelIndex, value: Any, role = ...) -> bool:
+    def setData(self, index: QModelIndex, value: Any, role=...) -> bool:
         """
         Method that updates the underlying model data prior to display. Used to construct the initial DataFrame
         to be displayed as well as for refreshing the display after certain model components are updated, e.g.,
@@ -163,7 +153,7 @@ class FSelectionModel(FAbstractTableModel):
 
         # Create a row for a section header.
         section_header_row = spacer_row.copy()
-        section_header_row[self.df_ratio.index.name] = 'Averages'
+        section_header_row[self.df_ratio.index.name] = "Averages"
         section_header_row = section_header_row.set_index(self.df_ratio.index.name)
 
         # Create a row for the selected ratios.
@@ -179,33 +169,38 @@ class FSelectionModel(FAbstractTableModel):
         # Otherwise, use a blank row.
         else:
             self.selected_ratios_row = spacer_row.copy()
-            self.selected_ratios_row[self.df_ratio.index.name] = 'Selected Averages'
-            self.selected_ratios_row = self.selected_ratios_row.set_index(self.df_ratio.index.name)
+            self.selected_ratios_row[self.df_ratio.index.name] = "Selected Averages"
+            self.selected_ratios_row = self.selected_ratios_row.set_index(
+                self.df_ratio.index.name
+            )
 
         # Combine ratios, averages and spacer rows into a single DataFrame.
-        self._data = pd.concat([
-            self.df_ratio,
-            spacer_row,
-            section_header_row,
-            self.average_frame,
-            spacer_row,
-            self.selected_ratios_row
-        ])
+        self._data = pd.concat(
+            [
+                self.df_ratio,
+                spacer_row,
+                section_header_row,
+                self.average_frame,
+                spacer_row,
+                self.selected_ratios_row,
+            ]
+        )
 
         self.dataChanged.emit(index, index)
         self.layoutChanged.emit()
 
         return True
 
-    def flags(
-            self,
-            index: QModelIndex
-    ) -> Qt.ItemFlag:
+    def flags(self, index: QModelIndex) -> Qt.ItemFlag:
         """
         Allow the selected_row to be editable, allows users to type in a manual selection.
         """
         if index.row() == self.selected_row_num:
-            return Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+            return (
+                Qt.ItemFlag.ItemIsEditable
+                | Qt.ItemFlag.ItemIsEnabled
+                | Qt.ItemFlag.ItemIsSelectable
+            )
         else:
             return Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
 
@@ -220,30 +215,32 @@ class FSelectionModel(FAbstractTableModel):
 
         for i in range(self.num_average_types):
             # For each average, extract the metadata.
-            average_name = self.included_averages['Label'].iloc[i]
-            average_years = int(self.included_averages['Number of Years'].iloc[i])
-            average_type = self.included_averages['Type'].iloc[i]
+            average_name = self.included_averages["Label"].iloc[i]
+            average_years = int(self.included_averages["Number of Years"].iloc[i])
+            average_type = self.included_averages["Type"].iloc[i]
 
             # Use the metadata as inputs to calculate the specific type of average.
             average_row: DataFrame = self.calculate_average(
                 average_name=average_name,
                 average_years=average_years,
-                average_type=average_type
+                average_type=average_type,
             )
 
             # Initialize the DataFrame containing the averages to the first result, and then append with the rest.
             if i == 0:
                 average_frame = average_row
             else:
-                average_frame = pd.concat([average_frame, average_row])
+                average_frame = pd.concat(
+                    [
+                        average_frame,
+                        average_row,
+                    ]
+                )
 
         return average_frame
 
     def calculate_average(
-            self,
-            average_name: str,
-            average_years: int,
-            average_type: str
+        self, average_name: str, average_years: int, average_type: str
     ) -> DataFrame:
         """
         Calculates a set of averages for a specific average type, e.g., n-year volume-weighted average.
@@ -260,11 +257,11 @@ class FSelectionModel(FAbstractTableModel):
         """
 
         averages = []
-        if average_type == 'Straight':
+        if average_type == "Straight":
             for col in self.df_ratio.columns:
                 col_average = self.df_ratio[col].tail(average_years).mean()
                 averages += [col_average]
-        elif average_type == 'Medial':
+        elif average_type == "Medial":
             # Straight average excluding the high and low values.
             for col in self.df_ratio.columns:
                 ratios = list(self.df_ratio[col].tail(average_years))
@@ -295,7 +292,9 @@ class FSelectionModel(FAbstractTableModel):
             return None
 
         selected_ratios_row = self.selected_ratios_row.copy()
-        selected_ratios_row.iloc[[0]] = self._data.iloc[[index.row()], 0:self.df_ratio.shape[1]]
+        selected_ratios_row.iloc[[0]] = self._data.iloc[
+            [index.row()], 0 : self.df_ratio.shape[1]
+        ]
 
         self.setData(index=index, value=selected_ratios_row, role=SelectAverageRole)
 
@@ -317,8 +316,9 @@ class FSelectionModel(FAbstractTableModel):
         If the selection model is paired with an IBNR summary model, update the IBNR summary.
         """
         for model in self.downstream_models:
-            model.setData(index=QModelIndex(), role=Qt.ItemDataRole.EditRole, value=None)
-
+            model.setData(
+                index=QModelIndex(), role=Qt.ItemDataRole.EditRole, value=None
+            )
 
     @property
     def n_ratio_rows(self) -> int:
@@ -349,7 +349,7 @@ class FSelectionModel(FAbstractTableModel):
         DataFrame containing subset of available averages that are included in the model.
         """
         if self.average_types is not None:
-            return self.average_types[self.average_types['Selected'] == True].copy()
+            return self.average_types[self.average_types["Selected"].eq(True)].copy()
         else:
             return None
 
@@ -378,9 +378,7 @@ class FSelectionModel(FAbstractTableModel):
         blank_data = {"": [np.nan] * len(self.df_ratio.columns)}
 
         blank_row = pd.DataFrame.from_dict(
-            blank_data,
-            orient='index',
-            columns=self.df_ratio.columns
+            blank_data, orient="index", columns=self.df_ratio.columns
         )
 
         return blank_row
@@ -390,6 +388,7 @@ class FSelectionModel(FAbstractTableModel):
         Base method used for accepting or discarding indexes in a model. Then it applies it to the relevant data.
         """
         ...
+
 
 class FSelectionModelWidget(QWidget):
     """
@@ -410,12 +409,13 @@ class FSelectionModelWidget(QWidget):
     window_title: Optional[str]
         The window title of the widget, when used in demo or standalone mode.
     """
+
     def __init__(
-            self,
-            parent: Optional[FModelWidget] = None,
-            data: Optional[DataFrame] = None,
-            averages: Optional[DataFrame] = None,
-            window_title: Optional[str] = None,
+        self,
+        parent: Optional[FModelWidget] = None,
+        data: Optional[DataFrame] = None,
+        averages: Optional[DataFrame] = None,
+        window_title: Optional[str] = None,
     ):
         super().__init__()
 
@@ -427,22 +427,20 @@ class FSelectionModelWidget(QWidget):
         self.layout = QVBoxLayout()
 
         # If selection model and view has already been subclass, skip, otherwise use base classes.
-        if not (hasattr(self, 'selection_model') and hasattr(self, 'selection_model_view')):
-            self.selection_model = FSelectionModel(data=data, averages=averages, parent=self)
+        if not (
+            hasattr(self, "selection_model") and hasattr(self, "selection_model_view")
+        ):
+            self.selection_model = FSelectionModel(
+                data=data, averages=averages, parent=self
+            )
             self.selection_model_view = FModelView(parent=self)
 
         self.selection_model_view.setModel(self.selection_model)
 
         # Container widget for upper-right hand tools (add average button, etc.).
-        self.toolbox = FSelectionModelToolbox(
-            parent=self,
-            averages=averages
-        )
+        self.toolbox = FSelectionModelToolbox(parent=self, averages=averages)
 
-        self.layout.addWidget(
-            self.toolbox,
-            alignment=Qt.AlignmentFlag.AlignRight
-        )
+        self.layout.addWidget(self.toolbox, alignment=Qt.AlignmentFlag.AlignRight)
 
         self.layout.addWidget(self.selection_model_view)
 
@@ -464,40 +462,26 @@ class FSelectionModelToolbox(QWidget):
         The application by default will take this data from the underlying database, but this argument will
         override that query.
     """
-    def __init__(
-            self,
-            parent: FSelectionModelWidget,
-            averages: DataFrame
-    ):
+
+    def __init__(self, parent: FSelectionModelWidget, averages: DataFrame):
         super().__init__()
         self.parent: FSelectionModelWidget = parent
 
-        self.check_heatmap = QCheckBox(text='Heatmap')
+        self.check_heatmap = QCheckBox(text="Heatmap")
         self.add_average_button = QPushButton("Available Averages")
-        self.add_average_button.setFixedWidth(self.add_average_button.sizeHint().width())
-
-        self.add_average_button.setContentsMargins(
-            2,
-            2,
-            2,
-            2
+        self.add_average_button.setFixedWidth(
+            self.add_average_button.sizeHint().width()
         )
+
+        self.add_average_button.setContentsMargins(2, 2, 2, 2)
 
         self.layout = QHBoxLayout()
         self.setLayout(self.layout)
 
-        self.setContentsMargins(
-            0,
-            0,
-            0,
-            0
-        )
+        self.setContentsMargins(0, 0, 0, 0)
 
         # Dialog box that pops up when you click the add average button.
-        self.average_box = FAverageBox(
-            parent=self,
-            data=averages
-        )
+        self.average_box = FAverageBox(parent=self, data=averages)
 
         self.layout.addWidget(self.check_heatmap)
         self.layout.addWidget(self.add_average_button)
@@ -524,6 +508,7 @@ class FSelectionModelToolbox(QWidget):
     #     else:
     #         selection_model.layoutChanged.emit() # noqa
 
+
 class FModelView(FTableView):
     """
     Model view for displaying the ratios and averages that the user uses to make a selection.
@@ -534,15 +519,15 @@ class FModelView(FTableView):
     parent: FSelectionModelWidget
         The widget containing the selection model.
     """
-    def __init__(
-            self,
-            parent: FSelectionModelWidget
-    ):
+
+    def __init__(self, parent: FSelectionModelWidget):
         super().__init__()
         self.parent = parent
         self.corner_btn = make_corner_button(parent=self)
 
-        self.verticalHeader().sectionDoubleClicked.connect(self.vertical_header_double_click)
+        self.verticalHeader().sectionDoubleClicked.connect(
+            self.vertical_header_double_click
+        )
 
         self.verticalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -557,12 +542,7 @@ class FModelView(FTableView):
             value = clipboard.text()
             model: QAbstractItemModel = self.model()
             for index in self.selectedIndexes():
-                model.setData(
-                    index=index,
-                    value=value,
-                    role=Qt.ItemDataRole.EditRole
-                )
-
+                model.setData(index=index, value=value, role=Qt.ItemDataRole.EditRole)
 
     def vertical_header_double_click(self):
         """
@@ -574,4 +554,3 @@ class FModelView(FTableView):
 
         index = selection[0]
         self.parent.selection_model.select_average_row(index=index)
-
