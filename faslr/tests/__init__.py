@@ -1,1 +1,1 @@
-from faslr.tests.constants import (ASSET_PATH)
+from faslr.tests.constants import ASSET_PATH

@@ -1,15 +1,15 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import (
     QColor,
-    QPalette
+    QPalette,
 )
 
-def qss_column_tab(
-        scheme: Qt.ColorScheme,
-        bottom_border_width: str,
-        margin_top: str,
 
-    ) -> str:
+def qss_column_tab(
+    scheme: Qt.ColorScheme,
+    bottom_border_width: str,
+    margin_top: str,
+) -> str:
     """
     Styles the column tab of the AnalysisPane. ColumnTab is the tab containing column information, with column
     referring to a Triangle column in Chainladder.
@@ -39,7 +39,7 @@ def qss_column_tab(
         tab_unselected_background = dark_unselected
         tab_selected_background = dark_selected
         # scrollbar_horizontal_background = dark_selected
-        qtabbar_border = 'darkgrey'
+        qtabbar_border = "darkgrey"
         # scrollbar_horizontal_groove_background = "rgb(42, 42, 42)"
         # scrollbar_handle_background = scrollbar_horizontal_background
     # Else, default to light, including headless environments like in GitHub Actions.
@@ -50,7 +50,6 @@ def qss_column_tab(
         qtabbar_border = light_selected
         # scrollbar_horizontal_groove_background = light_selected
         # scrollbar_handle_background = scrollbar_horizontal_background
-
 
     # Adjust issue with border not showing up when there's only 1 tab.
     qtabbar_tab_first = """
@@ -73,10 +72,7 @@ def qss_column_tab(
             margin-right: 0px;
             border-right: 0px;
         }}
-    """.format(
-        margin_top,
-        tab_unselected_background
-    )
+    """.format(margin_top, tab_unselected_background)
 
     # Tab background color when it is selected.
     qttabbar_selected = """
@@ -122,30 +118,30 @@ def qss_column_tab(
     #     QScrollBar::add-line:horizontal {
     #         width: 0px;
     #     }
-    #"""
+    # """
 
-    qss_str = "\n".join([
-        qtabbar_tab_first,
-        qttabbar_tab,
-        qttabbar_selected,
-        qtabwidget_pane,
-        # qscrollbar_horizontal,
-        # qscrollbar_handle_horizontal,
-        # qscrollbar_sub_line_horizontal,
-        # qscrollbar
-    ])
+    qss_str = "\n".join(
+        [
+            qtabbar_tab_first,
+            qttabbar_tab,
+            qttabbar_selected,
+            qtabwidget_pane,
+            # qscrollbar_horizontal,
+            # qscrollbar_handle_horizontal,
+            # qscrollbar_sub_line_horizontal,
+            # qscrollbar
+        ]
+    )
 
     # Further refinement - remove solid darkgrey borders if in dark mode.
     if scheme == Qt.ColorScheme.Dark:
-        qss_str = qss_str.replace(' solid darkgrey', '')
+        qss_str = qss_str.replace(" solid darkgrey", "")
 
     return qss_str
 
 
 def qss_analysis_tab_palette(
-        scheme: Qt.ColorScheme,
-        palette: QPalette,
-        role: QPalette.ColorRole
+    scheme: Qt.ColorScheme, palette: QPalette, role: QPalette.ColorRole
 ) -> None:
     """
     Adjusts the color surrounding the TriangleView but within the top-level tabs of the AnalysisTab.
@@ -165,20 +161,6 @@ def qss_analysis_tab_palette(
 
     """
     if scheme == Qt.ColorScheme.Dark:
-        palette.setColor(
-            role,
-            QColor.fromRgb(
-                42,
-                42,
-                42
-            )
-        )
+        palette.setColor(role, QColor.fromRgb(42, 42, 42))
     else:
-        palette.setColor(
-            role,
-            QColor.fromRgb(
-                245,
-                245,
-                245
-            )
-        )
+        palette.setColor(role, QColor.fromRgb(245, 245, 245))

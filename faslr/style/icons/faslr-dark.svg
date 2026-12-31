@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 136" width="136" height="136" role="img" aria-labelledby="title">
+  <title id="title">Faslr — Open loss triangle</title>
+  <g id="symbol">
+    <path fill="#ed291c" d="M0 0H64V64H0Z"/>
+    <path fill="#1249c5" d="M0 72H64L0 136Z"/>
+    <path fill="#ffce09" d="M72 0H136L72 64Z"/>
+    <path fill="#ffffff" d="M72 41H95L72 64Z"/>
+  </g>
+</svg>
