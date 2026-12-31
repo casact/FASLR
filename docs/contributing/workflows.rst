@@ -3,7 +3,7 @@ Continuous Integration
 
 FASLR uses continuous integration (CI) to check code style and run the
 test suite on pushes and pull requests. A separate workflow publishes
-the documentation from the server's checkout.
+the documentation after a successful build on ``main``.
 
 GitHub Actions runs all three workflows. When you push to a branch with
 an open pull request, you may see two runs for the same commit.
@@ -82,10 +82,14 @@ Docs
 ----
 
 The `Docs workflow <https://github.com/casact/FASLR/blob/main/.github/workflows/docs.yml>`_
-connects to the documentation server over SSH. It pulls updates in the
-server's checkout and runs ``docs/build_docs.sh`` to publish the Sphinx
-site and database schema. A successful run does not confirm that the
-server built your pull request's commit.
+builds the HTML and sample database on GitHub Actions using the locked
+dependencies. It checks that the Continuous Integration and Roadmap pages
+exist. Pull requests and branch pushes run these checks without publishing.
+
+Only a successful push to ``main`` sends the built files to the server over
+SSH. The server runs ``docs/build_docs.sh`` to generate the schema diagrams,
+update the media checkout and publish the site. If the build fails, check
+the Sphinx or sample database step before investigating the server.
 
 To preview your checkout without publishing, build the HTML locally.
 The ``-W`` option treats Sphinx warnings as errors.
