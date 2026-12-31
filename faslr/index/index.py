@@ -5,6 +5,7 @@ Contains main Index class and the widgets used to add them to loss models.
 from __future__ import annotations
 
 import typing
+from contextlib import contextmanager
 from typing import (
     TYPE_CHECKING,
     List,
@@ -53,6 +54,17 @@ if TYPE_CHECKING:  # pragma no coverage
     from pandas import DataFrame
 
     from faslr.model.index import IndexListView
+
+
+@contextmanager
+def _index_session(db_path: str):
+    """Release the SQLite file after an index read, even if the query fails."""
+    session, connection = connect_db(db_path=db_path)
+    try:
+        with connection, session:
+            yield session
+    finally:
+        connection.engine.dispose()
 
 
 class FIndex:
@@ -125,28 +137,25 @@ class FIndex:
             db = core.db
 
         res = {}  # Holds the result.
-        session, connection = connect_db(db_path=db)
+        with _index_session(db) as session:
+            index_record = (
+                session.query(IndexTable).filter(IndexTable.index_id == id_no).one()
+            )
 
-        index_record = (
-            session.query(IndexTable).filter(IndexTable.index_id == id_no).one()
-        )
+            res["Name"]: str = index_record.name
+            res["Description"]: str = index_record.description
 
-        res["Name"]: str = index_record.name
-        res["Description"]: str = index_record.description
+            values_query = (
+                session.query(IndexValuesTable)
+                .filter(IndexValuesTable.index_id == id_no)
+                .order_by(IndexValuesTable.year)
+            )
 
-        values_query = (
-            session.query(IndexValuesTable)
-            .filter(IndexValuesTable.index_id == id_no)
-            .order_by(IndexValuesTable.year)
-        )
+            origin = [r.year for r in values_query]
+            changes = [r.change for r in values_query]
 
-        origin = [r.year for r in values_query]
-        changes = [r.change for r in values_query]
-
-        res["Origin"] = origin
-        res["Changes"] = changes
-
-        connection.close()
+            res["Origin"] = origin
+            res["Changes"] = changes
 
         return res
 
@@ -430,9 +439,8 @@ class IndexInventory(QDialog):
             self.validate_indexes()
         else:
             # Get number of indexes in database.
-            session, connection = connect_db(db_path=core.db)
-            n_index = session.query(IndexTable).count()
-            connection.close()
+            with _index_session(core.db) as session:
+                n_index = session.query(IndexTable).count()
 
             self.indexes = []
             for i in range(n_index):
