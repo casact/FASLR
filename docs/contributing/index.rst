@@ -6,6 +6,7 @@ Contributing
    :maxdepth: 1
 
    roadmap
+   workflows
 
 There are two main ways to contribute.
 
@@ -14,6 +15,9 @@ Contributing to FASLR
 ======================
 
 Users who are interested in contributing to FASLR are free to open pull requests on the `project GitHub <https://github.com/casact/FASLR/pulls>`_.
+
+See :doc:`workflows` for the checks GitHub runs on each pull request and
+how to run them locally.
 
 There is currently no roadmap, and as this is an unpaid community volunteer effort, I don't feel comfortable telling people exactly what to do. The closest thing to a roadmap would be the `issues <https://github.com/casact/FASLR/issues>`_ page that lists the open tickets.
 

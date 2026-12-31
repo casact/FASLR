@@ -1,9 +1,9 @@
-from faslr.index.model_index import (
-    ModelIndexView,
-    ModelIndexModel
-)
-
 from pytestqt.qtbot import QtBot
+
+from faslr.index.model_index import (
+    ModelIndexModel,
+    ModelIndexView,
+)
 
 
 def test_model_index_view(qtbot: QtBot) -> None:

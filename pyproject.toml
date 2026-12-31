@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=80.9.0"]
+requires = ["setuptools>=83.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -23,15 +23,22 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3.14"
 ]
-keywords = ["actuarial", "reserving", "insurance", "chainladder", "software", "GUI"]
+keywords = [
+    "actuarial",
+    "reserving",
+    "insurance",
+    "chainladder",
+    "software",
+    "GUI"
+]
 dependencies = [
-    "chainladder >= 0.8",
+    "chainladder >= 0.10.1",
     "GitPython > 3",
     "pandas > 2",
-    "numpy > 2",
+    "numpy >= 2.5.3",
     "PyQt6 > 6",
-    "matplotlib > 3",
-    "sqlalchemy> 2 ",
+    "matplotlib >= 3.11.2",
+    "sqlalchemy >= 2.1.1",
     "ipython"
 ]
 
@@ -43,8 +50,8 @@ Repository = "https://github.com/casact/faslr"
 [project.optional-dependencies]
 docs = [
     "sphinx",
-    "sphinx_design==0.6.1",
-    "pydata-sphinx-theme==0.16.1"
+    "sphinx_design==0.7.0",
+    "pydata-sphinx-theme==0.22.0"
 ]
 test = [
     "pynput",
@@ -56,6 +63,42 @@ test = [
 all = [
     "faslr[docs, test]"
 ]
+
+[dependency-groups]
+dev = ["ruff>=0.17.8,<0.18"]
+
+[tool.setuptools.packages.find]
+include = [
+    "faslr",
+    "faslr.*"
+]
+
+[tool.setuptools.package-data]
+faslr = [
+    "samples/*.csv",
+    "templates/config_template.ini",
+    "style/icons/*.svg",
+    "style/icons/octicons/*.svg"
+]
+
 [tool.pytest.ini_options]
 testpaths = ["falsr/tests"]
 
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Packages re-export their public classes and constants.
+"__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
