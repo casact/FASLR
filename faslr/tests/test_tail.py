@@ -1,13 +1,12 @@
-import pytest
 import chainladder as cl
+import pytest
+from pytestqt.qtbot import QtBot
 
 from faslr.tail import (
     TailPane,
     TailTableModel,
-    TailTableView
+    TailTableView,
 )
-
-from pytestqt.qtbot import QtBot
 
 
 @pytest.fixture()
@@ -19,7 +18,7 @@ def tail_pane(qtbot: QtBot) -> TailPane:
     :return: A tail pane.
     """
 
-    triangle = cl.load_sample('genins')
+    triangle = cl.load_sample("genins")
     tail_pane = TailPane(triangle=triangle)
 
     qtbot.addWidget(tail_pane)

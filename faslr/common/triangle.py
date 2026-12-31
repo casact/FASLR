@@ -1,6 +1,4 @@
-from chainladder import (
-    Triangle
-)
+from chainladder import Triangle
 
 
 class FTriangle(Triangle):
