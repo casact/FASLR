@@ -8,6 +8,7 @@ scratch*.py
 *.log
 coverage.xml
 docs/_build/
+docs/_generated/
 __pycache__/
 *.egg-info
 /concepts/

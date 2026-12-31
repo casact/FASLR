@@ -16,6 +16,7 @@ from PyQt6.QtGui import (
     QAction,
     QColor,
     QFont,
+    QGuiApplication,
     QKeyEvent,
     QKeySequence,
 )
@@ -49,6 +50,7 @@ from faslr.style.factor import FACTOR_VIEW_QSS
 from faslr.style.triangle import (
     BLANK_TEXT,
     EXCL_FACTOR_COLOR,
+    LOWER_DIAG_COLOR_DARK,
     LOWER_DIAG_COLOR_LIGHT,
     MAIN_TRIANGLE_COLOR,
     RATIO_STYLE,
@@ -156,13 +158,23 @@ class FactorModel(FAbstractTableModel):
         if role == Qt.ItemDataRole.TextAlignmentRole:
             return Qt.AlignmentFlag.AlignRight
 
+        if role == Qt.ItemDataRole.ForegroundRole:
+            # Heatmap and exclusion fills can be light or dark in either theme.
+            if index.row() < self.triangle_spacer_row:
+                fill = self.data(index, Qt.ItemDataRole.BackgroundRole)
+                if fill is not None:
+                    return QColor("black" if fill.lightness() > 135 else "white")
+
         if role == Qt.ItemDataRole.BackgroundRole:
+            dark = QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+            lower = LOWER_DIAG_COLOR_DARK if dark else LOWER_DIAG_COLOR_LIGHT
+            base = None if dark else MAIN_TRIANGLE_COLOR
             if self._data.columns[index.column()] != "Ultimate Loss":
                 # Case when the index is on the lower diagonal
                 if (index.column() >= self.n_triangle_rows - index.row()) and (
                     index.row() < self.triangle_spacer_row
                 ):
-                    return LOWER_DIAG_COLOR_LIGHT
+                    return lower
                 # Case when the index is on the triangle
                 elif index.row() < self.triangle_spacer_row:
                     if self.heatmap_checked:
@@ -179,16 +191,16 @@ class FactorModel(FAbstractTableModel):
                         if exclude:
                             return EXCL_FACTOR_COLOR
                         else:
-                            return MAIN_TRIANGLE_COLOR
+                            return base
                 elif (index.row() == self.selected_spacer_row) | (
                     index.column() > self.n_triangle_columns - 1
                 ):
-                    return LOWER_DIAG_COLOR_LIGHT
+                    return lower
             else:
                 if index.row() < self.triangle_spacer_row - 1:
-                    return MAIN_TRIANGLE_COLOR
+                    return base
                 else:
-                    return LOWER_DIAG_COLOR_LIGHT
+                    return lower
 
         # Strike out the link ratios if double-clicked, but not the averaged factors at the bottom
         if (
@@ -300,7 +312,7 @@ class FactorModel(FAbstractTableModel):
             average = df_ldfs_to_calc["Type"].iloc[i]
 
             development = cl.Development(
-                drop=drop_list,
+                drop=drop_list or None,
                 n_periods=[ldf_years] * ratios.shape[1],
                 average=LDF_AVERAGES[average],
             )

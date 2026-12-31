@@ -5,6 +5,9 @@ The **Segments** pane on the left of the :doc:`main window <main>` lists
 the segments in the connected database. Each segment owns its data views.
 Double-click a segment to open its tab or return to a tab you already opened.
 
+.. screenshot:: project/main-window
+   :alt: Personal Lines folders and a top-level Workers compensation segment
+
 Folders are optional. You can organize segments by product, geography,
 team or any other grouping, and leave other segments at the top level.
 Expanding a folder shows its contents. Grouping segments does not combine

@@ -7,4 +7,5 @@ FASLR provides three diagnostic tests to check whether the chain ladder method a
 #. Mack individual-year valuation correlation test
 #. Mack all-year valuation correlation test
 
-.. image:: https://faslr.com/media/mack_diagnostics.png
+.. screenshot:: analysis/mack-diagnostics
+   :alt: Mack valuation and development correlation test results

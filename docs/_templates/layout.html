@@ -1,0 +1,10 @@
+{% extends "!layout.html" %}
+
+{% block body_tag %}
+  {# Without a page TOC, ScrollSpy scans external links for heading IDs. #}
+  {% if remove_sidebar_secondary %}
+    {{ super() | replace('data-bs-spy="scroll"', '') }}
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}

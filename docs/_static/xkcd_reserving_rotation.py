@@ -152,8 +152,11 @@ with plt.xkcd():
     #     # bbox=dict(facecolor='none', edgecolor='black', pad=10.0)
     # )
 
-    draw_stick_figure(ax, x=0.1, y=0.45, quote="           ")
+    draw_stick_figure(
+        ax, x=0.1, y=0.45, quote="           ", color=plt.rcParams["text.color"]
+    )
 
     # plt.show()
 
-    plt.savefig("docs/_static/xkcd_reserving_rotation.png")
+    if __name__ == "__main__":
+        plt.savefig("docs/_static/xkcd_reserving_rotation.png")

@@ -3,30 +3,38 @@
 Gallery
 =======
 
-.. grid::
+Select a screenshot to see the full window. Use the color mode button in the
+navigation bar to switch between light and dark screenshots.
+
+.. grid:: 1 1 2 3
+   :gutter: 3
 
    .. grid-item-card:: Main Window
-      :img-top: https://faslr.com/media/basic_ui_09082021.png
-      :link: https://faslr.com/media/basic_ui_09082021.png
+
+      .. screenshot:: project/main-window
+         :alt: Main window with the segment tree and a cumulative paid triangle
 
    .. grid-item-card:: Heatmap
-      :img-top: https://faslr.com/media/heatmap.png
-      :link: https://faslr.com/media/heatmap.png
+
+      .. screenshot:: analysis/heatmap
+         :alt: Link ratios colored by development age
 
    .. grid-item-card:: Mack Diagnostics
-      :img-top: https://faslr.com/media/mack_diagnostics.png
-      :link: https://faslr.com/media/mack_diagnostics.png
 
-.. grid::
+      .. screenshot:: analysis/mack-diagnostics
+         :alt: Mack valuation and development correlation test results
 
    .. grid-item-card:: Custom LDFs
-      :img-top: https://faslr.com/media/custom_ldfs.png
-      :link: https://faslr.com/media/custom_ldfs.png
+
+      .. screenshot:: analysis/custom-ldfs
+         :alt: Link Ratio Averages and the Add LDF Average form for a five-year straight average
 
    .. grid-item-card:: Import Wizard
-      :img-top: https://faslr.com/media/import_wizard_gallery.png
-      :link: https://faslr.com/media/import_wizard_gallery.png
+
+      .. screenshot:: data/mapped-import
+         :alt: Paid and reported claims mapped in the import wizard
 
    .. grid-item-card:: Chain Ladder Method
-      :img-top: https://faslr.com/media/chain_ladder_method.png
-      :link: https://faslr.com/media/chain_ladder_method.png
+
+      .. screenshot:: analysis/chain-ladder
+         :alt: Chain Ladder development table

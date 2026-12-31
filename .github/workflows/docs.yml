@@ -7,30 +7,57 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
     name: Docs
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
+          path: current
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v7
-        with:
-          python-version: '3.14'
-      - name: Install Qt runtime libraries
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0
-      - name: Build documentation
+      - name: Build the rendering environment
+        run: docker build --tag faslr-docs - < current/docs/Dockerfile
+      - name: Build HTML and verify screenshot reproducibility
         run: |
-          uv run --locked --extra docs sphinx-build -W -b html docs docs/_build/html
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/current:/source" faslr-docs sh -ec '
+            make -C docs html SPHINXOPTS="-E -W"
+            cp -r docs/_generated /tmp/first
+            make -C docs screenshots
+            diff -qr /tmp/first docs/_generated
+            uv run --locked --extra docs python faslr/samples/db/generate_sample_db.py
+            test -s sample.db
+          '
+          cd current
           test -s docs/_build/html/contributing/workflows.html
           test -s docs/_build/html/contributing/roadmap.html
           grep -q 'href="workflows.html"' docs/_build/html/contributing/index.html
           grep -q 'href="roadmap.html"' docs/_build/html/contributing/index.html
-      - name: Generate sample database
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faslr-docs-${{ github.sha }}
+          path: current/docs/_build/html/
+          if-no-files-found: error
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Compare pull request screenshots with the base revision
+        if: github.event_name == 'pull_request'
         run: |
-          uv run --locked --extra docs python faslr/samples/db/generate_sample_db.py
-          test -s sample.db
+          if test -f base/docs/screenshots/generate.py; then
+            docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/base:/source" faslr-docs make -C docs screenshots
+          fi
+          python3 current/docs/screenshots/compare.py base/docs/_generated/screenshots current/docs/_generated/screenshots comparison
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: screenshot-comparison
+          path: comparison/
+          if-no-files-found: error
       - name: Publish the tested files
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: current
         shell: bash
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}

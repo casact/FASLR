@@ -1,15 +1,92 @@
 :html_theme.sidebar_secondary.remove:
 
-FASLR: Free Actuarial System for Loss Reserving
-================================================
+Free Actuarial System *for Loss Reserving*
+==========================================
 
-FASLR (`fæzlɹ <https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan>`_) is a Linux-based frontend for open-source loss reserving packages. Current plans are to support the `Chainladder <https://github.com/casact/chainladder-python/>`_ package.
+Explore loss triangles, compare actuarial methods, and manage reserve reviews in an open-source desktop application.
 
-FASLR will assist in the proper governance of periodic reserve reviews. In addition to being a GUI in which actuarial analyses can be done, it will also serve as a portal through which current and past analyses can be managed. Each reserve analysis will have metadata that indicates its status (in progress, review needed, signed-off), and by storing past analyses, FASLR will make it easy to compare quarter-by-quarter reviews without having to awkwardly navigate company shared folders and spreadsheets.
+.. container:: home-actions
 
-The actuarial methods and example data used in this project are derived from publicly available papers and data sources. The GUI is developed in Python using the open-source PyQt6 package. The `source code <https://github.com/casact/FASLR>`_ is available on the `CAS GitHub page <https://github.com/casact>`_.
+   :doc:`Get started <user/starting/install>`
+   :doc:`User guide <user/index>`
+   :doc:`Explore features <gallery/index>`
 
-.. image:: https://faslr.com/media/basic_ui_09082021.png
+.. raw:: html
+   :file: loss-triangle.svg
+
+.. only:: html
+
+   .. container:: feature-tour
+
+      .. raw:: html
+
+         <div class="tour-actions">
+           <button class="tour-back" type="button">← Back to home</button>
+           <div class="tour-controls">
+             <button type="button" aria-label="Previous feature">←</button>
+             <span class="tour-count"></span>
+             <button type="button" aria-label="Next feature">→</button>
+           </div>
+         </div>
+
+      .. container:: feature-slide
+
+         .. rubric:: Estimate Ultimate Losses
+
+         Conduct reserve analyses using deterministic and stochastic models offered by the `chainladder-python <https://chainladder-python.readthedocs.io/>`_ package.
+
+         .. screenshot:: analysis/chain-ladder
+            :alt: Chain ladder table with link ratios, factor selections and ultimate losses
+
+      .. container:: feature-slide
+
+         .. rubric:: Flexible Segmentation
+
+         FASLR accepts any type of hierarchical business segmentation. Organize geographic regions, coverages, operating units, and layers to suit your needs.
+
+         .. raw:: html
+
+            <div class="segment-example">
+              <div class="segment-demo">
+                <div class="segment-trees"></div>
+              </div>
+            </div>
+
+      .. container:: feature-slide
+
+         .. rubric:: Retrospective Studies
+
+         Historical premiums, losses, and prior selections are stored in a database. These can be retrieved at a later date to conduct actual vs. expected and portfolio monitoring studies.
+
+         .. raw:: html
+            :file: retrospective.html
+
+      .. container:: feature-slide
+
+         .. rubric:: Triangle Diagnostics
+
+         Diagnostics test whether assumptions are violated prior to modeling.
+
+         .. screenshot:: analysis/mack-diagnostics
+            :alt: Mack development and valuation correlation test results
+
+      .. container:: feature-slide
+
+         .. rubric:: Triangle Manipulation
+
+         Toggle between incremental and cumulative triangles, view link ratios, and analyze heatmaps using the underlying `chainladder <https://chainladder-python.readthedocs.io/>`_ package.
+
+         .. screenshot:: analysis/heatmap
+            :alt: A heatmap of link ratios by accident year and development age
+
+      .. container:: feature-slide
+
+         .. rubric:: Custom Link Ratio Patterns
+
+         Choose between volume-weighted, straight, medial, and geometric averages. You can also import averages from external sources and studies.
+
+         .. screenshot:: analysis/custom-ldfs
+            :alt: A five-year straight average beside the available volume-weighted averages
 
 .. toctree::
    :hidden:

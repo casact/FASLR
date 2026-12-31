@@ -1,0 +1,79 @@
+"""Project explorer and connection screenshots."""
+
+from docs.screenshots.fixtures import (
+    project_tree,
+    workspace,
+)
+from docs.screenshots.scenes import screenshot
+from docs.screenshots.window import capture
+from faslr.__main__ import MainWindow
+from faslr.connection import ConnectionDialog
+from faslr.project import ProjectDialog
+
+
+@screenshot("project/startup")
+def startup(window: MainWindow):
+    """Show the application before opening a database.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with no database connected.
+    :rtype: QPixmap
+    """
+    return capture(window)
+
+
+@screenshot("project/connection")
+def connection(window: MainWindow):
+    """Show the option to create a database.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the database connection dialog.
+    :rtype: QPixmap
+    """
+    dialog = ConnectionDialog(window.menu_bar)
+    dialog.new_connection.setChecked(True)
+    return capture(window, dialog, size=(340, 132))
+
+
+@screenshot("project/new-segment")
+def new_segment(window: MainWindow):
+    """Name a segment at the top level.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the new segment dialog.
+    :rtype: QPixmap
+    """
+    project_tree(window)
+    dialog = ProjectDialog(window)
+    dialog.name_edit.setText("Personal Auto BI")
+    dialog.button_box.button(dialog.ok_button).setFocus()
+    return capture(window, dialog)
+
+
+@screenshot("project/move-segment")
+def move_segment(window: MainWindow):
+    """Preview moving a segment under California.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with California selected as the destination folder.
+    :rtype: QPixmap
+    """
+    ca = project_tree(window)
+    segment = window.project_model.store.save("segment", "Personal Auto BI")
+    window.project_pane.refresh(segment)
+    dialog = ProjectDialog(window, item=window.project_model.items[segment])
+    dialog.folder_combo.setCurrentIndex(dialog.folder_combo.findData(ca))
+    dialog.button_box.button(dialog.ok_button).setFocus()
+    return capture(window, dialog)
+
+
+@screenshot("project/main-window")
+def main_window(window: MainWindow):
+    """Show the populated segment tree.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the populated project tree.
+    :rtype: QPixmap
+    """
+    workspace(window)
+    return capture(window)

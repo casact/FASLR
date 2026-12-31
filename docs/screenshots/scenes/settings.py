@@ -1,0 +1,34 @@
+"""Application settings screenshots."""
+
+from docs.screenshots.scenes import screenshot
+from docs.screenshots.window import capture
+from faslr.__main__ import MainWindow
+from faslr.constants import CONFIG_TEMPLATES_PATH
+from faslr.settings import SettingsDialog
+
+
+@screenshot("project/settings")
+def settings(window: MainWindow):
+    """Show the startup settings.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with startup preferences.
+    :rtype: QPixmap
+    """
+    dialog = SettingsDialog(config_path=CONFIG_TEMPLATES_PATH)
+    return capture(window, dialog, size=(620, 320))
+
+
+@screenshot("project/plot-settings")
+def plot_settings(window: MainWindow):
+    """Select the plots page in the settings dialog.
+
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with plot preferences.
+    :rtype: QPixmap
+    """
+    dialog = SettingsDialog(config_path=CONFIG_TEMPLATES_PATH)
+    plots = dialog.list_model.index(2)
+    dialog.list_pane.setCurrentIndex(plots)
+    dialog.update_config_layout(plots)
+    return capture(window, dialog, size=(620, 320))
