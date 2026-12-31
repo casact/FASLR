@@ -11,4 +11,9 @@ Due to the documentation's current reliance on [PyData Sphinx Theme](https://pyd
 
 # Deployment
 
-New versions of the docs are deployed via SSH by logging into the server, and then running the file **build_docs.sh** that is also located in this directory. This build script will pull the repo contents and then run the sphinx command **make html**.
+The [Docs workflow](../.github/workflows/docs.yml) builds HTML and the sample
+database with uv on the runner. Only pushes to `main` publish over SSH.
+The server unpacks the files into a temporary directory and runs
+`bash docs/build_docs.sh` there. The script expects the [SchemaSpy dependencies](db/README.md)
+under `/root/schema` and the website and media checkout under `/var/www/faslr.com`.
+The server does not need a FASLR checkout or a Python environment for this job.

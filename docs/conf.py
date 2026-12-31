@@ -6,17 +6,8 @@
 # full list see the documentation:
 # http://www.sphinx-doc.org/en/master/config
 
-# -- Path setup --------------------------------------------------------------
-
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-
-import sys
-
-sys.path.append("..")
-from faslr.constants.general import BUILD_VERSION  # noqa
-
+import runpy
+from pathlib import Path
 
 # -- Project information -----------------------------------------------------
 
@@ -24,8 +15,9 @@ project = "FASLR"
 copyright = "2022"  # noqa
 author = "Gene Dan"
 
-# The short X.Y version
-version = BUILD_VERSION
+# Read the version without importing the desktop application and Qt.
+version_file = Path(__file__).resolve().parents[1] / "faslr" / "_version.py"
+version = runpy.run_path(str(version_file))["__version__"]
 
 # -- General configuration ---------------------------------------------------
 
