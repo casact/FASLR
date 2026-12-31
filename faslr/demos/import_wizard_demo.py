@@ -1,8 +1,8 @@
 import sys
 
-from faslr.data import DataImportWizard
-
 from PyQt6.QtWidgets import QApplication
+
+from faslr.data import DataImportWizard
 
 app = QApplication(sys.argv)
 
