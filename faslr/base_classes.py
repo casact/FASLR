@@ -1,19 +1,16 @@
 from PyQt6.QtWidgets import (
     QComboBox,
+    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
-    QDoubleSpinBox,
     QSpinBox,
-    QWidget
+    QWidget,
 )
 
 
 class FDoubleSpinBox(QWidget):
     def __init__(
-        self,
-        label: str = None,
-        value: float = None,
-        single_step: float = None
+        self, label: str = None, value: float = None, single_step: float = None
     ):
         """
         A combination of a label with an accompanying double spin box.
@@ -38,12 +35,7 @@ class FDoubleSpinBox(QWidget):
 
 
 class FSpinBox(QWidget):
-    def __init__(
-            self,
-            label: str,
-            value: int,
-            single_step: int
-    ):
+    def __init__(self, label: str, value: int, single_step: int):
         """
         A combination of a label with an accompanying spin box.
 
@@ -68,10 +60,7 @@ class FSpinBox(QWidget):
 
 
 class FComboBox(QWidget):
-    def __init__(
-            self,
-            label: str = None
-    ):
+    def __init__(self, label: str = None):
         """
         A combination of a label with a combo box.
 

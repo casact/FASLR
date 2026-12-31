@@ -7,5 +7,7 @@ scratch*.py
 *.log
 coverage.xml
 docs/_build/
-debian/files
+__pycache__/
 *.egg-info
+/concepts/
+.ruff_cache/

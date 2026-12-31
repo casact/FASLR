@@ -1,37 +1,30 @@
 import configparser
+
 import pytest
-
-from faslr.__main__ import MainWindow
-
-from faslr.constants import DEFAULT_DIALOG_PATH
-
-import faslr.core as core
-
-from faslr.settings import (
-    SettingsDialog,
-    SettingsListModel
-)
-
 from pynput.keyboard import (
     Controller,
-    Key
+    Key,
 )
-
 from PyQt6.QtCore import (
     Qt,
-    QTimer
+    QTimer,
 )
-
-from PyQt6.QtWidgets import QApplication, QDialogButtonBox
-
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialogButtonBox,
+)
 from pytestqt.qtbot import QtBot
+
+from faslr.__main__ import MainWindow
+from faslr.constants import DEFAULT_DIALOG_PATH
+from faslr.settings import (
+    SettingsDialog,
+    SettingsListModel,
+)
 
 
 @pytest.fixture()
-def settings_dialog(
-        qtbot: QtBot,
-        setup_config: str
-) -> SettingsDialog:
+def settings_dialog(qtbot: QtBot, setup_config: str) -> SettingsDialog:
     """
     Common settings dialog to be used throughout the tests.
 
@@ -44,18 +37,14 @@ def settings_dialog(
     qtbot.addWidget(main_window)
 
     settings_dialog = SettingsDialog(
-        config_path=setup_config,
-        parent=main_window.menu_bar
+        config_path=setup_config, parent=main_window.menu_bar
     )
 
     yield settings_dialog
 
 
 @pytest.fixture()
-def settings_dialog_full(
-        qtbot: QtBot,
-        setup_config: str
-) -> SettingsDialog:
+def settings_dialog_full(qtbot: QtBot, setup_config: str) -> SettingsDialog:
     """
     Similar to settings dialog, but with the config file pointing to the sample database.
 
@@ -67,16 +56,15 @@ def settings_dialog_full(
     config = configparser.ConfigParser()
     config.read(setup_config)
     config.sections()
-    config['STARTUP_CONNECTION']['startup_db'] = DEFAULT_DIALOG_PATH + '/sample.db'
-    with open(setup_config, 'w') as configfile:
+    config["STARTUP_CONNECTION"]["startup_db"] = DEFAULT_DIALOG_PATH + "/sample.db"
+    with open(setup_config, "w") as configfile:
         config.write(configfile)
 
     main_window = MainWindow()
     qtbot.addWidget(main_window)
 
     settings_dialog = SettingsDialog(
-        config_path=setup_config,
-        parent=main_window.menu_bar
+        config_path=setup_config, parent=main_window.menu_bar
     )
 
     yield settings_dialog
@@ -94,9 +82,7 @@ def test_settings_list_model() -> None:
 
 
 def test_settings_dialog(
-        qtbot: QtBot,
-        setup_config: str,
-        settings_dialog: SettingsDialog
+    qtbot: QtBot, setup_config: str, settings_dialog: SettingsDialog
 ) -> None:
     """
     Test initialization of settings dialog box.
@@ -115,9 +101,7 @@ def test_settings_dialog(
 
 
 def test_settings_connection(
-        qtbot: QtBot,
-        setup_config: str,
-        settings_dialog: SettingsDialog
+    qtbot: QtBot, setup_config: str, settings_dialog: SettingsDialog
 ) -> None:
     """
     Test connecting to a default database.
@@ -134,31 +118,21 @@ def test_settings_connection(
         dialog = QApplication.activeModalWidget()
         qtbot.addWidget(dialog)
 
-        qtbot.waitUntil(
-            callback=dialog.isVisible,
-            timeout=5000
-        )
-        keyboard.type('sample.db')
+        qtbot.waitUntil(callback=dialog.isVisible, timeout=5000)
+        keyboard.type("sample.db")
         keyboard.press(Key.enter)
         keyboard.release(Key.enter)
 
     qtbot.addWidget(settings_dialog)
 
-    QTimer.singleShot(
-        500,
-        handle_dialog
-    )
+    QTimer.singleShot(500, handle_dialog)
 
-    qtbot.mouseClick(
-        settings_dialog.connect_button,
-        Qt.MouseButton.LeftButton,
-        delay=1
-    )
+    qtbot.mouseClick(settings_dialog.connect_button, Qt.MouseButton.LeftButton, delay=1)
 
 
 def test_delete_configuration(
-        qtbot: QtBot,
-        settings_dialog: SettingsDialog,
+    qtbot: QtBot,
+    settings_dialog: SettingsDialog,
 ) -> None:
     """
     Tests deleting (resetting) the configuration.
@@ -171,16 +145,11 @@ def test_delete_configuration(
     qtbot.addWidget(settings_dialog)
 
     qtbot.mouseClick(
-        settings_dialog.delete_configuration_button,
-        Qt.MouseButton.LeftButton,
-        delay=1
+        settings_dialog.delete_configuration_button, Qt.MouseButton.LeftButton, delay=1
     )
 
 
-def test_accept(
-        qtbot: QtBot,
-        settings_dialog: SettingsDialog
-) -> None:
+def test_accept(qtbot: QtBot, settings_dialog: SettingsDialog) -> None:
     """
     Test pressing the OK button of the settings dialog.
 
@@ -194,14 +163,11 @@ def test_accept(
     qtbot.mouseClick(
         settings_dialog.button_box.button(QDialogButtonBox.StandardButton.Ok),
         Qt.MouseButton.LeftButton,
-        delay=1
+        delay=1,
     )
 
 
-def test_reset_connection(
-        qtbot: QtBot,
-        settings_dialog_full: SettingsDialog
-) -> None:
+def test_reset_connection(qtbot: QtBot, settings_dialog_full: SettingsDialog) -> None:
     """
     Test resetting the connection.
 
@@ -213,7 +179,5 @@ def test_reset_connection(
     qtbot.addWidget(settings_dialog_full)
 
     qtbot.mouseClick(
-        settings_dialog_full.reset_connection_button,
-        Qt.MouseButton.LeftButton,
-        delay=1
+        settings_dialog_full.reset_connection_button, Qt.MouseButton.LeftButton, delay=1
     )

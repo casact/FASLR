@@ -1,3 +1,1 @@
-from faslr.methods.expected_loss import (
-    ExpectedLossWidget
-)
+from faslr.methods.expected_loss import ExpectedLossWidget

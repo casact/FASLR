@@ -1,10 +1,10 @@
-import git
 import os
-
-from faslr._version import __version__
 from os.path import dirname
+from pathlib import Path
+
 from PyQt6.QtWidgets import QFileDialog
 
+from faslr._version import __version__
 
 BUILD_VERSION = __version__
 
@@ -22,61 +22,65 @@ ROOT_PATH = dirname(dirname(os.path.realpath(__file__)))
 # Path of the FASLR main repo (e.g., FASLR)
 REPO_PATH = dirname(ROOT_PATH)
 
-# Path of the configuration file
-CONFIG_PATH = os.path.join(ROOT_PATH, 'faslr.ini')
+# Identify editable checkouts by the source location, never by the working directory.
+IS_DEVELOPMENT = (Path(REPO_PATH) / "pyproject.toml").is_file()
+APPLICATION_NAME = "FASLR-Dev" if IS_DEVELOPMENT else "FASLR"
+DISPLAY_NAME = "FASLR (Development)" if IS_DEVELOPMENT else "FASLR"
+DESKTOP_FILE_NAME = "com.faslr.FASLR.Devel" if IS_DEVELOPMENT else "com.faslr.FASLR"
+
+
+def _user_directory(variable: str, fallback: str) -> Path:
+    path = Path(os.environ.get(variable, ""))
+    return (path if path.is_absolute() else Path.home() / fallback) / "faslr"
+
+
+# Keep each checkout's existing settings and startup connection local to it.
+if IS_DEVELOPMENT:
+    CONFIG_PATH = os.path.join(ROOT_PATH, "faslr.ini")
+    LOG_PATH = os.path.join(ROOT_PATH, "faslr.log")
+    DEFAULT_DIALOG_PATH = REPO_PATH
+else:
+    CONFIG_PATH = str(_user_directory("XDG_CONFIG_HOME", ".config") / "faslr.ini")
+    LOG_PATH = str(_user_directory("XDG_STATE_HOME", ".local/state") / "faslr.log")
+    DEFAULT_DIALOG_PATH = str(Path.home())
 
 # Path for template files, i.e., the generic configuration file
-TEMPLATES_PATH = os.path.join(dirname(dirname(os.path.realpath(__file__))), 'templates')
+TEMPLATES_PATH = os.path.join(dirname(dirname(os.path.realpath(__file__))), "templates")
 
-CONFIG_TEMPLATES_PATH = os.path.join(TEMPLATES_PATH, 'config_template.ini')
+CONFIG_TEMPLATES_PATH = os.path.join(TEMPLATES_PATH, "config_template.ini")
 
-# Default path for file saves and opens
-
-DEFAULT_DIALOG_PATH = dirname(ROOT_PATH)
-
-SAMPLE_DIALOG_PATH = dirname(ROOT_PATH) + '/faslr/samples/'
+SAMPLE_DIALOG_PATH = dirname(ROOT_PATH) + "/faslr/samples/"
 
 # Path for icons
-ICONS_PATH = os.path.join(dirname(dirname(os.path.realpath(__file__))), 'style/icons/')
+ICONS_PATH = os.path.join(dirname(dirname(os.path.realpath(__file__))), "style/icons/")
 
 # URL of the documentation website
-DOCUMENTATION_URL = 'https://faslr.com'
+DOCUMENTATION_URL = "https://faslr.com"
 
-GITHUB_URL = 'https://github.com/casact/faslr'
+GITHUB_URL = "https://github.com/casact/faslr"
 
-DISCUSSIONS_URL = 'https://github.com/casact/FASLR/discussions'
+DISCUSSIONS_URL = "https://github.com/casact/FASLR/discussions"
 
-ISSUES_URL = 'https://github.com/casact/FASLR/issues'
+ISSUES_URL = "https://github.com/casact/FASLR/issues"
 
 OCTICONS_PATH = os.path.join(
-    dirname(dirname(os.path.realpath(__file__))),
-    'style/icons/octicons/'
+    dirname(dirname(os.path.realpath(__file__))), "style/icons/octicons/"
 )
 
 
-repo = git.Repo(search_parent_directories=True)
+# Installed copies and source archives have no checkout metadata.
+CURRENT_BRANCH = BRANCH_SHA = CURRENT_COMMIT_LONG = CURRENT_COMMIT = ""
+if IS_DEVELOPMENT and (Path(REPO_PATH) / ".git").exists():
+    import git
 
-try:
-    branch = repo.active_branch
-    CURRENT_BRANCH = branch.name
-    BRANCH_SHA = repo.git.rev_parse(
-        branch,
-        short=6
-    )
-# Don't cover this block - won't be able to test it without leaving current commit
-except TypeError:  # pragma no coverage
-    CURRENT_BRANCH = "Detached HEAD"
-    BRANCH_SHA = "None"
+    repo = git.Repo(REPO_PATH)
+    CURRENT_COMMIT_LONG = repo.head.commit.hexsha
+    CURRENT_COMMIT = repo.git.rev_parse(CURRENT_COMMIT_LONG, short=6)
+    if repo.head.is_detached:
+        CURRENT_BRANCH = "Detached HEAD"
+    else:
+        CURRENT_BRANCH = repo.active_branch.name
+        BRANCH_SHA = CURRENT_COMMIT
 
-sha = repo.head.commit.hexsha
-
-CURRENT_COMMIT_LONG = sha
-
-CURRENT_COMMIT = repo.git.rev_parse(
-    sha,
-    short=6
-)
-
-SAMPLE_DB_NAME = 'sample.db'
-
-SAMPLE_DB_DEFAULT_PATH = REPO_PATH + '/' + SAMPLE_DB_NAME
+SAMPLE_DB_NAME = "sample.db"
+SAMPLE_DB_DEFAULT_PATH = os.path.join(DEFAULT_DIALOG_PATH, SAMPLE_DB_NAME)

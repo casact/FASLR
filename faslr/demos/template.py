@@ -1,13 +1,12 @@
 """
 Boilerplate code for writing demos.
 """
+
 import sys
 
-from faslr.demos.sample_db import set_sample_db
+from PyQt6.QtWidgets import QApplication
 
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.demos.sample_db import set_sample_db
 
 set_sample_db()
 
