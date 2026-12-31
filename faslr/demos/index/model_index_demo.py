@@ -1,12 +1,9 @@
 import sys
 
+from PyQt6.QtWidgets import QApplication
+
 from faslr.demos.sample_db import set_sample_db
-
 from faslr.model import FModelIndex
-
-from PyQt6.QtWidgets import (
-    QApplication
-)
 
 set_sample_db()
 

@@ -1,21 +1,20 @@
 """
 Demo of Clark growth curve method.
 """
-import chainladder as cl
+
 import sys
 
-from faslr.demos.sample_db import set_sample_db
+import chainladder as cl
+from PyQt6.QtWidgets import QApplication
 
-from PyQt6.QtWidgets import (
-    QApplication
-)
+from faslr.demos.sample_db import set_sample_db
 from faslr.methods.clark_ldf import ClarkLDFWidget
 
 set_sample_db()
 
-genins = cl.load_sample('genins')
+genins = cl.load_sample("genins")
 
-genins.rename('columns', 'Reported Claims')
+genins.rename("columns", "Reported Claims")
 
 app = QApplication(sys.argv)
 
