@@ -53,7 +53,7 @@ from faslr.constants import (
     QT_FILEPATH_OPTION,
     SAMPLE_DIALOG_PATH,
 )
-from faslr.hierarchy import ProjectStore
+from faslr.hierarchy import ProjectManager
 from faslr.schema import (
     ProjectViewData,
     ProjectViewTable,
@@ -121,7 +121,7 @@ class DataPane(QWidget):
         main_window: MainWindow = None,
     ):
         """
-        Bind a data pane to a segment in the current project store.
+        Bind a data pane to a segment in the current project manager.
 
         Parameters
         ----------
@@ -130,7 +130,7 @@ class DataPane(QWidget):
         parent : QTabWidget, optional
             Tab widget containing this pane.
         main_window : MainWindow, optional
-            Window providing the project store. Standalone panes use the active
+            Window providing the project manager. Standalone panes use the active
             database.
 
         Raises
@@ -143,13 +143,13 @@ class DataPane(QWidget):
         self.wizard = None
         self.main_window = main_window
         self.parent = parent
-        # Bind the pane to its original store, even if another window connects.
-        self.store = main_window.project_model.store if main_window else None
-        if self.store is None:
-            self.store = ProjectStore(core.db)
+        # Bind the pane to its original manager, even if another window connects.
+        self.manager = main_window.project_model.manager if main_window else None
+        if self.manager is None:
+            self.manager = ProjectManager(core.db)
         if project_id is None:
             # Standalone demos may open a single-segment sample directly.
-            _, segments = self.store.contents()
+            _, segments = self.manager.contents()
             if len(segments) != 1:
                 raise ValueError("Choose a segment before opening its data.")
             project_id = segments[0].segment_id
@@ -260,7 +260,7 @@ class DataPane(QWidget):
             "paid_loss",
             "reported_loss",
         ]
-        with Session(self.store.engine) as session, session.begin():
+        with Session(self.manager.engine) as session, session.begin():
             session.add(project_view)
             session.flush()
             data["view_id"] = project_view.view_id
@@ -801,7 +801,7 @@ class ProjectDataModel(FAbstractTableModel):
         ]
 
         query = segment_views(parent.project_id)
-        with parent.store.engine.connect() as connection:
+        with parent.manager.engine.connect() as connection:
             self._data = pd.read_sql(query, con=connection)
         self._data.columns = column_list
 
@@ -877,7 +877,7 @@ class ProjectDataView(FTableView):
             )
         )
 
-        with self.parent.store.engine.connect() as connection:
+        with self.parent.manager.engine.connect() as connection:
             df = pd.read_sql(query, con=connection)
         if df.empty:
             return

@@ -16,24 +16,24 @@ level, moves it into a folder and checks the stored relationship.
    from pathlib import Path
    from tempfile import TemporaryDirectory
 
-   from faslr.hierarchy import ProjectStore
+   from faslr.hierarchy import ProjectManager
 
    with TemporaryDirectory() as directory:
-       store = ProjectStore(Path(directory) / "example.db", create=True)
+       manager = ProjectManager(Path(directory) / "example.db", create=True)
        try:
-           auto = store.save("segment", "Auto injury")
-           folder = store.save("folder", "Personal Lines")
-           store.save("segment", "Auto injury", parent_id=folder, item_id=auto)
-           folders, segments = store.contents()
+           auto = manager.save("segment", "Auto injury")
+           folder = manager.save("folder", "Personal Lines")
+           manager.save("segment", "Auto injury", parent_id=folder, item_id=auto)
+           folders, segments = manager.contents()
            assert segments[0].segment_id == auto
            assert segments[0].folder_id == folder
        finally:
-           store.engine.dispose()
+           manager.engine.dispose()
 
 Storage and queries
 -------------------
 
-.. autoclass:: faslr.hierarchy.ProjectStore
+.. autoclass:: faslr.hierarchy.ProjectManager
    :members: contents, save, delete, edit
 
 .. autofunction:: faslr.utilities.queries.segment_views

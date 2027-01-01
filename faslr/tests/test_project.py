@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import populate_project_tree
-from faslr.hierarchy import ProjectStore
+from faslr.hierarchy import ProjectManager
 from faslr.project import ProjectDialog
 from faslr.schema import ProjectViewTable
 
@@ -43,7 +43,7 @@ def window(
     qtbot.addWidget(main)
     assert not main.menu_bar.new_action.isEnabled()
     path = tmp_path / "projects.db"
-    ProjectStore(path, create=True).engine.dispose()
+    ProjectManager(path, create=True).engine.dispose()
     populate_project_tree(str(path), main)
     assert main.menu_bar.new_action.isEnabled()
     assert main.menu_bar.folder_action.isEnabled()
@@ -91,7 +91,7 @@ def test_name_only(window):
     assert window.project_model.rowCount() == 0
     index = submit(window, "  Auto BI  ")
     assert index.data() == "Auto BI"
-    folders, segments = ProjectStore(window.db).contents()
+    folders, segments = ProjectManager(window.db).contents()
     assert not folders
     assert len(segments) == 1
     assert segments[0].folder_id is None
@@ -130,7 +130,7 @@ def test_move_and_reopen(window):
     dialog.save()
     assert tabs.tabText(tabs.currentIndex()) == "Liability"
     assert tabs.tabToolTip(tabs.currentIndex()) == "West / Auto / Liability"
-    assert ProjectStore(window.db).contents()[1][0].folder_id == child_id
+    assert ProjectManager(window.db).contents()[1][0].folder_id == child_id
 
     populate_project_tree(window.db, window)
     assert tabs.indexOf(data) == -1
@@ -141,7 +141,7 @@ def test_move_and_reopen(window):
     dialog.folder_combo.setCurrentIndex(0)
     dialog.save()
     assert model.item(1).data() == key
-    assert ProjectStore(window.db).contents()[1][0].folder_id is None
+    assert ProjectManager(window.db).contents()[1][0].folder_id is None
 
 
 def test_views_are_isolated(window):
@@ -154,16 +154,16 @@ def test_views_are_isolated(window):
         Application window connected to a temporary project database.
     """
     model = window.project_model
-    store = model.store
-    first = store.save("segment", "Auto")
-    second = store.save("segment", "Home")
-    with Session(store.engine) as session, session.begin():
+    manager = model.manager
+    first = manager.save("segment", "Auto")
+    second = manager.save("segment", "Home")
+    with Session(manager.engine) as session, session.begin():
         for owner in (first, second):
             session.add(
                 ProjectViewTable(name="Paid", description=owner, project_id=owner)
             )
-    folder = store.save("folder", "Personal")
-    store.save("segment", "Auto", folder, first)
+    folder = manager.save("folder", "Personal")
+    manager.save("segment", "Auto", folder, first)
     populate_project_tree(window.db, window)
     tabs = window.analysis_pane
     tree = window.project_pane
@@ -199,7 +199,7 @@ def test_delete(window, monkeypatch):
         assert window.project_model.rowCount() == int(
             answer == QMessageBox.StandardButton.No
         )
-    assert not ProjectStore(window.db).contents()[1]
+    assert not ProjectManager(window.db).contents()[1]
 
 
 def test_root_menu(window):
@@ -248,7 +248,7 @@ def test_switch_database(window, tmp_path):
     assert window.project_model.item(0).text() == "Auto"
     assert tabs.count() == original + 1
     other = tmp_path / "other.db"
-    ProjectStore(other, create=True).engine.dispose()
+    ProjectManager(other, create=True).engine.dispose()
     populate_project_tree(str(other), window)
     assert window.project_model.rowCount() == 0
     assert tabs.count() == original

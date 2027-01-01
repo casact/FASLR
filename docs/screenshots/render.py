@@ -70,8 +70,8 @@ def render(name, scene) -> None:
             raise RuntimeError(f"Could not capture {name}")
     plt.close("all")
     # Dispose of the database engine.
-    if window.project_model.store:
-        window.project_model.store.engine.dispose()
+    if window.project_model.manager:
+        window.project_model.manager.engine.dispose()
     # Close all application windows.
     for widget in QApplication.topLevelWidgets():
         widget.close()
