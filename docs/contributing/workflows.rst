@@ -84,12 +84,21 @@ Docs
 The `Docs workflow <https://github.com/casact/FASLR/blob/main/.github/workflows/docs.yml>`_
 builds the checked-out application and documentation in a pinned Linux
 environment. It runs the :doc:`screenshot generator <screenshots>` twice
-and checks that both sets of images match. Download the HTML artifact
-to preview the site or the pull request comparison to inspect visual changes.
+and checks that both sets of images match.
+
+For pull requests from branches in the FASLR repository, click **View
+deployment** on the pull request to open the documentation preview.
+For example, pull request 123 would use
+``https://faslr.com/previews/pr-123/``. Each successful build updates the
+same public URL. Closing or merging the pull request removes the preview.
+
+Fork and Dependabot builds skip publication. You can still download the
+HTML artifact from the workflow run, extract it and open ``index.html``.
+The ``screenshot-comparison`` artifact highlights visual changes.
 
 The workflow also checks the Continuous Integration and Roadmap links and
 generates the sample database. Only a successful push build on ``main``
-sends the tested HTML and database to the server over SSH. The server runs
+publishes the production documentation and database over SSH. The server runs
 ``docs/build_docs.sh`` to generate the schema diagrams and publish the site.
 
 To preview the site locally, run the following command from the repository

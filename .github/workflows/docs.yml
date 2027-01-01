@@ -34,6 +34,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: faslr-docs-${{ github.sha }}
+          retention-days: ${{ github.event_name == 'pull_request' && 7 || 0 }}
           path: current/docs/_build/html/
           if-no-files-found: error
       - uses: actions/checkout@v7
@@ -77,3 +78,59 @@ jobs:
               tar -xzf -
               bash docs/build_docs.sh
             '
+
+  preview:
+    name: Preview documentation
+    needs: build
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    concurrency: docs-preview-${{ github.event.number }}
+    environment:
+      name: docs-preview-${{ github.event.number }}
+      url: https://faslr.com/previews/pr-${{ github.event.number }}/
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: faslr-docs-${{ github.sha }}
+          path: html
+      - name: Publish the tested HTML
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          # A slow build or rerun must not replace a newer preview or restore a closed one.
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open") | .head.sha')
+          if [[ "$current" != "$HEAD_SHA" ]]; then
+            echo "Skipping a closed or superseded revision."
+            exit 0
+          fi
+
+          test -s html/index.html
+          find html -name '*.html' -exec sed -i 's|<head>|<head><meta name="robots" content="noindex">|' {} +
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key"
+          unset SSH_KEY
+          tar -C html -czf - . |
+            ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" "
+              set -eu
+              mkdir -p /var/www/faslr.com/previews
+              cd /var/www/faslr.com/previews
+              stage=\$(mktemp -d)
+              trap 'rm -rf -- \"\$stage\"' EXIT
+              tar -xzf - -C \"\$stage\" --no-same-owner
+              test -s \"\$stage/index.html\"
+              chmod -R a+rX \"\$stage\"
+              rm -rf -- pr-$PR
+              mv \"\$stage\" pr-$PR
+            "
