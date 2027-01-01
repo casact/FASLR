@@ -100,11 +100,43 @@ ppa_premium_trend = {
 
 
 def load_sample(sample_name: str) -> Triangle:
+    """
+    Load a bundled claims dataset as a cumulative triangle.
+
+    Parameters
+    ----------
+    sample_name : str
+        Dataset key from the module's ``samples`` dictionary, such as
+        ``"xyz"``, ``"us_industry_auto"`` or ``"mack97"``.
+
+    Returns
+    -------
+    Triangle
+        Paid and reported claims by accident year and calendar year.
+        The Mack sample contains case incurred losses instead.
+
+    Raises
+    ------
+    Exception
+        If the dataset key is unknown.
+    """
 
     path = os.path.dirname(os.path.abspath(__file__))
 
     def join_path(fname: str):
+        """
+        Locate a CSV file in the bundled samples directory.
 
+        Parameters
+        ----------
+        fname : str
+            CSV filename associated with the sample key.
+
+        Returns
+        -------
+        str
+            Path to the bundled CSV file.
+        """
         joined = os.path.join(path, "..", "samples", fname)
         return joined
 

@@ -257,13 +257,20 @@ class FIndex:
         """
         Multiplicatively combines several indexes.
 
-        :param findexes: The indexes you want to combine with the parent index.
-        :type findexes: list of FIndexes
-        :param name: The resulting name of the new index.
-        :type name: str
-        :type description: The resulting description of the new index.
-        """
+        Parameters
+        ----------
+        findexes : list of FIndexes
+            The indexes you want to combine with the parent index.
+        name : str, optional
+            The resulting name of the new index.
+        description : str, optional
+            Description to assign to the composite index.
 
+        Returns
+        -------
+        FIndex
+            Composite index with multiplicatively combined changes.
+        """
         # Gather all the changes as a list of lists.
         all_changes = [self.changes] + [x.changes for x in findexes]
 
