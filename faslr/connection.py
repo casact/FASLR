@@ -96,10 +96,14 @@ class ConnectionDialog(QDialog):
             main_window = None
 
         if self.existing_connection.isChecked():
-            core.db = self.open_existing_db(main_window=main_window)
-
+            filename = self.open_existing_db(main_window=main_window)
         elif self.new_connection.isChecked():
-            core.db = self.create_new_db()
+            filename = self.create_new_db()
+        else:
+            return
+
+        if filename:
+            core.set_db(filename)
 
     def create_new_db(self) -> str:
         """
@@ -156,9 +160,7 @@ class ConnectionDialog(QDialog):
             options=QT_FILEPATH_OPTION,
         )[0]
 
-        if main_window and (not db_filename == ""):
-            core.connection_established = True
-
+        if main_window and db_filename:
             populate_project_tree(db_filename=db_filename, main_window=main_window)
             self.close()
 
@@ -243,8 +245,7 @@ def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
 
     connection.close()
 
-    main_window.connection_established = True
-    main_window.db = db_filename
+    core.connection_established = True
     main_window.menu_bar.toggle_project_actions()
 
 

@@ -4,10 +4,14 @@ import sqlite3
 import subprocess
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+from pytestqt.qtbot import QtBot
 
 import faslr.core as core
+from faslr.__main__ import MainWindow
+from faslr.connection import ConnectionDialog
 from faslr.constants import SAMPLE_DB_NAME
 from faslr.demos import sample_db
 
@@ -37,11 +41,13 @@ def demo_database(
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sample_db, "SAMPLE_DB_DEFAULT_PATH", str(destination))
     monkeypatch.setattr(core, "db", "current.db")
-    monkeypatch.setattr(core, "use_sample", False)
     return destination
 
 
-def test_generate_sample_db(demo_database: Path) -> None:
+def test_generate_sample_db(
+    demo_database: Path,
+    qtbot: QtBot,
+) -> None:
     """
     Verify that generation populates the demo database and preserves local files.
 
@@ -49,6 +55,8 @@ def test_generate_sample_db(demo_database: Path) -> None:
     ----------
     demo_database : Path
         Isolated destination for the real sample generator.
+    qtbot : QtBot
+        Manage the demo window during the test.
     """
     local_file = Path(SAMPLE_DB_NAME)
     local_file.write_bytes(b"unrelated data")
@@ -56,8 +64,11 @@ def test_generate_sample_db(demo_database: Path) -> None:
     sample_db.set_sample_db()
 
     assert core.db == str(demo_database)
-    assert core.use_sample
     assert local_file.read_bytes() == b"unrelated data"
+    window = MainWindow()
+    qtbot.addWidget(window)
+    assert window.project_model.rowCount() > 0
+    assert window.menu_bar.new_action.isEnabled()
     with closing(sqlite3.connect(demo_database)) as database:
         assert (
             database.execute("SELECT COUNT(*) FROM project_view_data").fetchone()[0] > 0
@@ -80,7 +91,6 @@ def test_reuse_sample_db(demo_database: Path) -> None:
     sample_db.set_sample_db()
 
     assert core.db == str(demo_database)
-    assert core.use_sample
     assert demo_database.read_bytes() == original
 
 
@@ -112,5 +122,27 @@ def test_failed_sample_generation(
 
     assert error.value.returncode == 3
     assert core.db == "current.db"
-    assert not core.use_sample
     assert not list(demo_database.parent.iterdir())
+
+
+def test_cancel_database_selection(
+    demo_database: Path,
+    qtbot: QtBot,
+) -> None:
+    """
+    Keep the active sample database when the user cancels the file picker.
+
+    Parameters
+    ----------
+    demo_database : Path
+        Database selected before opening the connection dialog.
+    qtbot : QtBot
+        Manage the connection dialog during the test.
+    """
+    core.set_db(str(demo_database))
+    dialog = ConnectionDialog()
+    qtbot.addWidget(dialog)
+    with patch.object(dialog.file_dialog, "getOpenFileName", return_value=("", "")):
+        dialog.button_box.accepted.emit()
+
+    assert core.db == str(demo_database)

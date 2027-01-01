@@ -149,9 +149,8 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(self.main_container)
 
-        # If a startup db is indicated, connect to it and populate the project tree with its contents.
-        if core.startup_db:
-            populate_project_tree(db_filename=core.startup_db, main_window=self)
+        if core.db:
+            populate_project_tree(db_filename=core.db, main_window=self)
 
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray_icon = QSystemTrayIcon(self.windowIcon(), self)

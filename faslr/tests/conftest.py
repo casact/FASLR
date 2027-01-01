@@ -4,10 +4,25 @@ from pathlib import Path
 
 import pytest
 
+import faslr.core as core
 from faslr.constants import (
     CONFIG_TEMPLATES_PATH,
     DEFAULT_DIALOG_PATH,
 )
+
+
+@pytest.fixture(autouse=True)
+def isolate_database_selection(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Keep database selections local to each test.
+
+    Parameters
+    ----------
+    monkeypatch : pytest.MonkeyPatch
+        Restore the active database and connection state after the test.
+    """
+    monkeypatch.setattr(core, "db", None)
+    monkeypatch.setattr(core, "connection_established", False)
 
 
 @pytest.fixture()

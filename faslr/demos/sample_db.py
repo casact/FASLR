@@ -18,7 +18,7 @@ def set_sample_db() -> None:
     Select the sample database for this process without changing saved settings.
 
     Reuse the existing sample file or generate it in a temporary directory.
-    The active database and sample flag change only after the file is ready.
+    The active database changes only after the file is ready.
 
     Raises
     ------
@@ -43,4 +43,3 @@ def set_sample_db() -> None:
             (Path(work) / SAMPLE_DB_NAME).replace(database)
 
     core.set_db(SAMPLE_DB_DEFAULT_PATH)
-    core.use_sample = True

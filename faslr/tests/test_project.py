@@ -12,7 +12,6 @@ from pytestqt.qtbot import QtBot
 
 import faslr.core as core
 from faslr.__main__ import MainWindow
-from faslr.connection import populate_project_tree
 from faslr.project import (
     ProjectDialog,
     ProjectTreeView,
@@ -29,14 +28,9 @@ def main_window(qtbot: QtBot, sample_db: str, setup_config: str) -> MainWindow:
     :param setup_config: The setup_config fixture.
     :return: The common main window.
     """
-    print(sample_db)
     core.set_db(sample_db)
-    print("asdfasdfasdf")
-    print(core.db)
     main_window = MainWindow()
     qtbot.addWidget(main_window)
-
-    populate_project_tree(db_filename=core.db, main_window=main_window)
 
     yield main_window
 
