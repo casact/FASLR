@@ -17,7 +17,10 @@ from faslr.constants import (
 from faslr.utilities import set_sqlite_pragma
 
 
-def test_config_copy(setup_config: Path, tmp_path: Path) -> None:
+def test_config_copy(
+    setup_config: Path,
+    tmp_path: Path,
+) -> None:
     """
     Verify that editing the test configuration leaves the template intact.
 
@@ -38,7 +41,10 @@ def test_config_copy(setup_config: Path, tmp_path: Path) -> None:
     setup_config.unlink()  # Teardown also accepts a file removed by the test.
 
 
-def test_database_copy(sample_db: str, tmp_path: Path) -> None:
+def test_database_copy(
+    sample_db: str,
+    tmp_path: Path,
+) -> None:
     """
     Verify that a committed schema change affects only this test's database.
 

@@ -2,6 +2,21 @@
 
 ## Code style
 
+When writing or editing a function or method signature with two or more
+parameters, put each parameter on its own line, even if the signature
+would fit on one line. Count `self` and `cls` as parameters. Include a
+trailing comma after the last parameter so Ruff preserves the layout.
+Align the closing parenthesis with `def`. Signatures with zero or one
+parameter can stay inline.
+
+```python
+def test_config_copy(
+    setup_config: Path,
+    tmp_path: Path,
+) -> None:
+    assert setup_config.parent == tmp_path
+```
+
 When writing or editing a list with two or more elements, put each element
 on its own line, even if the list would fit on one line. Empty and
 single-element lists can stay inline. Include a trailing comma after the last
