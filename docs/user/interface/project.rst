@@ -1,7 +1,7 @@
 Project Tree
 ============
 
-The **Segments** pane on the left of the :doc:`main window <main>` lists
+The **Projects** pane on the left of the :doc:`main window <main>` lists
 the segments in the connected database. Each segment owns its data views.
 Double-click a segment to open its tab or return to a tab you already opened.
 

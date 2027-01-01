@@ -33,7 +33,7 @@ class ProjectModel(QStandardItemModel):
         :rtype: None
         """
         super().__init__()
-        self.setHorizontalHeaderLabels(["Segments"])
+        self.setHorizontalHeaderLabels(["Projects"])
         self.project_root = self.invisibleRootItem()
         self.store = None
         self.items = {}
