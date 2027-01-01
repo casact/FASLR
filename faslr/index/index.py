@@ -316,7 +316,7 @@ class FIndex:
             The indexes you want to combine with the parent index.
         name : str, optional
             The resulting name of the new index.
-        description : The resulting description of the new index., optional
+        description : str, optional
             Description to assign to the composite index.
 
         Returns

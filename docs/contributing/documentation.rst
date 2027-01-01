@@ -55,6 +55,31 @@ Keep the docstring and type annotations consistent. For example, a
 ``float`` annotation alone cannot tell a reader whether to pass a 5% trend
 as ``0.05`` or ``5``. State the expected units in the parameter description.
 
+Adding an API entry
+-------------------
+
+For a public function or class, choose the relevant topic in the
+:doc:`/api/index`. Add an ``autofunction`` or ``autoclass`` directive
+to its source file under ``docs/api/``. These examples show how
+:func:`~faslr.utilities.collections.subset_dict` and
+:class:`~faslr.hierarchy.ProjectStore` appear in the reference.
+
+.. code-block:: rst
+
+   .. autofunction:: faslr.utilities.collections.subset_dict
+
+   .. autoclass:: faslr.hierarchy.ProjectStore
+      :members: contents, save, delete, edit
+
+Sphinx imports the object with autodoc and formats its NumPy docstring
+with Napoleon. Keep parameter and result descriptions in the Python
+source. Use the topic page for examples and links to related workflows.
+Only include modules that are safe to import during a documentation build.
+
+Document each object in one place. Link to it elsewhere with a Python
+role such as ``:func:`` or ``:class:``. For a new topic, add the page to
+the API index's table of contents and give it a navigation link.
+
 Previewing your changes
 -----------------------
 
