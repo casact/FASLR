@@ -1,5 +1,10 @@
+"""Expose shared FASLR utilities and configure new SQLite connections."""
+
+import sqlite3
+
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
+from sqlalchemy.pool import ConnectionPoolEntry
 
 from faslr.utilities.chainladder import (
     fetch_cdf,
@@ -21,7 +26,33 @@ from faslr.utilities.sample import (
 
 
 @event.listens_for(Engine, "connect")
-def set_sqlite_pragma(dbapi_connection, connection_record):
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
+def set_sqlite_pragma(
+    dbapi_connection: object,
+    connection_record: ConnectionPoolEntry,
+) -> None:
+    """
+    Enable foreign key checks when SQLAlchemy opens a SQLite connection.
+
+    Parameters
+    ----------
+    dbapi_connection : object
+        Newly opened driver connection. Other database drivers are ignored.
+    connection_record : ConnectionPoolEntry
+        Pool entry supplied by SQLAlchemy for the connection event.
+
+    Raises
+    ------
+    sqlite3.Error
+        If SQLite cannot execute the pragma.
+    """
+    if not isinstance(dbapi_connection, sqlite3.Connection):
+        return
+
+    # SQLite ignores foreign_keys inside a transaction, including the one
+    # opened automatically on connect when autocommit is disabled.
+    previous = dbapi_connection.autocommit
+    try:
+        dbapi_connection.autocommit = True
+        dbapi_connection.execute("PRAGMA foreign_keys=ON").close()
+    finally:
+        dbapi_connection.autocommit = previous

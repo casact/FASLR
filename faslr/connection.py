@@ -14,8 +14,6 @@ from PyQt6.QtWidgets import (
     QRadioButton,
     QVBoxLayout,
 )
-from sqlalchemy import event
-from sqlalchemy.engine import Engine
 from sqlalchemy.engine.base import Connection
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.session import Session
@@ -105,13 +103,6 @@ class ConnectionDialog(QDialog):
         """
         Creates a new backend database.
         """
-
-        # Enforce foreign key constraints for sqlite db
-        @event.listens_for(Engine, "connect")
-        def set_sqlite_pragma(dbapi_connection, connection_record):
-            cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA foreign_keys=ON")
-            cursor.close()
 
         filename = QFileDialog.getSaveFileName(
             parent=self,
