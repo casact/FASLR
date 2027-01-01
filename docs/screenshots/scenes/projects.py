@@ -69,7 +69,7 @@ def new_segment(window: MainWindow) -> QPixmap:
     project_tree(window)
     dialog = ProjectDialog(window)
     dialog.name_edit.setText("Personal Auto BI")
-    dialog.button_box.button(dialog.ok_button).setFocus()
+    dialog.submit_button.setFocus()
     return capture(window, dialog)
 
 
@@ -89,11 +89,13 @@ def move_segment(window: MainWindow) -> QPixmap:
         Framed workspace with California selected as the destination folder.
     """
     ca = project_tree(window)
-    segment = window.project_model.manager.save("segment", "Personal Auto BI")
+    manager = window.project_model.manager
+    assert manager is not None
+    segment = manager.save("segment", "Personal Auto BI")
     window.project_pane.refresh(segment)
     dialog = ProjectDialog(window, item=window.project_model.items[segment])
     dialog.folder_combo.setCurrentIndex(dialog.folder_combo.findData(ca))
-    dialog.button_box.button(dialog.ok_button).setFocus()
+    dialog.submit_button.setFocus()
     return capture(window, dialog)
 
 

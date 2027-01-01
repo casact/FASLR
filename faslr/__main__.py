@@ -74,7 +74,9 @@ class MainWindow(QMainWindow):
         super().__init__()
         logging.info("Main window initialized.")
 
-        self.application: QApplication = application
+        self.application: QApplication | None = application
+        self.db: str | None = None
+        self.connection_established = False
 
         # Set the starting dimensions of the main window.
         self.resize(MAIN_WINDOW_WIDTH, MAIN_WINDOW_HEIGHT)
@@ -212,7 +214,7 @@ class MainWindow(QMainWindow):
         """
         widget = self.analysis_pane.widget(index)
         self.analysis_pane.removeTab(index)
-        if getattr(widget, "project_id", None) is not None:
+        if widget is not None and getattr(widget, "project_id", None) is not None:
             widget.deleteLater()
 
     def closeEvent(self, event: QEvent) -> None:
