@@ -112,7 +112,12 @@ def test_other_database_driver() -> None:
 
 
 def test_pragma_error() -> None:
-    """Propagate a denied pragma and restore the original transaction mode."""
+    """
+    Verify that a denied pragma raises an error and restores the transaction mode.
+
+    The primary purpose of this test is to verify that the cleanup logic works
+    under failure conditions.
+    """
     with closing(sqlite3.connect(":memory:", autocommit=False)) as connection:
         connection.set_authorizer(
             lambda action, _arg1, _arg2, _database, _trigger: (
