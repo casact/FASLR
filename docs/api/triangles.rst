@@ -58,6 +58,21 @@ for the current process without editing the configuration file.
 Column selection
 ----------------
 
+Pass ``lob=None`` to keep all rows, as in the XYZ example above.
+For a triangle indexed by insurer and line of business, pass a line
+code to keep each matching insurer as a separate row.
+
+.. code-block:: python
+
+   import chainladder as cl
+
+   from faslr.utilities.accessors import get_column
+
+   claims = cl.load_sample("clrd")
+   other_liability = get_column(claims, "IncurLoss", lob="othliab")
+   assert list(other_liability.columns) == ["IncurLoss"]
+   assert set(other_liability.index["LOB"]) == {"othliab"}
+
 .. autofunction:: faslr.utilities.accessors.get_column
 
 Model results
