@@ -1,3 +1,5 @@
+from types import ModuleType
+
 import pytest
 from pynput.keyboard import (
     Controller,
@@ -156,11 +158,8 @@ def test_data_pane_w_reject(qtbot: QtBot, data_pane: DataPane) -> None:
 
 def test_data_pane_w_accept(
     qtbot: QtBot,
-    f_core,
-    us_auto_loaded: [
-        DataPane,
-        DataImportWizard,
-    ],
+    f_core: ModuleType,
+    us_auto_loaded: tuple[DataPane, DataImportWizard],
 ) -> None:
     """
     Tests loading sample data into the database.

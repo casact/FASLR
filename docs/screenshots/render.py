@@ -27,7 +27,10 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import QApplication
 
 import faslr.core as core
-from docs.screenshots.scenes import discover
+from docs.screenshots.scenes import (
+    Scene,
+    discover,
+)
 from docs.screenshots.window import DarkFusion
 from faslr.__main__ import MainWindow
 from faslr.constants import CONFIG_TEMPLATES_PATH
@@ -35,7 +38,10 @@ from faslr.constants import CONFIG_TEMPLATES_PATH
 OUTPUT = Path("generated")
 
 
-def render(name, scene) -> None:
+def render(
+    name: str,
+    scene: Scene,
+) -> None:
     """Run one scene and save its image to ``generated/screenshots/<name>.png``.
 
     Reset the random seeds and database connection state, then pass a fresh

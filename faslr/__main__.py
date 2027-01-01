@@ -63,8 +63,8 @@ from faslr.utilities.sample import load_sample
 class MainWindow(QMainWindow):
     def __init__(
         self,
-        application: QApplication = None,
-    ):
+        application: QApplication | None = None,
+    ) -> None:
         """
         The main window of FASLR, holds everything - db tree, models ,etc., that the user interacts with.
 

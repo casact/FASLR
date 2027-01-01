@@ -116,10 +116,10 @@ class DataPane(QWidget):
 
     def __init__(
         self,
-        project_id: str = None,
-        parent: QTabWidget = None,
-        main_window: MainWindow = None,
-    ):
+        project_id: str | None = None,
+        parent: QTabWidget | None = None,
+        main_window: MainWindow | None = None,
+    ) -> None:
         """
         Bind a data pane to a segment in the current project manager.
 
@@ -219,9 +219,9 @@ class DataPane(QWidget):
         self,
         name: str,
         description: str,
-        created,
-        modified,
-    ):
+        created: dt.datetime,
+        modified: dt.datetime,
+    ) -> int:
         """
         Store an imported view and its triangle rows in one transaction.
 
@@ -276,7 +276,10 @@ class DataImportWizard(QWidget):
     one to specify the triangle arguments, and the other to preview the resulting triangles.
     """
 
-    def __init__(self, parent: DataPane = None):
+    def __init__(
+        self,
+        parent: DataPane | None = None,
+    ) -> None:
         super().__init__(parent, Qt.WindowType.Window)
 
         self.setWindowTitle("Import Wizard")
@@ -344,7 +347,10 @@ class ImportArgumentsTab(QWidget):
     triangle arguments.
     """
 
-    def __init__(self, parent: DataImportWizard = None):
+    def __init__(
+        self,
+        parent: DataImportWizard | None = None,
+    ) -> None:
         super().__init__(parent, Qt.WindowType.Window)
 
         self.setWindowTitle("Import Wizard")
@@ -786,8 +792,8 @@ class TrianglePreviewTab(QWidget):
 class ProjectDataModel(FAbstractTableModel):
     def __init__(
         self,
-        parent: DataPane = None,
-    ):
+        parent: DataPane | None = None,
+    ) -> None:
         super().__init__()
 
         self.parent = parent
@@ -844,7 +850,10 @@ class ProjectDataModel(FAbstractTableModel):
 
 
 class ProjectDataView(FTableView):
-    def __init__(self, parent: DataPane = None):
+    def __init__(
+        self,
+        parent: DataPane | None = None,
+    ) -> None:
         super().__init__()
 
         self.parent = parent
