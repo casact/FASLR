@@ -38,6 +38,23 @@ the right identifies the CSV in ``faslr/samples/``.
    :start-at: samples = {
    :end-at: }
 
+Demo database
+-------------
+
+Use ``load_sample`` to work directly with a triangle in memory. For a
+desktop demo that needs saved views and indexes, select the sample
+database before creating the window. The project tree and data views both
+use the active path in ``faslr.core.db``. This overrides the startup choice
+for the current process without editing the configuration file.
+
+.. code-block:: python
+
+   from faslr.demos.sample_db import set_sample_db
+
+   set_sample_db()
+
+.. autofunction:: faslr.demos.sample_db.set_sample_db
+
 Column selection
 ----------------
 

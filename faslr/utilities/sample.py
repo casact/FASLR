@@ -1,8 +1,9 @@
-import os
+"""Load bundled claims triangles and expose sample index data."""
 
-import chainladder as cl
+from pathlib import Path
+
 import pandas as pd
-from chainladder import Triangle
+from chainladder.core.triangle import Triangle
 
 from faslr.samples.xyz_expected_loss import (
     XYZ_RATE_CHANGES as XYZ_RATE_CHANGES,
@@ -78,7 +79,7 @@ ppa_loss_trend = {
         2007,
         2008,
     ],
-    "Change": [0.145 for x in range(9)],
+    "Change": [0.145 for _ in range(9)],
 }
 
 ppa_premium_trend = {
@@ -95,7 +96,7 @@ ppa_premium_trend = {
         2007,
         2008,
     ],
-    "Change": [0.05 for x in range(9)],
+    "Change": [0.05 for _ in range(9)],
 }
 
 
@@ -117,52 +118,29 @@ def load_sample(sample_name: str) -> Triangle:
 
     Raises
     ------
-    Exception
-        If the dataset key is unknown.
+    ValueError
+        If the dataset key is unknown. Keys are case-sensitive.
+    FileNotFoundError
+        If the CSV for a known dataset is missing.
     """
-
-    path = os.path.dirname(os.path.abspath(__file__))
-
-    def join_path(fname: str):
-        """
-        Locate a CSV file in the bundled samples directory.
-
-        Parameters
-        ----------
-        fname : str
-            CSV filename associated with the sample key.
-
-        Returns
-        -------
-        str
-            Path to the bundled CSV file.
-        """
-        joined = os.path.join(path, "..", "samples", fname)
-        return joined
-
-    try:
-        df_csv = pd.read_csv(join_path(samples[sample_name]))
-    except KeyError:
-        raise Exception("Invalid sample name.")
-
-    if sample_name != "mack97":
-        triangle = cl.Triangle(
-            data=df_csv,
-            origin="Accident Year",
-            development="Calendar Year",
-            columns=[
-                "Paid Claims",
-                "Reported Claims",
-            ],
-            cumulative=True,
-        )
-    else:
-        triangle = cl.Triangle(
-            data=df_csv,
-            origin="Accident Year",
-            development="Calendar Year",
-            columns=["Case Incurred"],
-            cumulative=True,
+    if sample_name not in samples:
+        raise ValueError(
+            f"Unknown sample {sample_name!r}. Choose from: {', '.join(sorted(samples))}"
         )
 
-    return triangle
+    path = Path(__file__).resolve().parents[1] / "samples" / samples[sample_name]
+    columns = [
+        "Paid Claims",
+        "Reported Claims",
+    ]
+    if sample_name == "mack97":
+        columns = ["Case Incurred"]
+
+    # chainladder 0.10.1 adds sum dynamically and inherits set_backend from Common.
+    return Triangle(  # pyright: ignore[reportAbstractUsage]
+        data=pd.read_csv(path),
+        origin="Accident Year",
+        development="Calendar Year",
+        columns=columns,
+        cumulative=True,
+    )
