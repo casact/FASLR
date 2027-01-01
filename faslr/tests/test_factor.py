@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 from pynput.keyboard import (
     Controller,
@@ -7,12 +9,17 @@ from PyQt6.QtCore import (
     Qt,
     QTimer,
 )
+from PyQt6.QtGui import (
+    QColor,
+    QStyleHints,
+)
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
 from faslr.factor import AddLDFDialog
 from faslr.methods.development import DevelopmentTab
 from faslr.style.triangle import (
+    LOWER_DIAG_COLOR_DARK,
     LOWER_DIAG_COLOR_LIGHT,
     MAIN_TRIANGLE_COLOR,
 )
@@ -37,6 +44,30 @@ def development_tab(qtbot: QtBot) -> DevelopmentTab:
     yield tab
 
 
+def test_dark_factor_colors(development_tab):
+    """Use palette text on dark cells and contrasting text on heatmap fills.
+
+    :param development_tab: Fixture displaying paid claims from the US Auto triangle.
+    :type development_tab: DevelopmentTab
+    :rtype: None
+    """
+    model = development_tab.factor_model
+    first = model.index(0, 0)
+    with patch.object(QStyleHints, "colorScheme", return_value=Qt.ColorScheme.Dark):
+        assert first.data(Qt.ItemDataRole.BackgroundRole) is None
+        assert first.data(Qt.ItemDataRole.ForegroundRole) is None
+        assert (
+            model.index(4, 5).data(Qt.ItemDataRole.BackgroundRole)
+            == LOWER_DIAG_COLOR_DARK
+        )
+        model.heatmap_checked = True
+        model.heatmap_frame.iat[0, 0] = "#f5f5f5"
+        assert first.data(Qt.ItemDataRole.ForegroundRole) == QColor("black")
+        model.heatmap_frame.iat[0, 0] = "#222288"
+        assert first.data(Qt.ItemDataRole.ForegroundRole) == QColor("white")
+
+
+@patch.object(QStyleHints, "colorScheme", new=lambda self: Qt.ColorScheme.Light)
 def test_factor_data(development_tab):
 
     idx = development_tab.factor_model.index(0, 10)
@@ -159,3 +190,17 @@ def test_add_ldf_cancel(qtbot: QtBot, development_tab: DevelopmentTab) -> None:
         Qt.MouseButton.LeftButton,
         delay=1,
     )
+
+
+def test_select_average_without_exclusions(development_tab):
+    """Selecting an average before excluding any link ratio must be valid.
+
+    :param development_tab: Fixture displaying paid claims from the US Auto triangle.
+    :type development_tab: DevelopmentTab
+    :rtype: None
+    """
+    model = development_tab.factor_model
+    row = model.triangle_spacer_row
+    expected = model._data.iloc[row, : model.link_frame.shape[1]].to_numpy()
+    model.select_ldf_row(model.index(row, 0))
+    assert (model.selected_row.iloc[0].to_numpy() == expected).all()

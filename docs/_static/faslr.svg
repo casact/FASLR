@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 526 180" width="526" height="180" role="img" aria-labelledby="title">
+  <title id="title">Faslr — Open loss triangle</title>
+  <g id="symbol" transform="translate(18 25) scale(0.95)">
+    <path fill="#ed291c" d="M0 0H64V64H0Z"/>
+    <path fill="#1249c5" d="M0 72H64L0 136Z"/>
+    <path fill="#ffce09" d="M72 0H136L72 64Z"/>
+    <path fill="#111111" d="M72 41H95L72 64Z"/>
+  </g>
+  <g id="wordmark" transform="translate(155 25) scale(1.13)" fill="#111111" fill-rule="evenodd">
+    <path id="F" d="M0 100V34A34 34 0 0 1 34 0H60V18H35A16 16 0 0 0 19 34V43H57V61H19V100Z"/>
+    <path id="a" transform="translate(68)" d="M77 100H60V90C54 97 46 101 35 101C15 101 0 84 0 63C0 41 17 24 39 24C61 24 77 40 77 63ZM59 63A20.5 21.5 0 1 0 18 63A20.5 21.5 0 1 0 59 63Z"/>
+    <path id="s" transform="translate(155)" d="M52 25V41H27C22 41 19 43 19 47C19 58 56 52 56 78C56 91 46 100 30 100H2V84H29C35 84 38 82 38 78C38 66 1 73 1 47C1 34 11 25 26 25Z"/>
+    <path id="l" transform="translate(222)" d="M0 0H18V71A12 12 0 0 0 30 83H37V100H28A28 28 0 0 1 0 72Z"/>
+    <path id="r" transform="translate(266)" d="M0 100V57A32 32 0 0 1 32 25H46V42H34A16 16 0 0 0 18 58V100Z"/>
+  </g>
+</svg>

@@ -18,6 +18,10 @@ See [Continuous Integration](docs/contributing/workflows.rst) for
 instructions on running the checks locally, reading test coverage and
 previewing documentation changes.
 
+For GUI changes, update the [screenshot scenes](docs/contributing/screenshots.rst)
+and related instructions. Run `make -C docs html SPHINXOPTS=-W` and review the
+rendered pages. Leave generated PNGs out of commits.
+
 ## Linting and formatting
 
 Run both checks before opening a pull request. GitHub Actions runs the same

@@ -37,6 +37,6 @@ else:
     startup_db: None = None
 
 
-def set_db(path: str) -> None:
+def set_db(path: str | None) -> None:
     global db
     db = path

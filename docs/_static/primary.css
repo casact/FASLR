@@ -1,0 +1,249 @@
+/* FASLR Primary palette. PyData resolves the system preference to data-theme. */
+html:not([data-theme]), html[data-theme="light"] {
+    --pst-color-background: #ffffff;
+    --pst-color-surface: #f2f5fc;
+    --pst-color-text-base: #10131b;
+    --pst-color-text-muted: #454c60;
+    --pst-color-border: #d4dbea;
+    --pst-color-primary: #1249c5;
+    --pst-color-primary-text: #ffffff;
+    --pst-color-primary-highlight: #0b3799;
+    --pst-color-primary-bg: #e4ecff;
+    --faslr-outline: #66728c;
+}
+
+html[data-theme="dark"] {
+    --pst-color-background: #0d111c;
+    --pst-color-surface: #171e2d;
+    --pst-color-text-base: #f8faff;
+    --pst-color-text-muted: #b9c6de;
+    --pst-color-border: #333f54;
+    --pst-color-primary: #90b4ff;
+    --pst-color-primary-text: #0d1930;
+    --pst-color-primary-highlight: #b6d0ff;
+    --pst-color-primary-bg: #1b315b;
+    --faslr-outline: #8193b2;
+}
+
+html:not([data-theme]), html[data-theme] {
+    --pst-color-on-background: var(--pst-color-background);
+    --pst-color-on-surface: var(--pst-color-text-base);
+    --pst-color-border-muted: var(--pst-color-border);
+    --pst-color-primary-highlight-text: var(--pst-color-primary-text);
+    --pst-color-secondary: var(--pst-color-primary);
+    --pst-color-secondary-text: var(--pst-color-primary-text);
+    --pst-color-secondary-highlight: var(--pst-color-primary-highlight);
+    --pst-color-secondary-highlight-text: var(--pst-color-primary-text);
+    --pst-color-secondary-bg: var(--pst-color-primary-bg);
+    --pst-color-accent: var(--pst-color-primary);
+    --pst-color-accent-bg: var(--pst-color-primary-bg);
+    --pst-color-link-hover: var(--pst-color-primary-highlight);
+    --pst-color-inline-code-links: var(--pst-color-primary);
+    --pst-color-table-row-hover-bg: var(--pst-color-primary-bg);
+}
+
+.bd-header {
+    border-bottom: 1px solid var(--pst-color-border);
+    box-shadow: none;
+}
+
+.bd-header .navbar-brand .logo__image {
+    width: auto;
+    height: 3rem;
+}
+
+.bd-header .navbar-nav .nav-link {
+    color: var(--pst-color-text-base);
+}
+
+.bd-header .navbar-nav .nav-link:hover,
+.bd-header .navbar-nav .active > .nav-link {
+    color: var(--pst-color-primary);
+}
+
+.bd-header .navbar-nav .active > .nav-link {
+    border-bottom-color: #ffce09;
+}
+
+.bd-header .search-button-field {
+    border-color: var(--faslr-outline);
+}
+
+.image-reference[aria-haspopup="dialog"] {
+    cursor: zoom-in;
+}
+
+html:has(.image-lightbox[open]) {
+    overflow: hidden;
+}
+
+.image-lightbox {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-out;
+}
+
+.image-lightbox::backdrop {
+    background: rgb(5 9 18 / 85%);
+}
+
+.image-lightbox img {
+    display: block;
+    max-width: 94vw;
+    max-height: calc(100dvh - 7rem);
+    margin: 0;
+}
+
+.image-lightbox button {
+    position: fixed;
+    top: .75rem;
+    right: .75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--pst-color-surface);
+    color: var(--pst-color-text-base);
+    font: 1.75rem/1 sans-serif;
+    cursor: pointer;
+}
+
+/* Screenshot overview and annotated scene in the contributor guide. */
+#how-a-screenshot-is-built {
+    container-type: inline-size;
+}
+
+.bd-article .screenshot-flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin: 2rem 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+    color: var(--pst-color-text-muted);
+    font-size: .9rem;
+}
+
+.screenshot-flow li {
+    position: relative;
+}
+
+.screenshot-flow strong {
+    display: block;
+    margin: .75rem 0 .35rem;
+    font-family: var(--pst-font-family-monospace, monospace);
+    color: var(--pst-color-primary);
+}
+
+.screenshot-flow svg {
+    width: 3.75rem;
+    fill: none;
+    stroke: var(--pst-color-text-base);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.screenshot-flow li + li::before {
+    content: "⟶";
+    position: absolute;
+    left: -.75rem;
+    transform: translateX(-50%);
+    font: 1.3rem/3.75rem sans-serif;
+}
+
+.screenshot-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    max-width: 40rem;
+    margin: auto;
+}
+
+.screenshot-pair figure {
+    margin: 0;
+    text-align: center;
+}
+
+.screenshot-pair img {
+    border: 1px solid var(--pst-color-border);
+    border-radius: 5px;
+    box-shadow: 0 3px 14px #10182819;
+}
+
+@container (max-width: 38rem) {
+    .bd-article .screenshot-flow {
+        grid-template-columns: 1fr;
+        text-align: left;
+        gap: 1rem;
+    }
+
+    .screenshot-flow li {
+        padding-left: 4.5rem;
+        min-height: 3.75rem;
+    }
+
+    .screenshot-flow svg {
+        position: absolute;
+        left: 0;
+    }
+
+    .screenshot-flow strong {
+        margin-top: 0;
+    }
+
+    .screenshot-flow li + li::before {
+        display: none;
+    }
+
+    .screenshot-pair {
+        gap: .6rem;
+        font-size: .85rem;
+    }
+}
+
+.screenshot-steps > ol {
+    list-style: none;
+    padding: 0;
+    counter-reset: step;
+}
+
+.screenshot-steps > ol > li {
+    position: relative;
+    padding: 0 0 .8rem 2.8rem;
+    counter-increment: step;
+}
+
+.screenshot-steps > ol > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    width: 1.9rem;
+    line-height: 1.9rem;
+    text-align: center;
+    border-radius: 50%;
+    color: var(--pst-color-primary);
+    background: var(--pst-color-primary-bg);
+    font-weight: 600;
+}
+
+.screenshot-steps > ol > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: .95rem;
+    top: 2.2rem;
+    bottom: .3rem;
+    border-left: 2px solid var(--pst-color-border);
+}
+
+.screenshot-steps pre {
+    border-left: 3px solid var(--pst-color-primary);
+}
+
+#how-a-screenshot-is-built pre,
+.screenshot-steps pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,33 @@
+<svg class="home-triangle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 376" aria-hidden="true">
+  <defs>
+    <pattern id="future" width="46" height="46" x="44" y="2" patternUnits="userSpaceOnUse">
+      <circle cx="21" cy="21" r="3" fill="var(--pst-color-border)"/>
+    </pattern>
+  </defs>
+  <!-- Eight development periods, with each diagonal shaded by valuation. -->
+  <g fill="var(--triangle-red)">
+    <path d="M44 2h42v42H44Z"/>
+    <path opacity=".90" d="M90 2h42v42H90Z M44 48h42v42H44Z"/>
+    <path opacity=".77" d="M136 2h42v42h-42Z M90 48h42v42H90Z M44 94h42v42H44Z"/>
+    <path opacity=".94" d="M182 2h42v42h-42Z M136 48h42v42h-42Z M90 94h42v42H90Z M44 140h42v42H44Z"/>
+    <path opacity=".68" d="M182 48h42v42h-42Z M136 94h42v42h-42Z M90 140h42v42H90Z"/>
+    <path opacity=".85" d="M182 94h42v42h-42Z M136 140h42v42h-42Z"/>
+    <path opacity=".96" d="M182 140h42v42h-42Z"/>
+  </g>
+  <g id="development" fill="var(--triangle-blue)" transform="translate(44 192)">
+    <path opacity=".68" d="M0 0h42v42H0Z"/>
+    <path opacity=".85" d="M46 0h42v42H46Z M0 46h42v42H0Z"/>
+    <path opacity=".96" d="M92 0h42v42H92Z M46 46h42v42H46Z M0 92h42v42H0Z"/>
+    <path d="M138 0h42l-42 42Z M92 46h42l-42 42Z M46 92h42l-42 42Z M0 138h42L0 180Z"/>
+    <path fill="url(#future)" transform="translate(2 -2)" d="M44 140h138v42H44Z M90 94h92v46H90Z M136 48h46v46h-46Z"/>
+  </g>
+  <g fill="#ffce09" transform="translate(234 2)">
+    <path opacity=".68" d="M0 0h42v42H0Z"/>
+    <path opacity=".85" d="M46 0h42v42H46Z M0 46h42v42H0Z"/>
+    <path opacity=".96" d="M92 0h42v42H92Z M46 46h42v42H46Z M0 92h42v42H0Z"/>
+    <path d="M138 0h42l-42 42Z M92 46h42l-42 42Z M46 92h42l-42 42Z"/>
+    <path fill="var(--triangle-tip)" d="M0 138h42L0 180Z"/>
+    <path fill="url(#future)" transform="translate(2 -2)" d="M44 140h138v42H44Z M90 94h92v46H90Z M136 48h46v46h-46Z"/>
+  </g>
+  <path fill="url(#future)" transform="translate(6 6)" d="M228 186h184v184H228Z"/>
+</svg>

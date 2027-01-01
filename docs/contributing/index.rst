@@ -7,6 +7,7 @@ Contributing
 
    roadmap
    workflows
+   screenshots
 
 There are two main ways to contribute.
 
@@ -27,7 +28,7 @@ Feel free to volunteer for a ticket by commenting in one, and I will assign it t
 Contributing to the Documentation
 ==================================
 
-The documentation source code is located in the `docs folder <https://github.com/casact/FASLR/tree/main/docs>`_. It comprises of .rst files, and you should use Sphinx to render them. Media such as images and videos are stored outside of the repository on a separate server to save space - so any pull requests should not include these types of media.
+The documentation source code is located in the `docs folder <https://github.com/casact/FASLR/tree/main/docs>`_. It comprises of .rst files, and you should use Sphinx to render them. See :doc:`screenshots` for instructions on generating illustrations from the application.
 
 
 =================

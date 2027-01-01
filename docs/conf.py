@@ -7,17 +7,75 @@
 # http://www.sphinx-doc.org/en/master/config
 
 import runpy
+import sys
+from datetime import date
 from pathlib import Path
+
+from docutils import nodes
+from docutils.parsers.rst.directives.images import Image
+from sphinx.application import Sphinx
+
+DOCS = Path(__file__).resolve().parent
+sys.path.insert(0, str(DOCS.parent))
+
+from docs.screenshots.generate import generate  # noqa: E402
+
+
+class Screenshot(Image):
+    """Display a screenshot that matches the documentation theme.
+
+    The directive takes one required argument, the registered scene name
+    in ``feature/name`` form. Omit the file extension and ``-dark`` suffix.
+    Use the optional ``:alt:`` field to supply alternative text for both themes.
+    The directive sets the image width to 100%.
+
+    Example usage in reStructuredText::
+
+        .. screenshot:: analysis/heatmap
+           :alt: Heatmap of link ratios by accident year and development age
+    """
+
+    def run(self) -> list[nodes.Node]:
+        """Resolve the scene name and build the image nodes for the current builder.
+
+        :return: Docutils nodes containing both theme images for HTML builds or only the
+            light image for other builders.
+        :rtype: list[nodes.Node]
+        """
+        name = self.arguments[0]
+        self.arguments[0] = f"/_generated/screenshots/{name}.png"
+        self.options["width"] = "100%"
+        # Process the standard restructuredText directive (i.e., .. image::).
+        result = super().run()
+        # If building HTML, prepare light and dark screenshots.
+        if self.state.document.settings.env.app.builder.format == "html":
+            light = result[-1]
+            dark = light.deepcopy()
+            dark["uri"] = f"/_generated/screenshots/{name}-dark.png"
+            light["classes"].append("only-light")
+            dark["classes"].append("only-dark")
+            result.append(dark)
+        return result
+
+
+def setup(app: Sphinx) -> None:
+    """Register the screenshot directive and generate images at builder startup.
+
+    :param app: Sphinx application for the documentation build.
+    :rtype: None
+    """
+    app.add_directive("screenshot", Screenshot)
+    app.connect("builder-inited", lambda app: generate())
+
 
 # -- Project information -----------------------------------------------------
 
 project = "FASLR"
-copyright = "2022"  # noqa
 author = "Gene Dan"
+copyright = f"{date.today().year}, {author}"  # noqa: A001
 
-# Read the version without importing the desktop application and Qt.
-version_file = Path(__file__).resolve().parents[1] / "faslr" / "_version.py"
-version = runpy.run_path(str(version_file))["__version__"]
+# The short X.Y version
+version = runpy.run_path(str(DOCS.parent / "faslr" / "_version.py"))["__version__"]
 
 # -- General configuration ---------------------------------------------------
 
@@ -69,13 +127,26 @@ pygments_style = None
 #
 html_theme = "pydata_sphinx_theme"
 html_favicon = "_static/favicon-32x32.png"
-html_js_files = [("favicon.js", {"defer": "defer"})]
+html_css_files = [
+    "primary.css",
+    "home.css",
+]
+html_js_files = [
+    ("favicon.js", {"defer": "defer"}),
+    ("features.js", {"defer": "defer"}),
+    ("lightbox.js", {"defer": "defer"}),
+]
 
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
 # documentation.
 #
 html_theme_options = {
+    "logo": {
+        "image_light": "_static/faslr.svg",
+        "image_dark": "_static/faslr-dark.svg",
+        "alt_text": "FASLR documentation home",
+    },
     "icon_links": [
         {
             "name": "GitHub",
