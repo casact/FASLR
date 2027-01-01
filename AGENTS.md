@@ -13,6 +13,13 @@ Use concrete types that match the implementation and docstring. Include
 a checker. Put each parameter of a multi-parameter signature on its own
 line with a trailing comma.
 
+## Code comments
+
+Keep implementation comments brief. Explain why a non-obvious decision
+matters, such as which failure it prevents or which assumption it relies
+on. Place the comment immediately above the relevant code. Skip obvious
+steps and avoid repeating the docstring. Add more detail when requested.
+
 ## Code style
 
 When writing or editing a list with two or more elements, put each element

@@ -77,6 +77,7 @@ class ProjectManager:
                 if not CURRENT_TABLES <= tables:
                     raise ValueError("Incomplete FASLR database.")
                 return
+            # An unversioned file may already contain a legacy or unrelated database.
             if version != 0 or tables:
                 raise ValueError(
                     "Unsupported database format. Open a segment database or "
@@ -117,6 +118,7 @@ class ProjectManager:
             Session holding a write transaction until the context exits.
         """
         with Session(self.engine) as session, session.begin():
+            # Prevent concurrent writes between validation and saving.
             session.connection().exec_driver_sql("BEGIN IMMEDIATE")
             yield session
 
@@ -197,6 +199,7 @@ class ProjectManager:
                 if isinstance(item, SegmentTable):
                     item.segment_id = str(uuid4())
                     session.add(ProjectTable(project_id=item.segment_id))
+                    # The project must exist before SQLite checks the segment's foreign key.
                     session.flush()
                 session.add(item)
             else:
