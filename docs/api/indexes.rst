@@ -43,3 +43,14 @@ Index inventory
 
 .. autoclass:: faslr.index.index.IndexInventory
    :members: validate_indexes, add_indexes
+
+Sample database indexes
+-----------------------
+
+The sample database stores rate changes, loss trends and tort reform
+adjustments as separate indexes. Each annual change links to its parent
+index by ID. The generator commits all three indexes together.
+
+.. autoclass:: faslr.samples.xyz_expected_loss.SampleIndex
+
+.. autofunction:: faslr.samples.db.index.insert_index
