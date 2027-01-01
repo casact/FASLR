@@ -28,7 +28,7 @@ class ProjectModel(QStandardItemModel):
     """Store stable IDs on the items, independently of their display paths."""
 
     def __init__(self):
-        """Initialize an empty segment tree and its lookup by item ID."""
+        """Initialize an empty project tree and its lookup by item ID."""
         super().__init__()
         self.setHorizontalHeaderLabels(["Projects"])
         self.project_root = self.invisibleRootItem()

@@ -98,7 +98,7 @@ def move_segment(window: MainWindow):
 @screenshot("project/main-window")
 def main_window(window: MainWindow):
     """
-    Show the populated segment tree.
+    Show the populated project tree.
 
     Parameters
     ----------

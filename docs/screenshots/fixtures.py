@@ -24,7 +24,7 @@ from faslr.utilities.sample import load_sample
 
 def show_tool(window: MainWindow, tool: QWidget) -> None:
     """
-    Display an analysis in the workspace alongside the segment tree.
+    Display an analysis in the workspace alongside the project tree.
 
     Parameters
     ----------
