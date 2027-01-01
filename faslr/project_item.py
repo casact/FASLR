@@ -20,18 +20,16 @@ class ProjectItem(QStandardItem):
 
     Parameters
     ----------
-
-    :param text: The text label of the project item.
-    :type text: str
-    :param segment_level: The item type, either folder or segment.
-    :type segment_level: str
-    :param font_size: The font size of the label in the project tree.
-    :type font_size: int
-    :param set_bold: Toggle boldface for the text label.
-    :type set_bold: bool
-    :param text_color: The color of the text label.
-    :type text_color: QColor
-
+    text : str
+        The text label of the project item.
+    segment_level : str
+        The item type, either folder or segment.
+    font_size : int, optional
+        The font size of the label in the project tree.
+    set_bold : bool, optional
+        Toggle boldface for the text label.
+    text_color : QColor, optional
+        The color of the text label.
     """
 
     def __init__(
@@ -71,10 +69,13 @@ class ProjectItem(QStandardItem):
         )  # noqa
 
     def display_path(self) -> str:
-        """Show the full folder path without using names as identifiers.
+        """
+        Show the full folder path without using names as identifiers.
 
-        :return: Names from the top-level folder to this item, separated by `` / ``.
-        :rtype: str
+        Returns
+        -------
+        str
+            Names from the top-level folder to this item, separated by `` / ``.
         """
         parts = [self.text()]
         parent = self.parent()

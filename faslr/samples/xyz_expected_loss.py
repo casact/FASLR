@@ -1,6 +1,4 @@
-"""
-Contains sample data from XYZ expected loss example. See Exhibit III, page 144 of Friedland.
-"""
+"""XYZ expected loss data from Friedland, Exhibit III, page 144."""
 
 XYZ_SAMPLE_YEARS = [
     1998,

@@ -49,12 +49,13 @@ def main_window(qtbot: QtBot, setup_config, sample_db) -> MainWindow:
 
 def test_display_about(main_window) -> None:
     """
-    Test to display the About dialog
+    Display the About dialog.
 
-    :param main_window: The main_window fixture
-    :return: None
+    Parameters
+    ----------
+    main_window : MainWindow
+        Application window under test.
     """
-
     main_window.menu_bar.display_about()
 
 
@@ -62,10 +63,11 @@ def test_display_engine(main_window: MainWindow) -> None:
     """
     Test to display the engine dialog.
 
-    :param main_window: The main_window fixture.
-    :return: None
+    Parameters
+    ----------
+    main_window : MainWindow
+        Application window under test.
     """
-
     main_window.menu_bar.display_engine()
 
 
@@ -73,17 +75,16 @@ def test_display_edit_connection(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Tests displaying of the edit connection dialog.
 
-    :param qtbot: The QtBot fixture.
-    :param main_window: The main_window fixture.
-    :return: None
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    main_window : MainWindow
+        Application window under test.
     """
 
     def handle_dialog() -> None:
-        """
-        Handles the edit connection dialog.
-        :return: None
-        """
-
+        """Handle the edit connection dialog."""
         dialog: ConnectionDialog = QApplication.activeWindow()
 
         # qtbot.waitUntil(dialog.isVisible())
@@ -103,10 +104,11 @@ def test_display_settings(main_window: MainWindow) -> None:
     """
     Test displaying the settings dialog.
 
-    :param main_window: The main_window fixture.
-    :return: None
+    Parameters
+    ----------
+    main_window : MainWindow
+        Application window under test.
     """
-
     main_window.menu_bar.display_settings()
 
 
@@ -114,18 +116,16 @@ def test_new_project(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Test displaying the new segment dialog.
 
-    :param qtbot: The QtBot fixture.
-    :param main_window: The main_window fixture.
-    :return: None
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    main_window : MainWindow
+        Application window under test.
     """
 
     def handle_dialog() -> None:
-        """
-        Handles the project dialog.
-
-        :return: None
-        """
-
+        """Handle the project dialog."""
         dialog: ProjectDialog = QApplication.activeWindow()
 
         qtbot.mouseClick(
@@ -140,7 +140,14 @@ def test_new_project(qtbot: QtBot, main_window: MainWindow) -> None:
 
 
 def test_toggle_project_actions(main_window: MainWindow) -> None:
-    """Both creation commands follow this window's connection."""
+    """
+    Both creation commands follow this window's connection.
+
+    Parameters
+    ----------
+    main_window : MainWindow
+        Application window under test.
+    """
     menu = main_window.menu_bar
     for path in (None, core.db):
         main_window.db = path
@@ -153,8 +160,10 @@ def test_open_documentation(mock_browser: MockFixture) -> None:
     """
     Test opening the documentation website.
 
-    :param mock_browser: The mock_browser fixture.
-    :return: None
+    Parameters
+    ----------
+    mock_browser : unittest.mock.Mock
+        Mock returned by the patched browser opener.
     """
     open_documentation()
 
@@ -163,10 +172,11 @@ def test_open_github(mock_browser: MockFixture) -> None:
     """
     Test opening the GitHub project page.
 
-    :param mock_browser: The mock_browser fixture.
-    :return: None
+    Parameters
+    ----------
+    mock_browser : unittest.mock.Mock
+        Mock returned by the patched browser opener.
     """
-
     open_github()
 
 
@@ -174,10 +184,11 @@ def test_open_discussions(mock_browser: MockFixture) -> None:
     """
     Test opening the GitHub discussions page.
 
-    :param mock_browser: The mock_browser fixture.
-    :return: None
+    Parameters
+    ----------
+    mock_browser : unittest.mock.Mock
+        Mock returned by the patched browser opener.
     """
-
     open_discussions()
 
 
@@ -185,8 +196,9 @@ def test_open_issue(mock_browser: MockFixture) -> None:
     """
     Test opening an issue on GitHub.
 
-    :param mock_browser: The mock_browser fixture.
-    :return: None
+    Parameters
+    ----------
+    mock_browser : unittest.mock.Mock
+        Mock returned by the patched browser opener.
     """
-
     open_issue()

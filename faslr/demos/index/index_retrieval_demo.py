@@ -1,6 +1,4 @@
-"""
-Reprex that demonstrates the storage and retrieval of FASLR indexes in a QListView
-"""
+"""Demonstrate index storage and retrieval in a QListView."""
 
 import sys
 

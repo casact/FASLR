@@ -1,9 +1,23 @@
 def subset_dict(input_dict: dict, keys: list) -> dict:
     """
-    Given an input dictionary and a list of desired keys, return a subset dictionary containing only those keys.
-    :param input_dict:
-    :param keys:
-    :return:
+    Select dictionary entries by key.
+
+    Parameters
+    ----------
+    input_dict : dict
+        Dictionary to select entries from.
+    keys : list
+        Keys to retain, in the desired order.
+
+    Returns
+    -------
+    dict
+        Entries corresponding to the requested keys.
+
+    Raises
+    ------
+    KeyError
+        If a requested key is missing from the dictionary.
     """
     idx_dict = {k: input_dict[k] for k in keys}
 

@@ -5,11 +5,13 @@ from faslr.project_item import ProjectItem
 
 
 def test_project_item(qapp) -> None:
-    """Segments have an icon as soon as they enter the explorer.
+    """
+    Segments have an icon as soon as they enter the explorer.
 
-    :param qapp: Qt application used to create and render icons.
-    :type qapp: QApplication
-    :rtype: None
+    Parameters
+    ----------
+    qapp : QApplication
+        Qt application used to create and render icons.
     """
     project_item = ProjectItem(text="My Project", segment_level="segment")
 
@@ -18,11 +20,13 @@ def test_project_item(qapp) -> None:
 
 
 def test_segment_icon(qapp) -> None:
-    """Keep the six cells in loss-triangle orientation through theme changes.
+    """
+    Keep the six cells in loss-triangle orientation through theme changes.
 
-    :param qapp: Qt application used to create and render icons.
-    :type qapp: QApplication
-    :rtype: None
+    Parameters
+    ----------
+    qapp : QApplication
+        Qt application used to create and render icons.
     """
     item = ProjectItem("Auto", "segment")
     for theme, blue in (

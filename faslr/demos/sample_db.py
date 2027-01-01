@@ -10,10 +10,7 @@ from faslr.constants import (
 
 
 def set_sample_db() -> None:
-    """
-    Overrides the default db to be the sample db, and not the one the user may be connected to in the config.
-    """
-
+    """Use the sample database in place of the configured connection."""
     if os.path.exists(SAMPLE_DB_DEFAULT_PATH):
         pass
     else:

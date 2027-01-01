@@ -9,11 +9,18 @@ from faslr.settings import SettingsDialog
 
 @screenshot("project/settings")
 def settings(window: MainWindow):
-    """Show the startup settings.
+    """
+    Show the startup settings.
 
-    :param window: Main window supplied by the scene renderer.
-    :return: Framed workspace with startup preferences.
-    :rtype: QPixmap
+    Parameters
+    ----------
+    window : MainWindow
+        Main window supplied by the scene renderer.
+
+    Returns
+    -------
+    QPixmap
+        Framed workspace with startup preferences.
     """
     dialog = SettingsDialog(config_path=CONFIG_TEMPLATES_PATH)
     return capture(window, dialog, size=(620, 320))
@@ -21,11 +28,18 @@ def settings(window: MainWindow):
 
 @screenshot("project/plot-settings")
 def plot_settings(window: MainWindow):
-    """Select the plots page in the settings dialog.
+    """
+    Select the plots page in the settings dialog.
 
-    :param window: Main window supplied by the scene renderer.
-    :return: Framed workspace with plot preferences.
-    :rtype: QPixmap
+    Parameters
+    ----------
+    window : MainWindow
+        Main window supplied by the scene renderer.
+
+    Returns
+    -------
+    QPixmap
+        Framed workspace with plot preferences.
     """
     dialog = SettingsDialog(config_path=CONFIG_TEMPLATES_PATH)
     plots = dialog.list_model.index(2)

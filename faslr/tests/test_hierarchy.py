@@ -22,11 +22,15 @@ from faslr.schema import (
 
 @pytest.mark.parametrize("create", (False, True))
 def test_unsupported_database(tmp_path: Path, create: bool) -> None:
-    """Reject an incompatible file without changing its contents.
+    """
+    Reject an incompatible file without changing its contents.
 
-    :param tmp_path: Directory containing the existing SQLite database.
-    :param create: Whether initialization of an empty database is permitted.
-    :rtype: None
+    Parameters
+    ----------
+    tmp_path : Path
+        Directory containing the existing SQLite database.
+    create : bool
+        Whether initialization of an empty database is permitted.
     """
     path = tmp_path / "existing.db"
     with closing(sqlite3.connect(path)) as conn, conn:
@@ -40,10 +44,13 @@ def test_unsupported_database(tmp_path: Path, create: bool) -> None:
 
 
 def test_segment_database(tmp_path: Path) -> None:
-    """Reopen a saved segment and remove its project when it is deleted.
+    """
+    Reopen a saved segment and remove its project when it is deleted.
 
-    :param tmp_path: Directory for the new segment database.
-    :rtype: None
+    Parameters
+    ----------
+    tmp_path : Path
+        Directory for the new segment database.
     """
     path = tmp_path / "segments.db"
     store = ProjectStore(path, create=True)
@@ -66,11 +73,13 @@ def test_segment_database(tmp_path: Path) -> None:
 
 
 def test_folder_constraints(tmp_path):
-    """Reject cyclic moves, missing parents and deletion of nonempty folders.
+    """
+    Reject cyclic moves, missing parents and deletion of nonempty folders.
 
-    :param tmp_path: Temporary directory for the test database.
-    :type tmp_path: pathlib.Path
-    :rtype: None
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for the test database.
     """
     store = ProjectStore(tmp_path / "tree.db", create=True)
     with pytest.raises(ValueError):
@@ -98,13 +107,15 @@ def test_folder_constraints(tmp_path):
 
 @pytest.mark.parametrize("record", (IndexTable, ProjectViewTable))
 def test_protect_owned_data(tmp_path, record):
-    """A segment may not be removed while it owns an index or view.
+    """
+    A segment may not be removed while it owns an index or view.
 
-    :param tmp_path: Temporary directory for the test database.
-    :type tmp_path: pathlib.Path
-    :param record: Mapped class for the record that prevents deletion.
-    :type record: type[IndexTable] or type[ProjectViewTable]
-    :rtype: None
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for the test database.
+    record : type[IndexTable] or type[ProjectViewTable]
+        Mapped class for the record that prevents deletion.
     """
     store = ProjectStore(tmp_path / "db", create=True)
     key = store.save("segment", "Auto")

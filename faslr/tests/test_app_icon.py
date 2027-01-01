@@ -20,8 +20,12 @@ def test_window_icon_without_tray(
     Check that the red square and transparent lower-right corner survive
     scaling to several common icon sizes.
 
-    :param qtbot: Qt fixture that manages the main window's lifetime.
-    :param monkeypatch: Pytest fixture used to simulate an unavailable tray.
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt fixture that manages the main window's lifetime.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture used to simulate an unavailable tray.
     """
     monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", lambda: False)
     window = MainWindow()
@@ -45,7 +49,16 @@ class TestTrayIcon:
         qtbot,
         monkeypatch,
     ):
-        """Create a fresh window and tray icon for each scenario."""
+        """
+        Create a fresh window and tray icon for each scenario.
+
+        Parameters
+        ----------
+        qtbot : QtBot
+            Qt test fixture for widget interaction and cleanup.
+        monkeypatch : pytest.MonkeyPatch
+            Pytest fixture that restores changes to the test environment.
+        """
         monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", lambda: True)
         self.window = MainWindow()
         qtbot.addWidget(self.window)
@@ -64,7 +77,16 @@ class TestTrayIcon:
         ],
     )
     def test_icon_colors(self, scheme, tip):
-        """The application, window and tray share the correct tip color and transparency."""
+        """
+        Check the tip color and transparency of all three icons.
+
+        Parameters
+        ----------
+        scheme : Qt.ColorScheme
+            Color scheme to apply.
+        tip : str
+            Expected hexadecimal color of the triangle tip.
+        """
         self.window.apply_color_scheme(scheme)
         for icon in (
             QApplication.windowIcon(),
@@ -90,7 +112,14 @@ class TestTrayIcon:
         ],
     )
     def test_activation_restores_window(self, reason):
-        """Clicking or double-clicking the tray icon restores the window."""
+        """
+        Clicking or double-clicking the tray icon restores the window.
+
+        Parameters
+        ----------
+        reason : QSystemTrayIcon.ActivationReason
+            Tray activation event to simulate.
+        """
         self.window.showMinimized()
         self.tray.activated.emit(reason)
         assert self.window.isVisible()

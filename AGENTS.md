@@ -36,14 +36,21 @@ methods, including constructors, nested helpers, tests, and fixtures. Keep
 docstrings accurate when changing behavior or signatures. Leave unrelated
 legacy docstring cleanup for a separate change.
 
-Use the project's Sphinx field lists. Start with a concise description of
-what the callable does. Document each parameter except ``self`` and ``cls``
-with ``:param name:``. Explain defaults, units, and constraints when they
-affect how the caller uses the function. Include parameter types in the
-signature or in ``:type name:`` fields.
+Use NumPy-style docstrings. See the [contributor example](CONTRIBUTING.md#python-docstrings).
+For multiline docstrings, put the opening `"""` on its own line and start
+the summary on the next line (Ruff D213). Keep one-line docstrings inline.
+Use a concise summary with an imperative verb for functions and
+methods. Separate the summary, any extended description and each section
+with a blank line. Underline each section heading with hyphens.
 
-Describe the result with ``:return:`` and specify its type with ``:rtype:``.
-For functions that return no value, ``:rtype: None`` is sufficient.
-For generators, use ``:yields:`` and ``:ytype:`` to describe each yielded
-value. Document relevant exceptions with ``:raises ExceptionType:``.
-Type hints alone do not explain the purpose of a parameter or result.
+- In `Parameters`, list arguments in signature order, omitting `self` and
+  `cls`. Give each argument a `name : type` line and an indented description.
+  Mark optional arguments and explain meaningful defaults, units and limits.
+- In `Returns`, give the result type and an indented explanation. Omit this
+  section when the callable only returns `None`. For generators and yielding
+  fixtures, describe each yielded value and type under `Yields`.
+- Use `Raises` for relevant exceptions and explain what triggers each one.
+  Document public attributes under `Attributes` when applicable.
+
+Keep Python type annotations and docstrings consistent. Preserve Sphinx
+directive syntax in the reStructuredText documentation.

@@ -1,6 +1,4 @@
-"""
-Demo of the IndexInventory widget.
-"""
+"""Demo of the IndexInventory widget."""
 
 import sys
 

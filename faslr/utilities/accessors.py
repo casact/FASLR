@@ -23,12 +23,21 @@ def get_column(
     ],
 ) -> Triangle:
     """
-    Extracts a single column from a Triangle class. Assumes the triangle has one company divided by LOBs.
+    Extract a single column for one company, optionally filtered by line of business.
 
-    :param triangle: A ChainLadder Triangle object.
-    :param column: A triangle column (e.g., Paid Loss)
-    :param lob: A line of business.
-    :return: A ChainLadder Triangle, with a single column.
+    Parameters
+    ----------
+    triangle : Triangle
+        A ChainLadder Triangle object.
+    column : str
+        A triangle column (e.g., Paid Loss)
+    lob : str or None
+        A line of business.
+
+    Returns
+    -------
+    Triangle
+        A ChainLadder Triangle, with a single column.
     """
     if lob is None:
         triangle_column = triangle[column]

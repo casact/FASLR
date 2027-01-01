@@ -21,16 +21,22 @@ from faslr.schema import ProjectViewTable
 
 @pytest.fixture()
 def window(qtbot, tmp_path, monkeypatch):
-    """Open a blank database without touching the configured startup file.
+    """
+    Open a blank database without touching the configured startup file.
 
-    :param qtbot: Tracks the window for cleanup after the test.
-    :type qtbot: QtBot
-    :param tmp_path: Temporary directory for the test database.
-    :type tmp_path: pathlib.Path
-    :param monkeypatch: Restores the original database settings after the test.
-    :type monkeypatch: pytest.MonkeyPatch
-    :return: Window connected to the empty project database.
-    :rtype: MainWindow
+    Parameters
+    ----------
+    qtbot : QtBot
+        Tracks the window for cleanup after the test.
+    tmp_path : pathlib.Path
+        Temporary directory for the test database.
+    monkeypatch : pytest.MonkeyPatch
+        Restores the original database settings after the test.
+
+    Returns
+    -------
+    MainWindow
+        Window connected to the empty project database.
     """
     monkeypatch.setattr(core, "db", None)
     monkeypatch.setattr(core, "startup_db", None)
@@ -47,17 +53,22 @@ def window(qtbot, tmp_path, monkeypatch):
 
 
 def submit(window, name, **options):
-    """Submit the project dialog and check that the change was accepted.
+    """
+    Submit the project dialog and check that the change was accepted.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :param name: Name to enter in the dialog.
-    :type name: str
-    :param options: Keyword arguments passed to ProjectDialog, such as kind, item or
-        folder_id.
-    :type options: object
-    :return: Explorer index selected after the dialog saves the item.
-    :rtype: QModelIndex
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    name : str
+        Name to enter in the dialog.
+    **options : object
+        Keyword arguments passed to ProjectDialog, such as kind, item or folder_id.
+
+    Returns
+    -------
+    QModelIndex
+        Explorer index selected after the dialog saves the item.
     """
     dialog = ProjectDialog(window, **options)
     dialog.name_edit.setText(name)
@@ -67,11 +78,13 @@ def submit(window, name, **options):
 
 
 def test_name_only(window):
-    """Reject whitespace and persist an unfiled segment without any folders.
+    """
+    Reject whitespace and persist an unfiled segment without any folders.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :rtype: None
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
     """
     dialog = ProjectDialog(window)
     dialog.name_edit.setText("   ")
@@ -88,11 +101,13 @@ def test_name_only(window):
 
 
 def test_move_and_reopen(window):
-    """Move into nested folders and back without changing identity or tab ownership.
+    """
+    Move into nested folders and back without changing identity or tab ownership.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :rtype: None
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
     """
     model = window.project_model
     tree = window.project_pane
@@ -132,11 +147,13 @@ def test_move_and_reopen(window):
 
 
 def test_views_are_isolated(window):
-    """Same-named imports stay separate through moves, refresh and reconnection.
+    """
+    Same-named imports stay separate through moves, refresh and reconnection.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :rtype: None
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
     """
     model = window.project_model
     store = model.store
@@ -166,13 +183,15 @@ def test_views_are_isolated(window):
 
 
 def test_delete(window, monkeypatch):
-    """Deletion requires confirmation and only removes the selected empty item.
+    """
+    Deletion requires confirmation and only removes the selected empty item.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :param monkeypatch: Simulates declining and then confirming deletion.
-    :type monkeypatch: pytest.MonkeyPatch
-    :rtype: None
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    monkeypatch : pytest.MonkeyPatch
+        Simulates declining and then confirming deletion.
     """
     index = submit(window, "Draft")
     item = window.project_model.itemFromIndex(index)
@@ -186,18 +205,17 @@ def test_delete(window, monkeypatch):
 
 
 def test_root_menu(window):
-    """Allow creation from empty space in a newly connected explorer.
+    """
+    Allow creation from empty space in a newly connected explorer.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :rtype: None
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
     """
 
     def close_menu():
-        """Verify the root creation actions and dismiss the popup menu.
-
-        :rtype: None
-        """
+        """Verify the root creation actions and dismiss the popup menu."""
         menu = QApplication.activePopupWidget()
         assert [action.text() for action in menu.actions()] == [
             "New Segment",
@@ -210,13 +228,15 @@ def test_root_menu(window):
 
 
 def test_switch_database(window, tmp_path):
-    """A failed connection keeps the current tree. A successful switch clears its tabs.
+    """
+    A failed connection keeps the current tree. A successful switch clears its tabs.
 
-    :param window: Application window connected to a temporary project database.
-    :type window: MainWindow
-    :param tmp_path: Directory for the alternate database files.
-    :type tmp_path: pathlib.Path
-    :rtype: None
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    tmp_path : pathlib.Path
+        Directory for the alternate database files.
     """
     tabs = window.analysis_pane
     original = tabs.count()
