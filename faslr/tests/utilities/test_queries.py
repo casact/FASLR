@@ -1,4 +1,4 @@
-from faslr.hierarchy import ProjectManager
+from faslr.manager import ProjectManager
 from faslr.utilities.queries import segment_views
 
 

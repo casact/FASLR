@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from faslr.data import DataPane
-from faslr.hierarchy import (
+from faslr.manager import (
     ItemKind,
     ProjectManager,
 )

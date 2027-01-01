@@ -19,7 +19,7 @@ import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import populate_project_tree
 from faslr.data import DataPane
-from faslr.hierarchy import (
+from faslr.manager import (
     ItemKind,
     ProjectManager,
 )
