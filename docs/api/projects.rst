@@ -16,7 +16,7 @@ level, moves it into a folder and checks the stored relationship.
    from pathlib import Path
    from tempfile import TemporaryDirectory
 
-   from faslr.hierarchy import ProjectStore
+   from faslr.project.hierarchy import ProjectStore
 
    with TemporaryDirectory() as directory:
        store = ProjectStore(Path(directory) / "example.db", create=True)
@@ -33,10 +33,10 @@ level, moves it into a folder and checks the stored relationship.
 Storage and queries
 -------------------
 
-.. autoclass:: faslr.hierarchy.ProjectStore
+.. autoclass:: faslr.project.hierarchy.ProjectStore
    :members: contents, save, delete, edit
 
-.. autofunction:: faslr.utilities.queries.segment_views
+.. autofunction:: faslr.project.queries.segment_views
 
 .. autofunction:: faslr.connection.connect_db
 

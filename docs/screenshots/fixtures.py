@@ -16,8 +16,8 @@ from faslr.data import (
     DataImportWizard,
     DataPane,
 )
-from faslr.hierarchy import ProjectStore
 from faslr.methods.development import DevelopmentTab
+from faslr.project.hierarchy import ProjectStore
 from faslr.schema import ProjectViewTable
 from faslr.utilities.sample import load_sample
 

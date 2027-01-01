@@ -9,7 +9,7 @@ from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from faslr.hierarchy import (
+from faslr.project.hierarchy import (
     VERSION,
     ProjectStore,
 )

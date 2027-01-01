@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from faslr.data import DataPane
-from faslr.project_item import ProjectItem
+from faslr.project.item import ProjectItem
 from faslr.utilities import open_item_tab
 
 

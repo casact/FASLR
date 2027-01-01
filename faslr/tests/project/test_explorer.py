@@ -14,8 +14,8 @@ from sqlalchemy.orm import Session
 import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import populate_project_tree
-from faslr.hierarchy import ProjectStore
 from faslr.project import ProjectDialog
+from faslr.project.hierarchy import ProjectStore
 from faslr.schema import ProjectViewTable
 
 

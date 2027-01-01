@@ -1,5 +1,5 @@
-from faslr.hierarchy import ProjectStore
-from faslr.utilities.queries import segment_views
+from faslr.project.hierarchy import ProjectStore
+from faslr.project.queries import segment_views
 
 
 def test_segment_views(sample_db):

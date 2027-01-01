@@ -25,7 +25,7 @@ from faslr.constants import (
     DEFAULT_DIALOG_PATH,
     QT_FILEPATH_OPTION,
 )
-from faslr.hierarchy import ProjectStore
+from faslr.project.hierarchy import ProjectStore
 
 if TYPE_CHECKING:  # pragma: no cover
     from faslr.__main__ import MainWindow

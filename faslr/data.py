@@ -53,13 +53,13 @@ from faslr.constants import (
     QT_FILEPATH_OPTION,
     SAMPLE_DIALOG_PATH,
 )
-from faslr.hierarchy import ProjectStore
+from faslr.project.hierarchy import ProjectStore
+from faslr.project.queries import segment_views
 from faslr.schema import (
     ProjectViewData,
     ProjectViewTable,
 )
 from faslr.utilities import open_item_tab
-from faslr.utilities.queries import segment_views
 
 if TYPE_CHECKING:  # pragma no cover
     from faslr.__main__ import MainWindow
