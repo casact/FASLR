@@ -22,15 +22,10 @@ their losses.
   Close the segment's tabs first. FASLR prevents deletion if the segment
   owns data views or indices.
 
-Opening an older database
--------------------------
+Database compatibility
+----------------------
 
-When you first open a database with the old country, state and line of
-business structure, FASLR saves a backup next to the database with a
-``.v0-….bak`` suffix and upgrades the original file. Keep the backup if you
-need to return to the older application.
-
-Countries and states become folders. Each line of business becomes a
-segment. If a country or state owned views or indices, its folder also
-contains a segment with the same name for that work. Views without a
-project appear in **Unassigned views**.
+Databases created with the earlier country, state and line of business
+hierarchy cannot be opened here. Create a new database in a separate file
+and import your source data. Keep the original file for use with the earlier
+application.

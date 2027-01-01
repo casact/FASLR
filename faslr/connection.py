@@ -140,7 +140,7 @@ class ConnectionDialog(QDialog):
 
 
 def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
-    """Switch the explorer only after a successful open or upgrade.
+    """Switch the explorer only after the database opens successfully.
 
     :param db_filename: Path to the database to open.
     :param main_window: Window whose explorer and tabs should reflect the new

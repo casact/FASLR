@@ -25,7 +25,7 @@ def window(qtbot, tmp_path, monkeypatch):
 
     :param qtbot: Tracks the window for cleanup after the test.
     :type qtbot: QtBot
-    :param tmp_path: Temporary directory for the test database and its backups.
+    :param tmp_path: Temporary directory for the test database.
     :type tmp_path: pathlib.Path
     :param monkeypatch: Restores the original database settings after the test.
     :type monkeypatch: pytest.MonkeyPatch

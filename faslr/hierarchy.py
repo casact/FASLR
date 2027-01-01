@@ -1,9 +1,7 @@
-"""SQLite storage for the segment explorer and upgrades from geographic projects."""
+"""SQLite storage for the segment explorer."""
 
-import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from sqlalchemy import (
@@ -17,121 +15,22 @@ from sqlalchemy.orm import Session
 
 from faslr.schema import (
     Base,
-    CountryTable,
     FolderTable,
     IndexTable,
-    LegacyBase,
-    LOBTable,
     ProjectTable,
     ProjectViewTable,
     SegmentTable,
-    StateTable,
 )
 
 VERSION = 1
-LEGACY_TABLES = set(LegacyBase.metadata.tables)
 CURRENT_TABLES = set(Base.metadata.tables)
-
-
-def _backup(connection, path):
-    """Take a consistent SQLite snapshot, including any committed WAL pages.
-
-    :param connection: Open connection to the legacy database.
-    :type connection: sqlalchemy.engine.Connection
-    :param path: Source database path. The backup is written beside it.
-    :type path: pathlib.Path
-    :rtype: None
-    :raises sqlite3.Error: If SQLite cannot copy the database.
-    """
-    with NamedTemporaryFile(
-        dir=path.parent, prefix=path.name + ".v0-", suffix=".bak", delete=False
-    ) as file:
-        destination = sqlite3.connect(file.name)
-        try:
-            connection.connection.driver_connection.backup(destination)
-        finally:
-            destination.close()
-
-
-def _migrate(session):
-    """Map the old geography to folders without changing any view or index IDs.
-
-    :param session: Session bound to the current upgrade transaction.
-    :type session: sqlalchemy.orm.Session
-    :rtype: None
-    """
-    owners = set(
-        session.scalars(
-            select(ProjectViewTable.project_id).union(
-                select(IndexTable.project_id).where(IndexTable.project_id.is_not(None))
-            )
-        )
-    )
-    if None in owners:
-        # Old standalone imports had no project ID.
-        recovered = str(uuid4())
-        session.add(ProjectTable(project_id=recovered))
-        session.flush()
-        session.query(ProjectViewTable).filter_by(project_id=None).update(
-            {"project_id": recovered}
-        )
-        session.add(SegmentTable(segment_id=recovered, name="Unassigned views"))
-        owners.remove(None)
-    countries = {}
-    states = {}
-    mapped = set()
-
-    def add_folder(name, parent, project_id):
-        """Create a geographic folder and a segment if the project owns data.
-
-        :param name: Country or state name.
-        :type name: str
-        :param parent: Country folder ID for a state, or ``None`` for a country.
-        :type parent: int or None
-        :param project_id: Legacy project ID to preserve for existing views and indices.
-        :type project_id: str
-        :return: Database ID of the newly inserted folder.
-        :rtype: int
-        """
-        folder = FolderTable(name=name, parent_id=parent)
-        session.add(folder)
-        session.flush()
-        if project_id in owners:
-            session.add(
-                SegmentTable(
-                    segment_id=project_id, name=name, folder_id=folder.folder_id
-                )
-            )
-            mapped.add(project_id)
-        return folder.folder_id
-
-    for country in session.scalars(select(CountryTable)):
-        countries[country.country_id] = add_folder(
-            country.country_name, None, country.project_id
-        )
-    for state in session.scalars(select(StateTable)):
-        states[state.location_id] = add_folder(
-            state.state_name, countries.get(state.country_id), state.project_id
-        )
-    for lob in session.scalars(select(LOBTable)):
-        session.add(
-            SegmentTable(
-                segment_id=lob.project_id,
-                folder_id=states.get(lob.location_id),
-                name=lob.lob_type,
-            )
-        )
-        mapped.add(lob.project_id)
-    for owner in owners - mapped:
-        session.add(SegmentTable(segment_id=owner, name=f"Recovered {owner}"))
-    session.flush()
 
 
 class ProjectStore:
     """Manage the hierarchy in one database, independent of the active tab."""
 
     def __init__(self, filename, *, create=False):
-        """Open a database and back up legacy projects before upgrading them.
+        """Open a segment database or initialize an empty one.
 
         :param filename: Path to the SQLite database.
         :type filename: str or pathlib.Path
@@ -140,8 +39,8 @@ class ProjectStore:
         :type create: bool
         :rtype: None
         :raises FileNotFoundError: If the file is missing and creation is disabled.
-        :raises ValueError: If the schema is unsupported or incomplete, the file is
-            empty and creation is disabled, or SQLite cannot back up the database.
+        :raises ValueError: If the schema is unsupported or incomplete, or if
+            the file is empty and creation is disabled.
         """
         self.path = Path(filename).resolve()
         if not create and not self.path.is_file():
@@ -150,40 +49,21 @@ class ProjectStore:
         event.listen(self.engine, "connect", self._enable_constraints)
         with self.engine.begin() as conn:
             version = conn.exec_driver_sql("PRAGMA user_version").scalar_one()
-            tables = set(
-                conn.exec_driver_sql(
-                    "SELECT name FROM sqlite_master WHERE type='table'"
-                ).scalars()
-            )
+            tables = set(inspect(conn).get_table_names())
             if version == VERSION:
                 if not CURRENT_TABLES <= tables:
                     raise ValueError("Incomplete FASLR database.")
                 return
-            if version != 0:
-                raise ValueError(f"Unsupported database version {version}.")
-            if CURRENT_TABLES <= tables:
-                # A database created directly with Base.metadata.create_all.
-                conn.exec_driver_sql(f"PRAGMA user_version = {VERSION}")
-                return
-            if tables:
-                required = LEGACY_TABLES | {"project", "project_view", "index"}
-                if not required <= tables or tables.intersection({"folder", "segment"}):
-                    raise ValueError("Unrecognized FASLR database.")
-                try:
-                    _backup(conn, self.path)
-                except sqlite3.Error as error:
-                    raise ValueError(
-                        f"Could not back up {self.path.name}: {error}"
-                    ) from error
-            elif not create:
+            if version != 0 or tables:
+                raise ValueError(
+                    "Unsupported database format. Open a segment database or "
+                    "create a new database in a separate file."
+                )
+            if not create:
                 raise ValueError("This file is not a FASLR database.")
             # SQLite's default driver does not begin a transaction for DDL.
             conn.exec_driver_sql("BEGIN IMMEDIATE")
             Base.metadata.create_all(conn)
-            if tables:
-                with Session(conn) as session:
-                    _migrate(session)
-                    session.commit()
             conn.exec_driver_sql(f"PRAGMA user_version = {VERSION}")
 
     @staticmethod
@@ -309,13 +189,8 @@ class ProjectStore:
             session.delete(item)
             session.flush()
             if kind == "segment":
-                # A migrated project can still be referenced by a legacy LOB.
-                if (
-                    not inspect(session.connection()).has_table("lob")
-                    or not session.query(LOBTable).filter_by(project_id=item_id).first()
-                ):
-                    session.execute(
-                        ProjectTable.__table__.delete().where(
-                            ProjectTable.project_id == item_id
-                        )
+                session.execute(
+                    ProjectTable.__table__.delete().where(
+                        ProjectTable.project_id == item_id
                     )
+                )

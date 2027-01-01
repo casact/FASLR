@@ -59,7 +59,7 @@ for operation, timing in (
 
 
 class SegmentTable(Base):
-    """Keep the existing project UUID as the owner of views and indices."""
+    """Identify a segment and its views and indices by the same project UUID."""
 
     __tablename__ = "segment"
     __table_args__ = (CheckConstraint("length(trim(name)) > 0"),)
@@ -213,119 +213,4 @@ class IndexValuesTable(Base):
             self.index_id,
             self.year,
             self.change,
-        )
-
-
-# The geographic tables describe databases created before schema version 1.
-LegacyBase = declarative_base()
-
-
-class LocationTable(LegacyBase):
-    __tablename__ = "location"
-
-    location_id = Column(Integer, primary_key=True)
-
-    hierarchy = Column(String)
-
-    country = relationship(
-        "CountryTable", back_populates="location", cascade="all, delete"
-    )
-
-    state = relationship("StateTable", back_populates="location", cascade="all, delete")
-
-    lob = relationship("LOBTable", back_populates="location", cascade="all, delete")
-
-    def __repr__(self):
-        return "LocationTable(hierarchy='%s')>" % (self.hierarchy)
-
-
-class CountryTable(LegacyBase):
-    __tablename__ = "country"
-
-    country_id = Column(Integer, primary_key=True)
-
-    project_id = Column(String, ForeignKey(ProjectTable.project_id))
-
-    location_id = Column(
-        Integer, ForeignKey("location.location_id", ondelete="CASCADE")
-    )
-
-    country_name = Column(String)
-
-    location = relationship("LocationTable", back_populates="country")
-
-    state = relationship("StateTable", back_populates="country", cascade="all, delete")
-
-    def __repr__(self):
-        return (
-            "CountryTable("
-            "project_id='%s', "
-            "location_id='%s', "
-            "country_name='%s', "
-            "project_id='%s'"
-            ")>"
-            % (self.project_id, self.location_id, self.country_name, self.project_id)
-        )
-
-
-class StateTable(LegacyBase):
-    __tablename__ = "state"
-
-    state_id = Column(Integer, primary_key=True)
-
-    location_id = Column(
-        Integer, ForeignKey("location.location_id", ondelete="CASCADE")
-    )
-
-    country_id = Column(Integer, ForeignKey("country.country_id", ondelete="CASCADE"))
-
-    project_id = Column(String, ForeignKey(ProjectTable.project_id))
-
-    state_name = Column(String)
-
-    country = relationship("CountryTable", back_populates="state")
-
-    location = relationship(
-        "LocationTable", back_populates="state", cascade="all, delete"
-    )
-
-    def __repr__(self):
-        return (
-            "StateTable("
-            "location_id='%s'"
-            "country_id='%s', "
-            "location_id='%s', "
-            "state_name='%s', "
-            "project_id='%s', "
-            ")>"
-            % (
-                self.location_id,
-                self.country_id,
-                self.location_id,
-                self.state_name,
-                self.project_id,
-            )
-        )
-
-
-class LOBTable(LegacyBase):
-    __tablename__ = "lob"
-
-    lob_id = Column(Integer, primary_key=True)
-
-    lob_type = Column(String)
-
-    location_id = Column(
-        Integer, ForeignKey("location.location_id", ondelete="CASCADE")
-    )
-
-    project_id = Column(String, ForeignKey(ProjectTable.project_id))
-
-    location = relationship("LocationTable", back_populates="lob")
-
-    def __repr__(self):
-        return "LOBTable(lob_type='%s', location_id='%s', project_id='%s')>" % (
-            self.lob_type,
-            self.location_id,
-            self.project_id,
         )
