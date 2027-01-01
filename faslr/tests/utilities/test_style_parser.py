@@ -6,7 +6,10 @@ from faslr.utilities.style_parser import parse_styler
 
 
 def test_parse_styler():
-    """Makes sure parse_styler generates a dataframe with the correct colors."""
+    """
+    Makes sure parse_styler generates a dataframe with the correct colors.
+    """
+
     triangle = load_sample("us_industry_auto")["Paid Claims"]
 
     # Contains the colors. Load into a reference frame for comparison.

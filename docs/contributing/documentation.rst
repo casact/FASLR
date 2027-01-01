@@ -29,8 +29,8 @@ NumPy-style docstrings
 Use **NumPy style** for Python docstrings throughout FASLR, including
 tests and fixtures. Start each function or method with a short sentence
 that describes what it does. For multiline docstrings, put the opening
-``"""`` on its own line and start the summary on the next line. Ruff
-checks this layout with rule ``D213``. Keep one-line docstrings inline.
+``"""`` on its own line and start the summary on the next line.
+Keep one-line docstrings inline.
 Leave a blank line before each section and
 underline its heading with hyphens.
 
@@ -62,14 +62,14 @@ For a public function or class, choose the relevant topic in the
 :doc:`/api/index`. Add an ``autofunction`` or ``autoclass`` directive
 to its source file under ``docs/api/``. These examples show how
 :func:`~faslr.utilities.collections.subset_dict` and
-:class:`~faslr.hierarchy.ProjectStore` appear in the reference.
+:class:`~faslr.__main__.MainWindow` appear in the reference.
 
 .. code-block:: rst
 
    .. autofunction:: faslr.utilities.collections.subset_dict
 
-   .. autoclass:: faslr.hierarchy.ProjectStore
-      :members: contents, save, delete, edit
+   .. autoclass:: faslr.__main__.MainWindow
+      :members: remove_tab
 
 Sphinx imports the object with autodoc and formats its NumPy docstring
 with Napoleon. Keep parameter and result descriptions in the Python

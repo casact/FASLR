@@ -1,4 +1,6 @@
-"""Launches the main application. This module is the entry point for running FASLR."""
+"""
+Launches the main application. This module is the entry point for running FASLR.
+"""
 
 import logging
 import os
@@ -64,12 +66,11 @@ class MainWindow(QMainWindow):
         application: QApplication = None,
     ):
         """
-        Initialize the main window, project tree and analysis tabs.
+        The main window of FASLR, holds everything - db tree, models ,etc., that the user interacts with.
 
-        Parameters
-        ----------
-        application : QApplication, optional
-            The QApplication instance used to launch FASLR.
+        :param application: The QApplication instance used to launch FASLR.
+        :type application: QApplication
+
         """
         super().__init__()
         logging.info("Main window initialized.")
@@ -151,9 +152,9 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.main_container)
 
         # If a startup db is indicated, connect to it and populate the project tree with its contents.
-        if core.startup_db:
+        if core.db:
             try:
-                populate_project_tree(db_filename=core.startup_db, main_window=self)
+                populate_project_tree(db_filename=core.db, main_window=self)
             except (ValueError, OSError, SQLAlchemyError) as error:
                 QMessageBox.warning(self, "Cannot open startup database", str(error))
 
@@ -203,12 +204,7 @@ class MainWindow(QMainWindow):
 
     def remove_tab(self, index: int) -> None:
         """
-        Remove an open tab from the analysis pane.
-
-        Parameters
-        ----------
-        index : int
-            Zero-based position of the tab to close.
+        Deletes an open tab from the analysis pane.
         """
         widget = self.analysis_pane.widget(index)
         self.analysis_pane.removeTab(index)
@@ -219,10 +215,8 @@ class MainWindow(QMainWindow):
         """
         Close the main window.
 
-        Parameters
-        ----------
-        event : QEvent
-            Close event sent to the window.
+        :param event:
+        :return:
         """
         logging.info("Main window closed.")
 

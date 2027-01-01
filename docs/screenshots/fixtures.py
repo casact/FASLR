@@ -23,15 +23,11 @@ from faslr.utilities.sample import load_sample
 
 
 def show_tool(window: MainWindow, tool: QWidget) -> None:
-    """
-    Display an analysis in the workspace alongside the segment tree.
+    """Display an analysis in the workspace alongside the segment tree.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-    tool : QWidget
-        Analysis widget to add and select as the active tab.
+    :param window: Main window supplied by the scene renderer.
+    :param tool: Analysis widget to add and select as the active tab.
+    :rtype: None
     """
     tabs = window.analysis_pane
     tabs.addTab(tool, tool.windowTitle())
@@ -39,18 +35,11 @@ def show_tool(window: MainWindow, tool: QWidget) -> None:
 
 
 def project_tree(window: MainWindow):
-    """
-    Populate a fresh database in the renderer's temporary workspace.
+    """Populate a fresh database in the renderer's temporary workspace.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    int
-        Database ID of the California folder in the sample tree.
+    :param window: Main window supplied by the scene renderer.
+    :return: Database ID of the California folder in the sample tree.
+    :rtype: int
     """
     filename = f"{mkdtemp(dir='.')}/example.db"
     store = ProjectStore(filename, create=True)
@@ -67,13 +56,10 @@ def project_tree(window: MainWindow):
 
 
 def workspace(window: MainWindow) -> None:
-    """
-    Select Personal Auto BI in the example project tree.
+    """Select Personal Auto BI in the example project tree.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
+    :param window: Main window supplied by the scene renderer.
+    :rtype: None
     """
     ca = project_tree(window)
     segment = window.project_model.store.save("segment", "Personal Auto BI", ca)
@@ -82,18 +68,11 @@ def workspace(window: MainWindow) -> None:
 
 
 def empty_views(window: MainWindow) -> DataPane:
-    """
-    Open the new segment before any data has been imported.
+    """Open the new segment before any data has been imported.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    DataPane
-        Data pane for the selected segment with an empty view list.
+    :param window: Main window supplied by the scene renderer.
+    :return: Data pane for the selected segment with an empty view list.
+    :rtype: DataPane
     """
     workspace(window)
     tree = window.project_pane
@@ -102,18 +81,11 @@ def empty_views(window: MainWindow) -> DataPane:
 
 
 def import_wizard(window: MainWindow) -> DataImportWizard:
-    """
-    Open a blank import wizard above the data pane.
+    """Open a blank import wizard above the data pane.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    DataImportWizard
-        Import dialog ready for file selection.
+    :param window: Main window supplied by the scene renderer.
+    :return: Import dialog ready for file selection.
+    :rtype: DataImportWizard
     """
     pane = empty_views(window)
     pane.start_wizard()
@@ -123,18 +95,11 @@ def import_wizard(window: MainWindow) -> DataImportWizard:
 
 
 def mapped_import(window: MainWindow) -> DataImportWizard:
-    """
-    Load the bundled CSV and select the paid and reported claims columns.
+    """Load the bundled CSV and select the paid and reported claims columns.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    DataImportWizard
-        Import dialog with the sample columns mapped and ready to save.
+    :param window: Main window supplied by the scene renderer.
+    :return: Import dialog with the sample columns mapped and ready to save.
+    :rtype: DataImportWizard
     """
     wizard = import_wizard(window)
     args = wizard.args_tab
@@ -151,18 +116,11 @@ def mapped_import(window: MainWindow) -> DataImportWizard:
 
 
 def saved_views(window: MainWindow) -> DataPane:
-    """
-    Save the import with stable timestamps and reopen the segment.
+    """Save the import with stable timestamps and reopen the segment.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    DataPane
-        Reopened data pane listing the saved Auto BI view.
+    :param window: Main window supplied by the scene renderer.
+    :return: Reopened data pane listing the saved Auto BI view.
+    :rtype: DataPane
     """
     wizard = mapped_import(window)
     pane = window.analysis_pane.currentWidget()
@@ -181,18 +139,11 @@ def saved_views(window: MainWindow) -> DataPane:
 
 
 def development_fixture(window: MainWindow) -> DevelopmentTab:
-    """
-    Open the paid development table and make the factor columns readable.
+    """Open the paid development table and make the factor columns readable.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    DevelopmentTab
-        Active development tab for the paid claims triangle.
+    :param window: Main window supplied by the scene renderer.
+    :return: Active development tab for the paid claims triangle.
+    :rtype: DevelopmentTab
     """
     workspace(window)
     development = DevelopmentTab(load_sample("us_industry_auto"), "Paid Claims")

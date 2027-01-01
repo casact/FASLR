@@ -20,33 +20,31 @@ from faslr.tail import TailPane
 
 
 def is_dark() -> bool:
-    """
-    Check the palette selected by the screenshot renderer.
+    """Check the palette selected by the screenshot renderer.
 
-    Returns
-    -------
-    bool
-        True if Qt reports a dark color scheme.
+    :return: True if Qt reports a dark color scheme.
+    :rtype: bool
     """
     hints = QApplication.styleHints()
     return hints is not None and hints.colorScheme() == Qt.ColorScheme.Dark
 
 
 def chart_style():
-    """Use contrasting chart and text colors for the current application theme."""
+    """Use contrasting chart and text colors for the current application theme.
+
+    :rtype: None
+    """
     if is_dark():
         plt.style.use("dark_background")
         plt.rcParams["axes.facecolor"] = plt.rcParams["figure.facecolor"] = "#242424"
 
 
 def style_chart(figure):
-    """
-    Remove xkcd's white halos on light lettering against a dark canvas.
+    """Remove xkcd's white halos on light lettering against a dark canvas.
 
-    Parameters
-    ----------
-    figure : matplotlib.figure.Figure
-        Figure to restyle and redraw in place in dark mode.
+    :param figure: Figure to restyle and redraw in place in dark mode.
+    :type figure: matplotlib.figure.Figure
+    :rtype: None
     """
     if is_dark():
         figure.set_facecolor(plt.rcParams["figure.facecolor"])
@@ -61,18 +59,11 @@ def style_chart(figure):
 
 @screenshot("analysis/rotation")
 def rotation(_window: MainWindow):
-    """
-    Render the standalone reserving rotation chart.
+    """Render the standalone reserving rotation chart.
 
-    Parameters
-    ----------
-    _window : MainWindow
-        Unused main window required by the scene interface.
-
-    Returns
-    -------
-    matplotlib.figure.Figure
-        Rotation chart styled for the active theme.
+    :param _window: Unused main window required by the scene interface.
+    :return: Rotation chart styled for the active theme.
+    :rtype: matplotlib.figure.Figure
     """
     chart_style()
     runpy.run_path(
@@ -83,20 +74,12 @@ def rotation(_window: MainWindow):
 
 
 def tail_fixture(window: MainWindow, *, use_xkcd: bool) -> TailPane:
-    """
-    Fit a curve to the quarterly paid claims triangle.
+    """Fit a curve to the quarterly paid claims triangle.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-    use_xkcd : bool
-        Whether to draw the chart in a hand-drawn style.
-
-    Returns
-    -------
-    TailPane
-        Active tail analysis pane with the curve method selected.
+    :param window: Main window supplied by the scene renderer.
+    :param use_xkcd: Whether to draw the chart in a hand-drawn style.
+    :return: Active tail analysis pane with the curve method selected.
+    :rtype: TailPane
     """
     workspace(window)
     chart_style()
@@ -109,18 +92,11 @@ def tail_fixture(window: MainWindow, *, use_xkcd: bool) -> TailPane:
 
 @screenshot("analysis/tail-regular")
 def regular(window: MainWindow):
-    """
-    Show the standard curve plot.
+    """Show the standard curve plot.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the fitted tail curve.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the fitted tail curve.
+    :rtype: QPixmap
     """
     tail_fixture(window, use_xkcd=False)
     return capture(window)
@@ -128,18 +104,11 @@ def regular(window: MainWindow):
 
 @screenshot("analysis/tail-xkcd")
 def xkcd(window: MainWindow):
-    """
-    Show the hand-drawn curve plot.
+    """Show the hand-drawn curve plot.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the hand-drawn tail curve.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the hand-drawn tail curve.
+    :rtype: QPixmap
     """
     tail_fixture(window, use_xkcd=True)
     return capture(window)
@@ -147,18 +116,11 @@ def xkcd(window: MainWindow):
 
 @screenshot("analysis/tail-regression")
 def regression(window: MainWindow):
-    """
-    Display the regression plot in the hand-drawn style.
+    """Display the regression plot in the hand-drawn style.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the hand-drawn regression plot.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the hand-drawn regression plot.
+    :rtype: QPixmap
     """
     pane = tail_fixture(window, use_xkcd=True)
     pane.toggle_chart("reg_btn")

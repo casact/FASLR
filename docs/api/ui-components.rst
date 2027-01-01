@@ -35,6 +35,11 @@ Dialogs
 For project setup and data import, see :class:`~faslr.project.ProjectDialog`
 and :class:`~faslr.data.DataImportWizard`.
 
+.. screenshot:: project/engine
+   :alt: Select Reserving Engine dialog with all three options unselected.
+
+.. autoclass:: faslr.engine.EngineDialog
+
 Shared controls
 ---------------
 

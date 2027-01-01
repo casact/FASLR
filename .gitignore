@@ -4,7 +4,6 @@ scratch*.py
 .idea/
 *.coverage
 *.db
-*.v0-*.bak
 *.log
 coverage.xml
 docs/_build/

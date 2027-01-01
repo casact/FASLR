@@ -22,10 +22,7 @@ def launcher_path() -> Path:
     Use the ``applications`` directory under ``XDG_DATA_HOME``, falling back to
     ``~/.local/share/applications`` when the variable is unset or empty.
 
-    Returns
-    -------
-    Path
-        Path to ``com.faslr.FASLR.Devel.desktop``.
+    :return: Path to ``com.faslr.FASLR.Devel.desktop``.
     """
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     return data / "applications" / "com.faslr.FASLR.Devel.desktop"
@@ -37,12 +34,10 @@ def launcher_icon() -> str:
 
     FASLR updates the icon at startup and when Qt reports a theme change.
 
-    Returns
-    -------
-    str
-        ``faslr-dark.svg`` when GNOME reports ``prefer-dark``, otherwise ``faslr.svg``.
-        The default also applies if the query fails or times out.
+    :return: ``faslr-dark.svg`` when GNOME reports ``prefer-dark``, otherwise
+        ``faslr.svg``. The default also applies if the query fails or times out.
     """
+
     # Check whether desktop prefers light or dark mode.
     try:
         scheme = subprocess.check_output(
@@ -65,17 +60,10 @@ def desktop_entry(python: str) -> str:
     """
     Build the desktop entry text for this checkout.
 
-    Parameters
-    ----------
-    python : str
-        Path to the Python interpreter. Pass the virtual environment's executable path
-        without resolving symlinks or adding quotes.
-
-    Returns
-    -------
-    str
-        Complete desktop entry with the interpreter path escaped for the ``Exec`` field
-        and the checkout root set as the working directory.
+    :param python: Path to the Python interpreter. Pass the virtual environment's
+        executable path without resolving symlinks or adding quotes.
+    :return: Complete desktop entry with the interpreter path escaped for the
+        ``Exec`` field and the checkout root set as the working directory.
     """
     # The desktop entry parser unescapes backslashes before parsing Exec.
     python = python.replace("%", "%%")
@@ -103,13 +91,9 @@ def install_launcher() -> None:
     Use the running interpreter if it belongs to a virtual environment.
     Otherwise, use ``.venv/bin/python`` in this checkout.
 
-    Raises
-    ------
-    SystemExit
-        If the fallback interpreter is unavailable or the development launcher path is a
-        symlink.
-    OSError
-        If creating the directory or writing the launcher fails.
+    :raises SystemExit: If the fallback interpreter is unavailable or the
+        development launcher path is a symlink.
+    :raises OSError: If creating the directory or writing the launcher fails.
     """
     launcher = launcher_path()
     launcher.parent.mkdir(

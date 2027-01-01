@@ -55,14 +55,10 @@ fit_errors = {"Ignore": "ignore", "Raise": "raise"}
 class TailPane(QWidget):
     def __init__(self, triangle: Triangle = None, xkcd: bool = False):
         """
-        Configure tail candidates and display diagnostic charts.
+        Dialog box for conducting tail analyses. Holds configuration sub widgets for various tail-factor models
+        (Constant, Curve, Clark, Bondy) as well as a canvas for plotting diagnostic charts.
 
-        Parameters
-        ----------
-        triangle : Triangle, optional
-            Claims triangle used to fit the tail candidates.
-        xkcd : bool, optional
-            Whether to draw the charts in a hand-drawn style.
+        :param triangle:
         """
         super().__init__()
 
@@ -128,7 +124,10 @@ class TailPane(QWidget):
         self.update_plot()
 
     def update_plot(self) -> None:
-        """Redraw the plot when tail candidates or their settings change."""
+        """
+        Reactive method that updates the plot when users change tail settings, or add tails, etc.
+        """
+
         with plt.xkcd() if self.xkcd else nullcontext():
             self.sc.axes.cla()
             tcs = []
@@ -271,19 +270,7 @@ class TailPane(QWidget):
 
                 # Create a fuction to grab the scalar tail value.
                 def scoring(model):
-                    """
-                    Extract a scalar tail factor for grid search.
-
-                    Parameters
-                    ----------
-                    model : TailCurve
-                        Fitted tail model being scored.
-
-                    Returns
-                    -------
-                    float
-                        First fitted tail factor.
-                    """
+                    """Scoring functions must return a scalar"""
                     return model.tail_.iloc[0, 0]
 
                 # Create a grid of scenarios
@@ -371,13 +358,10 @@ class TailPane(QWidget):
 
     def toggle_chart(self, button_name: str) -> None:
         """
-        Select a chart by button name and redraw the plot.
-
-        Parameters
-        ----------
-        button_name : str
-            Identifier of the chart button to activate.
+        Updates the name of the toggled chart and then runs self.update_plot() using
+        the button name.
         """
+
         self.toggled_chart: str = button_name
 
         self.update_plot()
@@ -386,12 +370,11 @@ class TailPane(QWidget):
 class TailChartToggle(QWidget):
     def __init__(self, parent: TailPane = None):
         """
-        Set up the buttons for switching between tail diagnostics.
+        Holds button box to toggle diagnostic charts on the TailPane. Intended to be extensible,
+        will eventually allow users to add their own buttons via extensions.
 
-        Parameters
-        ----------
-        parent : TailPane, optional
-            The parent widget.
+        :param parent: The parent widget.
+        :type parent: TailPane
         """
         super().__init__()
 
@@ -433,23 +416,17 @@ class TailChartToggle(QWidget):
 
     def add_chart_button(self, name: str, tool_tip: str, icon: str) -> QPushButton:
         """
-        Create a button that selects a tail diagnostic chart.
+        Method that creates a chart toggle button. These buttons are used to
+        switch between chart types on the tail pane.
 
-        Parameters
-        ----------
-        name : str
-            The name of the button.
-        tool_tip : str,
-            The tooltip text that is displayed when one hovers the mouse over the
-            button.
-        icon : str
-            The name of the file, not including the path, used for the button icon.
-
-        Returns
-        -------
-        QPushButton
-            Configured chart selection button.
+        :param name: The name of the button.
+        :type name: str
+        :param tool_tip: The tooltip text that is displayed when one hovers the mouse over the button.
+        :type tool_tip: str,
+        :param icon: The name of the file, not including the path, used for the button icon.
+        :type icon: str
         """
+
         btn = QPushButton("")
         btn.setIcon(QIcon(ICONS_PATH + icon))
         btn.setToolTip(tool_tip)
@@ -461,7 +438,9 @@ class TailChartToggle(QWidget):
 
 
 class MplCanvas(FigureCanvasQTAgg):
-    """Canvas to plot the diagnostic charts."""
+    """
+    Canvas to plot the diagnostic charts.
+    """
 
     def __init__(
         self, parent: TailPane = None, width=5, height=4, dpi=100, xkcd: bool = False
@@ -484,7 +463,9 @@ class MplCanvas(FigureCanvasQTAgg):
 
 
 class ConstantConfig(QWidget):
-    """Configuration for chainladder's TailConstant method."""
+    """
+    A Constant tail factor. Corresponds to TailConstant class in the chainladder package.
+    """
 
     def __init__(self, parent: TailParamsGroupBox = None):
         super().__init__()
@@ -526,12 +507,7 @@ class ConstantConfig(QWidget):
 class CurveConfig(QWidget):
     def __init__(self, parent: TailParamsGroupBox = None):
         """
-        Configure parameters for chainladder's TailCurve method.
-
-        Parameters
-        ----------
-        parent : TailParamsGroupBox, optional
-            Parent widget that owns this control.
+        Sets the tail candidate parameters for the Curve method. Corresponds to TailCurve in the chainladder package.
         """
         super().__init__()
 
@@ -620,12 +596,7 @@ class CurveConfig(QWidget):
 class ClarkConfig(QWidget):
     def __init__(self, parent: TailParamsGroupBox = None):
         """
-        Configure parameters for chainladder's TailClark method.
-
-        Parameters
-        ----------
-        parent : TailParamsGroupBox, optional
-            Parent widget that owns this control.
+        Sets the tail candidate parameters for the Clark method. Corresponds to TailClark in the chainladder package.
         """
         super().__init__()
 
@@ -671,12 +642,7 @@ class ClarkConfig(QWidget):
 class BondyConfig(QWidget):
     def __init__(self, parent: TailParamsGroupBox = None):
         """
-        Configure parameters for chainladder's TailBondy method.
-
-        Parameters
-        ----------
-        parent : TailParamsGroupBox, optional
-            Parent widget that owns this control.
+        Sets the tail candidate parameters for the Bondy method. Corresponds to TailBondy in the chainladder package.
         """
         super().__init__()
 
@@ -708,7 +674,10 @@ class BondyConfig(QWidget):
 
 
 class TailConfig(QWidget):
-    """Controls for configuring and selecting a tail candidate."""
+    """
+    Area where the user can select the tail candidate's type, along with its associated parameters. The user also
+    has the option to mark a particular tail candidate as selected for the reserving model.
+    """
 
     def __init__(self, parent: TailPane = None):
         super().__init__()
@@ -738,7 +707,10 @@ class TailConfig(QWidget):
 
 
 class TailTypeGroupBox(QGroupBox):
-    """A choice of constant, curve, Bondy or Clark tail methods."""
+    """
+    Group box at the top of the tail pane that allows the user to select
+    the candidate tail type (constant, curve, Bondy, Clark).
+    """
 
     def __init__(self, title: str = "Tail Type", parent: TailConfig = None):
         super().__init__(title)
@@ -774,7 +746,10 @@ class TailTypeGroupBox(QGroupBox):
 
 
 class TailParamsGroupBox(QGroupBox):
-    """A stack of parameter panels for the available tail methods."""
+    """
+    GroupBox containing a stacked widget. This stacked widget is used to toggle sets of parameters specific
+    to the tail type selection from the user.
+    """
 
     def __init__(
         self,
@@ -829,12 +804,11 @@ class TailParamsGroupBox(QGroupBox):
 class ConfigTab(QTabWidget):
     def __init__(self, parent: TailPane = None):
         """
-        Create one configuration tab per tail candidate.
+        A QTabWidget that holds each tail candidate's configuration parameters
+        inside a tab.
 
-        Parameters
-        ----------
-        parent : TailPane, optional
-            The parent tail pane.
+        :param parent: The parent tail pane.
+        :type parent: TailPane
         """
         super().__init__()
 
@@ -851,7 +825,10 @@ class ConfigTab(QTabWidget):
         self.add_remove_btns.remove_btn.pressed.connect(self.remove_candidate)  # noqa
 
     def add_candidate(self) -> None:
-        """Add a tail candidate, hold the info in a new tab."""
+        """
+        Add a tail candidate, hold the info in a new tab.
+        """
+
         new_tab = TailConfig(parent=self.parent)
 
         # Add tab to parent list keeping track of all the tabs
@@ -871,7 +848,10 @@ class ConfigTab(QTabWidget):
         self.parent.update_plot()
 
     def remove_candidate(self) -> None:
-        """Remove the candidate in the active tab."""
+        """
+        Removes tail candidate contained by the actively selected tab.
+        """
+
         # Do nothing if there is only 1 tab.
         if self.count() == 1:
             return

@@ -1,24 +1,34 @@
-def subset_dict(input_dict: dict, keys: list) -> dict:
+"""Select dictionary entries for index metadata and calculations."""
+
+from collections.abc import (
+    Iterable,
+    Mapping,
+)
+
+
+def subset_dict[K, V](
+    input_dict: Mapping[K, V],
+    keys: Iterable[K],
+) -> dict[K, V]:
     """
-    Select dictionary entries by key.
+    Select entries in the order their keys are requested.
 
     Parameters
     ----------
-    input_dict : dict
-        Dictionary to select entries from.
-    keys : list
-        Keys to retain, in the desired order.
+    input_dict : Mapping
+        Source of the values to select.
+    keys : iterable
+        Keys to include. Repeated keys retain their first position.
 
     Returns
     -------
     dict
-        Entries corresponding to the requested keys.
+        New dictionary referencing the original values. An empty selection
+        returns an empty dictionary.
 
     Raises
     ------
     KeyError
-        If a requested key is missing from the dictionary.
+        If the source mapping cannot provide a requested key.
     """
-    idx_dict = {k: input_dict[k] for k in keys}
-
-    return idx_dict
+    return {key: input_dict[key] for key in keys}

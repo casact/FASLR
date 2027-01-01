@@ -55,43 +55,6 @@ I would recommend using PyCharm since it enforces PEP8 and comes with many other
 
 If your IDE has the ability to mark the directory [FASLR/faslr](https://github.com/casact/FASLR/tree/main/faslr) as the Namespace Package, please do so.
 
-## Python docstrings
-
-Use NumPy-style docstrings for Python code. For multiline docstrings, put
-the opening `"""` on its own line and start the summary on the next line
-(Ruff D213). Keep one-line docstrings inline.
-List parameters in signature order, omitting `self` and `cls`. Describe
-both the type and purpose of each parameter and result.
-
-```python
-def subset_dict(input_dict: dict, keys: list) -> dict:
-    """
-    Select dictionary entries by key.
-
-    Parameters
-    ----------
-    input_dict : dict
-        Dictionary to select entries from.
-    keys : list
-        Keys to retain, in the desired order.
-
-    Returns
-    -------
-    dict
-        Entries corresponding to the requested keys.
-
-    Raises
-    ------
-    KeyError
-        If a requested key is missing from the dictionary.
-    """
-    return {key: input_dict[key] for key in keys}
-```
-
-Omit `Returns` when a function only returns `None`. Use `Yields` for
-generators and pytest fixtures that yield a value. Include units, defaults
-and constraints where they affect the caller.
-
 ## Commit Guide
 
 Commit messages should be prefixed with a semantic tag followed by a brief summary of the commit's purpose. If necessary, you may add paragraphs to describe what you are doing. Below is a list of prefixes loosely based off of [this guide](https://gist.github.com/joshbuchea/6f47e86d2510bce28f8e7f42ae84c716):

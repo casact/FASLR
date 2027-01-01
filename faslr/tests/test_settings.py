@@ -26,20 +26,13 @@ from faslr.settings import (
 @pytest.fixture()
 def settings_dialog(qtbot: QtBot, setup_config: str) -> SettingsDialog:
     """
-    Create a settings dialog with the temporary configuration.
+    Common settings dialog to be used throughout the tests.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    setup_config : pathlib.Path
-        Fixture for the test config file.
-
-    Yields
-    ------
-    SettingsDialog
-        Settings dialog using the temporary configuration.
+    :param qtbot: The QtBot fixture.
+    :param setup_config: Fixture for the test config file.
+    :return: A settings dialog box.
     """
+
     main_window = MainWindow()
     qtbot.addWidget(main_window)
 
@@ -53,20 +46,13 @@ def settings_dialog(qtbot: QtBot, setup_config: str) -> SettingsDialog:
 @pytest.fixture()
 def settings_dialog_full(qtbot: QtBot, setup_config: str) -> SettingsDialog:
     """
-    Create a settings dialog configured to open the sample database.
+    Similar to settings dialog, but with the config file pointing to the sample database.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    setup_config : pathlib.Path
-        Fixture for the test config file.
-
-    Yields
-    ------
-    SettingsDialog
-        Settings dialog with a startup database configured.
+    :param qtbot: The QtBot fixture.
+    :param setup_config: Fixture for the test config file.
+    :return: A settings dialog box linked with the modified config file.
     """
+
     config = configparser.ConfigParser()
     config.read(setup_config)
     config.sections()
@@ -85,7 +71,11 @@ def settings_dialog_full(qtbot: QtBot, setup_config: str) -> SettingsDialog:
 
 
 def test_settings_list_model() -> None:
-    """Test the settings list model and its methods."""
+    """
+    Test the settings list model and its methods.
+    :return: None
+    """
+
     settings_list_model = SettingsListModel()
 
     assert settings_list_model.rowCount() == 0
@@ -97,15 +87,12 @@ def test_settings_dialog(
     """
     Test initialization of settings dialog box.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    setup_config : pathlib.Path
-        The setup_config fixture - a starting config file.
-    settings_dialog : SettingsDialog
-        The settings_dialog fixture - a starting settings dialog box.
+    :param qtbot: The QtBot fixture.
+    :param setup_config: The setup_config fixture - a starting config file.
+    :param settings_dialog: The settings_dialog fixture - a starting settings dialog box.
+    :return: None
     """
+
     qtbot.addWidget(settings_dialog)
 
     idx = settings_dialog.list_pane.model().index(1)
@@ -119,14 +106,10 @@ def test_settings_connection(
     """
     Test connecting to a default database.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    setup_config : pathlib.Path
-        The setup_config fixture - a starting config file.
-    settings_dialog : SettingsDialog
-        The settings_dialog fixture - a starting settings dialog box.
+    :param qtbot: The QtBot fixture.
+    :param setup_config: The setup_config fixture - a starting config file.
+    :param settings_dialog: The settings_dialog fixture - a starting settings dialog box.
+    :return: None
     """
 
     def handle_dialog():
@@ -154,13 +137,11 @@ def test_delete_configuration(
     """
     Tests deleting (resetting) the configuration.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    settings_dialog : SettingsDialog
-        The settings_dialog fixture - a starting settings dialog box.
+    :param qtbot: The QtBot fixture.
+    :param settings_dialog: The settings_dialog fixture - a starting settings dialog box.
+    :return: None
     """
+
     qtbot.addWidget(settings_dialog)
 
     qtbot.mouseClick(
@@ -172,13 +153,11 @@ def test_accept(qtbot: QtBot, settings_dialog: SettingsDialog) -> None:
     """
     Test pressing the OK button of the settings dialog.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    settings_dialog : SettingsDialog
-        The settings_dialog fixture - a starting settings dialog box.
+    :param qtbot: The QtBot fixture.
+    :param settings_dialog: The settings_dialog fixture - a starting settings dialog box.
+    :return: None
     """
+
     qtbot.addWidget(settings_dialog)
 
     qtbot.mouseClick(
@@ -192,14 +171,11 @@ def test_reset_connection(qtbot: QtBot, settings_dialog_full: SettingsDialog) ->
     """
     Test resetting the connection.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    settings_dialog_full : SettingsDialog
-        The settings_dialog fixture with the configuration pointing to an existing
-        database.
+    :param qtbot: The QtBot fixture.
+    :param settings_dialog_full: The settings_dialog fixture with the configuration pointing to an existing database.
+    :return: None
     """
+
     qtbot.addWidget(settings_dialog_full)
 
     qtbot.mouseClick(

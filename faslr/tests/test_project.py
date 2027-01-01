@@ -20,7 +20,10 @@ from faslr.schema import ProjectViewTable
 
 
 @pytest.fixture()
-def window(qtbot, tmp_path, monkeypatch):
+def window(
+    qtbot,
+    tmp_path,
+):
     """
     Open a blank database without touching the configured startup file.
 
@@ -30,17 +33,12 @@ def window(qtbot, tmp_path, monkeypatch):
         Tracks the window for cleanup after the test.
     tmp_path : pathlib.Path
         Temporary directory for the test database.
-    monkeypatch : pytest.MonkeyPatch
-        Restores the original database settings after the test.
 
     Returns
     -------
     MainWindow
         Window connected to the empty project database.
     """
-    monkeypatch.setattr(core, "db", None)
-    monkeypatch.setattr(core, "startup_db", None)
-    monkeypatch.setattr(core, "connection_established", False)
     main = MainWindow()
     qtbot.addWidget(main)
     assert not main.menu_bar.new_action.isEnabled()

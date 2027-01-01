@@ -13,36 +13,22 @@ from faslr.project import ProjectDialog
 
 @screenshot("project/startup")
 def startup(window: MainWindow):
-    """
-    Show the application before opening a database.
+    """Show the application before opening a database.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with no database connected.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with no database connected.
+    :rtype: QPixmap
     """
     return capture(window)
 
 
 @screenshot("project/connection")
 def connection(window: MainWindow):
-    """
-    Show the option to create a database.
+    """Show the option to create a database.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the database connection dialog.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the database connection dialog.
+    :rtype: QPixmap
     """
     dialog = ConnectionDialog(window.menu_bar)
     dialog.new_connection.setChecked(True)

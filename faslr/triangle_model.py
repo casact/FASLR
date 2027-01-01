@@ -29,14 +29,9 @@ class TriangleModel(FAbstractTableModel):
     def __init__(self, triangle: Triangle, value_type: str):
         """
         Subclass of the FAbstractTableModel used to hold triangle data.
-
-        Parameters
-        ----------
-        triangle : Triangle
-            A chainladder Triangle object.
-        value_type : str
-            The type of values to be displayed, e.g., "value" to display scalars such as
-            premium or loss, and "ratio" to display link ratios.
+        :param triangle: A chainladder Triangle object.
+        :param value_type: The type of values to be displayed, e.g., "value" to display scalars such as premium or
+        loss, and "ratio" to display link ratios.
         """
         super(TriangleModel, self).__init__()
 
@@ -117,7 +112,9 @@ class TriangleModel(FAbstractTableModel):
 
 class TriangleView(FTableView):
     def __init__(self):
-        """Initialize the table view for a triangle model."""
+        """
+        Subclass of the FTableView to visualize the triangle data modeled by TriangleModel.
+        """
         super().__init__()
 
         self.context_menu = None
@@ -140,11 +137,10 @@ class TriangleView(FTableView):
         """
         When right-clicking a cell, activate context menu.
 
-        Parameters
-        ----------
-        event : QContextMenuEvent
-            Context menu event for the selected cells.
+        :param: event
+        :return:
         """
+
         self.context_menu = QMenu(self)
         self.context_menu.addAction(self.copy_action)
         self.context_menu.exec(self.viewport().mapToGlobal(event))

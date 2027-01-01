@@ -1,4 +1,6 @@
-"""Module containing commonly used button classes."""
+"""
+Module containing commonly used button classes.
+"""
 
 from PyQt6.QtWidgets import (
     QDialogButtonBox,
@@ -10,17 +12,17 @@ from PyQt6.QtWidgets import (
 
 class AddRemoveButtonWidget(QWidget):
     """
-    Buttons for adding and removing tail candidate tabs.
+    The add/remove buttons for the ConfigTab. These add/remove the tabs containing the tail candidates.
 
     Parameters
     ----------
-    p_tool_tip : str, optional
+    p_tool_tip: Optional[str]
         The tooltip to be displayed when hovering over the plus button.
-    m_tool_tip : str, optional
+    m_tool_tip: Optional[str]
         The tooltip to be displayed when hovering over the minus button.
-    btn_height : int, optional
+    btn_height: int
         The height of the add/remove buttons.
-    btn_width : int, optional
+    btn_width: int
         The width of the add/remove buttons.
     """
 
@@ -77,24 +79,20 @@ def make_corner_button(
     text: str, height: int, width: int, tool_tip: str
 ) -> QToolButton:
     """
-    Create an add or remove button for the configuration tab.
+    Used to make the add/remove buttons in the config tab.
 
     Parameters
     ----------
-    text : str
+    text: str
         The text displayed on the button.
-    height : int
+    height: int
         The height of the button.
-    width : int
+    width: int
         The width of the button.
-    tool_tip : str
+    tool_tip: str
         The text displayed when hovering over the button.
-
-    Returns
-    -------
-    QToolButton
-        Button configured with the requested size, text and tooltip.
     """
+
     btn = QToolButton()
     btn.setText(text)
     btn.setToolTip(tool_tip)

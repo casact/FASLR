@@ -242,12 +242,7 @@ class FactorModel(FAbstractTableModel):
 
     def toggle_exclude(self, index: QModelIndex) -> None:
         """
-        Toggle the exclusion of a link ratio.
-
-        Parameters
-        ----------
-        index : QModelIndex
-            Link ratio cell whose exclusion status should be toggled.
+        Sets values of the exclusion frame to True or False to indicate whether a link ratio should be excluded.
         """
         exclude = self.excl_frame.iloc[[index.row()], [index.column()]].squeeze()
 
@@ -281,7 +276,9 @@ class FactorModel(FAbstractTableModel):
         self.recalculate_factors()
 
     def recalculate_factors(self) -> None:
-        """Recalculate LDFs and refresh the view after changing ratio exclusions."""
+        """
+        Method to update the view and LDFs as the user strikes out link ratios.
+        """
         drop_list = []
         for i in range(self.link_frame.shape[0]):
             for j in range(self.link_frame.shape[1]):
@@ -300,17 +297,7 @@ class FactorModel(FAbstractTableModel):
 
     def get_display_data(self, drop_list: list = None) -> DataFrame:
         """
-        Combine link ratios, development factors and selections for display.
-
-        Parameters
-        ----------
-        drop_list : list, optional
-            Origin and development pairs to exclude from the factor calculations.
-
-        Returns
-        -------
-        DataFrame
-            Link ratios, development factors and selection rows for the table.
+        Concatenates the link ratio triangle and LDFs below it to be displayed in the GUI.
         """
         ratios = self.link_frame.copy()
 
@@ -527,7 +514,11 @@ class FactorView(FTableView):
             self.model().clear_selected_ldfs()
 
     def process_double_click(self):
-        """Handle a double-click according to the selected table cell."""
+        """
+        Respond to when the user double-clicks on the table. Route methods depends on where in the table the user
+        clicks.
+        """
+
         selection = self.selectedIndexes()
 
         for index in selection:
@@ -559,20 +550,10 @@ class FactorView(FTableView):
         """
         When right-clicking a cell, activate context menu.
 
-        Parameters
-        ----------
-        pos : QPoint or None
-            Position within the header, or None for a cell event.
-        event : QContextMenuEvent, optional
-            Context menu event for a cell. Omit for a header click.
-        header_type : {'horizontal', 'vertical'}, optional
-            Header orientation when the menu originates from a header.
-
-        Raises
-        ------
-        ValueError
-            If no cell event or valid header orientation is supplied.
+        :param: event
+        :return:
         """
+
         rows = [index.row() for index in self.selectedIndexes()]
 
         menu = QMenu()
@@ -694,17 +675,9 @@ class LDFAverageModel(QAbstractTableModel):
 
     def add_average(self, avg_type: str, years: int, label: str):
         """
-        Add a custom averaging method to the list of available LDF averages.
-
-        Parameters
-        ----------
-        avg_type : str
-            Averaging method used to calculate the factors.
-        years : int
-            Number of years to include in the average.
-        label : str
-            Name displayed for the new average.
+        Adds a custom LDF average type to the list of current averages.
         """
+
         df = pd.DataFrame(
             data=[
                 [
@@ -743,7 +716,9 @@ class LDFAverageView(QTableView):
 
 
 class LDFAverageBox(QDialog):
-    """A dialog for choosing which LDF averages to display."""
+    """
+    Contains the view which houses a list of LDF averages that the user can choose to display in the factor view.
+    """
 
     def __init__(self, parent: FactorModel, view):
         super().__init__()
@@ -784,12 +759,8 @@ class LDFAverageBox(QDialog):
     def set_dimensions(self):
         """
         Automatically size the dialog box.
-
-        Returns
-        -------
-        tuple[int, int]
-            Dialog width and height in pixels.
         """
+
         width = (
             self.view.horizontalHeader().length()
             + self.view.verticalHeader().width()
@@ -822,7 +793,10 @@ class LDFAverageBox(QDialog):
 
 
 class AddLDFDialog(QDialog):
-    """A dialog for choosing an LDF average, a lookback period and a label."""
+    """
+    Dialog box that pops up to allow the user to enter a custom LDF average type. Can select type of average,
+    number of most recent years calculated, and a label to identify it.
+    """
 
     def __init__(self, parent=None):
         super().__init__()
@@ -870,7 +844,9 @@ class AddLDFDialog(QDialog):
 
 
 class CheckBoxStyle(QProxyStyle):
-    """Proxy style is used to center the checkboxes in the LDF Average dialog box."""
+    """
+    Proxy style is used to center the checkboxes in the LDF Average dialog box.
+    """
 
     def subElementRect(self, element, opt, widget=None):
         if element == self.SE_ItemViewItemCheckIndicator and not opt.text:  # noqa

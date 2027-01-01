@@ -1,4 +1,6 @@
-"""Demo for base model class."""
+"""
+Demo for base model class.
+"""
 
 import sys
 

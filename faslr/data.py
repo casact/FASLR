@@ -110,7 +110,9 @@ COMBO_BOX_STARTING_WIDTH = 120
 
 
 class DataPane(QWidget):
-    """Holds links to data views uploaded from the user."""
+    """
+    Holds links to data views uploaded from the user.
+    """
 
     def __init__(
         self,
@@ -185,17 +187,14 @@ class DataPane(QWidget):
 
     def add_record(self, name: str, desc: str, triangle: Triangle) -> None:
         """
-        Save the imported data and add its view to the table.
+        Adds a data view record and saves data to the database.
 
-        Parameters
-        ----------
-        name : str
-            A human-readable label to identify the data view.
-        desc : str
-            A longer description of the data view contents.
-        triangle : Triangle
-            A ChainLadder triangle.
+        :param name: A human-readable label to identify the data view.
+        :param desc: A longer description of the data view contents.
+        :param triangle: A ChainLadder triangle.
+        :return: None
         """
+
         created = dt.datetime.today()
         modified = dt.datetime.today()
 
@@ -272,7 +271,10 @@ class DataPane(QWidget):
 
 
 class DataImportWizard(QWidget):
-    """A wizard for mapping imported columns and previewing the resulting triangle."""
+    """
+    Tool used to import external data such as those from .csv files. Contains two main tabs,
+    one to specify the triangle arguments, and the other to preview the resulting triangles.
+    """
 
     def __init__(self, parent: DataPane = None):
         super().__init__(parent, Qt.WindowType.Window)
@@ -311,7 +313,10 @@ class DataImportWizard(QWidget):
         self.layout.addWidget(self.button_box)
 
     def accept_import(self) -> None:
-        """Accept the configuration, import the triangle into the data store, and exit."""
+        """
+        Accept the configuration, import the triangle into the data store, and exit.
+        """
+
         if self.parent:
             # Add metadata to data pane view
             self.preview_tab.generate_triangle()
@@ -326,12 +331,18 @@ class DataImportWizard(QWidget):
         self.close()
 
     def reject_import(self) -> None:
-        """Cancel import and close the dialog box."""
+        """
+        Cancel import and close the dialog box.
+        """
+
         self.close()
 
 
 class ImportArgumentsTab(QWidget):
-    """File selection and column mappings for a chainladder triangle."""
+    """
+    The tab in the import wizard used to select a file to upload and map the field headers to chainladder
+    triangle arguments.
+    """
 
     def __init__(self, parent: DataImportWizard = None):
         super().__init__(parent, Qt.WindowType.Window)
@@ -503,7 +514,10 @@ class ImportArgumentsTab(QWidget):
         self.dropdowns["values_1"] = self.values_dropdown
 
     def load_file(self) -> None:
-        """Load the selected data file."""
+        """
+        Method to handle uploading a data file.
+        """
+
         filename = QFileDialog.getOpenFileName(
             parent=self,
             caption="Open File",
@@ -540,13 +554,9 @@ class ImportArgumentsTab(QWidget):
 
     def add_values_row(self, form: QFormLayout) -> None:
         """
-        Add a column selector for a triangle value field.
-
-        Parameters
-        ----------
-        form : QFormLayout
-            Form layout that receives the new mapping field.
+        This method is used to add a mapping dropdown to the triangle values field.
         """
+
         # of value keys is total number of keys - 2
         n_keys = len(self.dropdowns.keys())
         last_value_key = n_keys - 2
@@ -569,7 +579,10 @@ class ImportArgumentsTab(QWidget):
             new_dropdown.setFixedWidth(new_dropdown.sizeHint().width() - 1)
 
     def delete_values_row(self) -> None:
-        """Remove a value field while keeping at least one selector."""
+        """
+        This method is to remove a values mapping field, although the minimum number is 1.
+        """
+
         n_row = self.mapping_layout.rowCount()
 
         if n_row == 3:
@@ -582,7 +595,10 @@ class ImportArgumentsTab(QWidget):
         del self.dropdowns["values_" + str(values_key)]
 
     def smart_match(self):
-        """Suggest column mappings based on the input headers."""
+        """
+        Tries to set the starting mapping value to the most likely value.
+        """
+
         columns = self.data.columns
 
         for column in columns:
@@ -594,7 +610,10 @@ class ImportArgumentsTab(QWidget):
                 self.dropdowns["values_1"].setCurrentText(column)
 
     def clear_contents(self):
-        """Reset the form and clear its fields."""
+        """
+        Resets the form and clears all fields.
+        """
+
         self.file_path.clear()
         self.data = None
         self.upload_sample_model._data = dummy_df
@@ -618,7 +637,9 @@ class ImportArgumentsTab(QWidget):
 
 
 class UploadSampleModel(FAbstractTableModel):
-    """Model used to hold uploaded file data."""
+    """
+    Model used to hold uploaded file data.
+    """
 
     def __init__(self):
         super().__init__()
@@ -676,7 +697,10 @@ class UploadSampleView(FTableView):
 
 
 class TrianglePreviewTab(QWidget):
-    """A preview of the triangle built from the uploaded data and column mappings."""
+    """
+    The tab in the import wizard where the user can preview the triangle created from the uploaded
+    file data and field mappings.
+    """
 
     def __init__(
         self, parent: DataImportWizard = None, sibling: ImportArgumentsTab = None
@@ -695,7 +719,9 @@ class TrianglePreviewTab(QWidget):
         self.cumulative = None
 
     def refresh_triangle(self) -> None:
-        """Build the triangle for the preview tab."""
+        """
+        Builds the triangle that goes into the preview pane.
+        """
         index = self.parent.tab_container.currentIndex()
 
         # No need to go through all the work when switching back to the arguments pane

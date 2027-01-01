@@ -70,10 +70,9 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
 
     Parameters
     ----------
-    triangles : List[Chainladder], optional
+
+    triangles: Optional[List[Chainladder]]
         List of paid and incurred losses, with ldfs already chosen.
-    premium : list, optional
-        Premium amounts by origin period.
     """
 
     def __init__(
@@ -161,19 +160,7 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
 
     def insertColumn(self, column: int, parent: QModelIndex = ...) -> bool:
         """
-        Notify the view that a column was appended to the table.
-
-        Parameters
-        ----------
-        column : int
-            Column position supplied by Qt. The new column is appended.
-        parent : QModelIndex, optional
-            Parent item supplied by Qt for this flat table.
-
-        Returns
-        -------
-        bool
-            True after notifying the view of the new column.
+        Adds a column to the model. This is triggered when the user adds a column to the ._data DataFrame.
         """
         idx = QModelIndex()
 
@@ -201,7 +188,9 @@ class ExpectedLossAprioriModel(FAbstractTableModel):
 
 
 class ExpectedLossAprioriView(GridTableView):
-    """View to visualize the ExpectedLossApriori Model."""
+    """
+    View to visualize the ExpectedLossApriori Model.
+    """
 
     def __init__(self):
         super().__init__(corner_button_label="Accident\nYear")
@@ -217,11 +206,10 @@ class ExpectedLossWidget(FModelWidget):
 
     Parameters
     ----------
-    triangles : List[Chainladder], optional
+    triangles: Optional[List[Chainladder]]
         Paid and incurred triangles, with selected ldfs.
-    premium : list, optional
-        Premium amounts by origin period.
-    averages : dict, optional
+    premium: Optional[list]
+    averages: Optional[dict]
         Averages that you want available to the model. Overrides database values.
     """
 
@@ -356,19 +344,19 @@ class ExpectedLossRatioWidget(FSelectionModelWidget):
 
     Parameters
     ----------
-    parent : ExpectedLossWidget
+
+    parent: ExpectedLossWidget
         The containing ExpectedLossWidget.
-    origin : list, optional
+    origin: Optional[list]
         The origin dimension of the triangle.
-    claims : ArrayLike, optional
+    claims: Optional[ArrayLike]
         The initial selected ultimate losses.
-    premium : list, optional
-        Premium amounts by origin period.
-    averages : dict, optional
+    premium: Optional[list]
+    averages: Optional[dict]
         Averages that you want available to the model. Overrides database values.
-    claim_indexes : list[FIndex], optional
+    claim_indexes: Optional[list[FIndex]]
         The claim indexes to be applied to the losses, overrides database values.
-    premium_indexes : list[FIndex], optional
+    premium_indexes: Optional[list[FIndex]]
         The premium indexes to be applied to the premiums, overrides database values.
     """
 
@@ -409,19 +397,18 @@ class ExpectedLossRatioModel(FSelectionModel):
 
     Parameters
     ----------
-    parent : ExpectedLossRatioWidget
+
+    parent: ExpectedLossRatioWidget
         The containing widget of the ExpectedLossRatioModel
-    origin : ArrayLike, optional
+    origin: Optional[ArrayLike]
         The origin dimension of the triangle.
-    claims : ArrayLike, optional
-        Claim amounts by origin period.
-    premium : ArrayLike, optional
-        Premium amounts by origin period.
-    averages : DataFrame, optional
+    claims: Optional[ArrayLike]
+    premium: Optional[ArrayLike]
+    averages: Optional[DataFrame]
         Averages that you want available to the model. Overrides database values.
-    claim_indexes : list[FIndex], optional
+    claim_indexes: Optional[list[FIndex]]
         The claim indexes to be applied to the losses, overrides database values.
-    premium_indexes : list[FIndex], optional
+    premium_indexes: Optional[list[FIndex]]
         The premium indexes to be applied to the premiums, overrides database values.
     """
 
@@ -481,19 +468,14 @@ class ExpectedLossRatioModel(FSelectionModel):
     @staticmethod
     def compose_trend(origin: list, indexes: list) -> FIndex:
         """
-        Combine multiple indexes into a single trend.
+        Combines multiple indexes into a single index.
 
         Parameters
         ----------
-        origin : list
+        origin: list
             The origin of the triangle.
-        indexes : list
+        indexes: list
             The indexes to be combined.
-
-        Returns
-        -------
-        FIndex
-            Composite trend index, with unit factors when no indexes are supplied.
         """
         # No indexes supplied, return default index of just 1 for all factors.
         if (indexes is None) or len(indexes) == 0:
@@ -512,24 +494,18 @@ class ExpectedLossRatioModel(FSelectionModel):
         claims: ArrayLike, premium: ArrayLike, loss_trend: FIndex, prem_trend: FIndex
     ) -> DataFrame:
         """
-        Calculate trended and adjusted loss ratios.
+        Calculates trended and adjusted loss ratios.
 
         Parameters
         ----------
-        claims : ArrayLike
-            Claim amounts by origin period.
-        premium : ArrayLike
-            Premium amounts by origin period.
-        loss_trend : FIndex
+        claims: ArrayLike
+        premium: ArrayLike
+        loss_trend: FIndex
             The loss trend applied to the claims.
-        prem_trend : FIndex
+        prem_trend: FIndex
             The premium trend applied to the premiums.
-
-        Returns
-        -------
-        DataFrame
-            Trended claims divided by on-level premiums for each year pair.
         """
+
         trended_loss_matrix: DataFrame = loss_trend.apply_matrix(values=claims)
         on_level_premium_matrix: DataFrame = prem_trend.apply_matrix(values=premium)
 
@@ -541,16 +517,15 @@ class ExpectedLossRatioModel(FSelectionModel):
         self, indexes: list, prem_loss: Literal["premium", "loss"]
     ) -> None:
         """
-        Update the model when the selected premium or loss indexes change.
+        Method that accepts and applies new indexes from an accompanying Indexation widget. Triggered when
+        either the premium indexes or loss indexes section of the widget is updated.
 
-        Parameters
-        ----------
-        indexes : list
+        indexes: list
             List of indexes to be applied to the model.
-        prem_loss : Literal['premium', 'loss']
-            A string indication what type of indexes are being applied. They will either
-            be 'premium' or 'loss' indexes.
+        prem_loss: Literal['premium', 'loss']
+            A string indication what type of indexes are being applied. They will either be 'premium' or 'loss' indexes.
         """
+
         # Compose the new premium or loss trend. Then apply it to construct the new trended and adjusted loss ratios.
         composite_index: FIndex = self.compose_trend(
             origin=self.origin, indexes=indexes
@@ -588,7 +563,7 @@ class ExpectedLossIBNRWidget(FIBNRWidget):
 
     Parameters
     ----------
-    parent : ExpectedLossWidget
+    parent: ExpectedLossWidget
         The containing ExpectedLossWidget.
     """
 
@@ -605,7 +580,7 @@ class ExpectedLossIBNRModel(FIBNRModel):
 
     Parameters
     ----------
-    parent : ExpectedLossIBNRWidget
+    parent: ExpectedLossIBNRWidget
         The containing ExpectedLossIBNRWidget.
     """
 

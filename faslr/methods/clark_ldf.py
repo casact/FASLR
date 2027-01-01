@@ -1,7 +1,5 @@
 """
-Reserving model based on Clark growth curves.
-
-Based on the 2003 paper, "LDF Curve-Fitting and Stochastic
+Reserving model that applies Clark growth curves. Application of 2003 paper, "LDF Curve-Fitting and Stochastic
 Reserving. A Maximum Likelihood Approach" by David Clark.
 """
 

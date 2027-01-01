@@ -22,8 +22,7 @@ from docs.screenshots.generate import generate  # noqa: E402
 
 
 class Screenshot(Image):
-    """
-    Display a screenshot that matches the documentation theme.
+    """Display a screenshot that matches the documentation theme.
 
     The directive takes one required argument, the registered scene name
     in ``feature/name`` form. Omit the file extension and ``-dark`` suffix.
@@ -37,14 +36,11 @@ class Screenshot(Image):
     """
 
     def run(self) -> list[nodes.Node]:
-        """
-        Resolve the scene name and build the image nodes for the current builder.
+        """Resolve the scene name and build the image nodes for the current builder.
 
-        Returns
-        -------
-        list[nodes.Node]
-            Docutils nodes containing both theme images for HTML builds or only the
+        :return: Docutils nodes containing both theme images for HTML builds or only the
             light image for other builders.
+        :rtype: list[nodes.Node]
         """
         name = self.arguments[0]
         self.arguments[0] = f"/_generated/screenshots/{name}.png"
@@ -63,13 +59,10 @@ class Screenshot(Image):
 
 
 def setup(app: Sphinx) -> None:
-    """
-    Register the screenshot directive and generate images at builder startup.
+    """Register the screenshot directive and generate images at builder startup.
 
-    Parameters
-    ----------
-    app : Sphinx
-        Sphinx application for the documentation build.
+    :param app: Sphinx application for the documentation build.
+    :rtype: None
     """
     app.add_directive("screenshot", Screenshot)
     app.connect("builder-inited", lambda app: generate())

@@ -1,4 +1,6 @@
-"""Initialize FIndex from the first index in the sample database."""
+"""
+Demo of the FIndex class. Initializes an FIndex object from the first index in the sample database.
+"""
 
 from faslr.demos.sample_db import set_sample_db
 from faslr.index import FIndex

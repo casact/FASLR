@@ -1,5 +1,4 @@
-"""
-Capture FASLR windows and dialogs for the documentation.
+"""Capture FASLR windows and dialogs for the documentation.
 
 Qt's offscreen platform has no desktop window manager to draw title bars
 or borders. These helpers draw them using the widget's palette and return
@@ -27,8 +26,7 @@ from PyQt6.QtWidgets import (
 
 
 class DarkFusion(QProxyStyle):
-    """
-    Use Qt's Fusion style with a dark palette for offscreen rendering.
+    """Use Qt's Fusion style with a dark palette for offscreen rendering.
 
     FASLR requests the active style's standard palette when it applies a
     color scheme. Overriding ``standardPalette()`` keeps that operation from
@@ -36,14 +34,11 @@ class DarkFusion(QProxyStyle):
     """
 
     def standardPalette(self) -> QPalette:
-        """
-        Build the application palette for dark screenshots.
+        """Build the application palette for dark screenshots.
 
-        Returns
-        -------
-        QPalette
-            A gray palette with distinct backgrounds for alternating table rows and blue
-            highlights, accents and links.
+        :return: A gray palette with distinct backgrounds for alternating
+            table rows and blue highlights, accents and links.
+        :rtype: QPalette
         """
         palette = QPalette(QColor("#353535"))
         role = QPalette.ColorRole
@@ -56,25 +51,17 @@ class DarkFusion(QProxyStyle):
 
 
 def framed(widget: QWidget, *, dialog: bool = False) -> QPixmap:
-    """
-    Capture a widget and draw a desktop frame around its contents.
+    """Capture a widget and draw a desktop frame around its contents.
 
     ``widget.grab()`` captures the widget and its children. The frame adds
     a border, title bar and window controls. Long titles are shortened
     with an ellipsis so they stay centered without overlapping the controls.
 
-    Parameters
-    ----------
-    widget : QWidget
-        The main window or dialog to capture.
-    dialog : bool, optional
-        If true, draw only the close button. Otherwise, also draw the minimize and
-        maximize buttons.
-
-    Returns
-    -------
-    QPixmap
-        The framed pixmap at the original capture's device pixel ratio.
+    :param widget: The main window or dialog to capture.
+    :param dialog: If true, draw only the close button. Otherwise, also
+        draw the minimize and maximize buttons.
+    :return: The framed pixmap at the original capture's device pixel ratio.
+    :rtype: QPixmap
     """
     # Capture the widget and its children without desktop decorations.
     content = widget.grab()
@@ -132,35 +119,21 @@ def capture(
     *,
     alongside: QWidget | None = None,
 ) -> QPixmap:
-    """
-    Capture the main window alone or with one or two dialogs in front.
+    """Capture the main window alone or with one or two dialogs in front.
 
     Show the foreground widget, process pending Qt events and clear its
     focus before capturing it. When a dialog is supplied, dim the main
     window and center the framed dialog or pair of dialogs over it.
 
-    Parameters
-    ----------
-    window : QWidget
-        The main window supplied to the screenshot scene.
-    dialog : QWidget | None, optional
-        Optional foreground dialog to display over the window.
-    size : tuple[int, int] | None, optional
-        Optional ``(width, height)`` in logical pixels. This resizes the dialog if
-        supplied, otherwise the main window.
-    alongside : QWidget | None, optional
-        A second widget to place 24 logical pixels to the left of the foreground dialog.
-        Ignored when ``dialog`` is omitted.
-
-    Returns
-    -------
-    QPixmap
-        A single pixmap containing the entire framed workspace.
-
-    Raises
-    ------
-    ValueError
-        If either framed dialog extends outside the window.
+    :param window: The main window supplied to the screenshot scene.
+    :param dialog: Optional foreground dialog to display over the window.
+    :param size: Optional ``(width, height)`` in logical pixels. This resizes
+        the dialog if supplied, otherwise the main window.
+    :param alongside: A second widget to place 24 logical pixels to the
+        left of the foreground dialog. Ignored when ``dialog`` is omitted.
+    :return: A single pixmap containing the entire framed workspace.
+    :rtype: QPixmap
+    :raises ValueError: If either framed dialog extends outside the window.
     """
     widget = dialog or window
     if size:

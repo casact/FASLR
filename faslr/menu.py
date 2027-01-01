@@ -1,4 +1,6 @@
-"""The main window menu bar."""
+"""
+Contains the menu bar of the main window i.e., the horizontal bar that has stuff like File, Edit, Tools, About, etc.
+"""
 
 from __future__ import annotations
 

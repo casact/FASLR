@@ -1,4 +1,6 @@
-"""Contains the classes that define the tab displaying country-level information."""
+"""
+Contains the classes that define the tab displaying country-level information.
+"""
 
 from PyQt6.QtWidgets import (
     QGroupBox,
@@ -9,7 +11,10 @@ from PyQt6.QtWidgets import (
 
 
 class CountryTab(QWidget):
-    """A summary tab for country-level information."""
+    """
+    Tab that summarizes country-level information. When a user clicks on a country in the project pane, this
+    tab will open in the main window area.
+    """
 
     def __init__(self, country: str):
         super().__init__()

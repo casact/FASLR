@@ -1,0 +1,36 @@
+name: Remove documentation preview
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  cleanup:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    concurrency: docs-preview-${{ github.event.number }}
+    steps:
+      # Use only the PR number. Never check out pull request code on this event.
+      - name: Remove this pull request's preview
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
+          if [[ "$state" == closed ]]; then
+            key=$(mktemp)
+            trap 'rm -f "$key"' EXIT
+            printf '%s\n' "$SSH_KEY" > "$key"
+            unset SSH_KEY
+            ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
+              "rm -rf -- /var/www/faslr.com/previews/pr-$PR"
+          fi

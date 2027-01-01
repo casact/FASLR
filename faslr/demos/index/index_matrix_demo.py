@@ -1,4 +1,7 @@
-"""Display the factors that adjust each row year to each column year."""
+"""
+Displays an index in matrix format, i.e., each cell is a factor that brings the corresponding row year to
+that of the corresponding column year.
+"""
 
 import sys
 

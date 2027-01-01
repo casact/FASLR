@@ -1,4 +1,6 @@
-"""Boilerplate code for writing demos."""
+"""
+Boilerplate code for writing demos.
+"""
 
 import sys
 

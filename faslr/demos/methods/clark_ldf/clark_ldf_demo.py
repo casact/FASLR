@@ -1,4 +1,6 @@
-"""Demo of Clark growth curve method."""
+"""
+Demo of Clark growth curve method.
+"""
 
 import sys
 

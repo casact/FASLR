@@ -19,7 +19,13 @@ for the isolated renderer, image conventions and comparison reports.
 # Deployment
 
 The [Docs workflow](../.github/workflows/docs.yml) builds HTML and the sample
-database with uv on the runner. Only pushes to `main` publish over SSH.
+database with uv on the runner. For same-repository pull requests other
+than Dependabot updates, it publishes only the HTML under
+`/var/www/faslr.com/previews/pr-<number>/`. The SSH user needs permission
+to create and remove directories there. The [cleanup workflow](../.github/workflows/docs-preview-cleanup.yml)
+removes that directory when the pull request closes.
+
+Only pushes to `main` publish the production site.
 The server unpacks the files into a temporary directory and runs
 `bash docs/build_docs.sh` there. The script expects the [SchemaSpy dependencies](db/README.md)
 under `/root/schema` and the website and media checkout under `/var/www/faslr.com`.

@@ -1,4 +1,6 @@
-"""Contains base table classes."""
+"""
+Contains base table classes.
+"""
 
 import csv
 import io
@@ -21,7 +23,9 @@ from faslr.common.table import make_corner_button
 
 
 class FAbstractTableModel(QAbstractTableModel):
-    """Base table model class for (almost) all tables in FASLR."""
+    """
+    Base table model class for (almost) all tables in FASLR.
+    """
 
     def __init__(self):
         super().__init__()
@@ -43,7 +47,8 @@ class FTableView(QTableView):
 
     Parameters
     ----------
-    corner_button_label : str, optional
+
+    corner_button_label: str
         If set, creates a corner button with the supplied label.
     """
 
@@ -82,7 +87,9 @@ class FTableView(QTableView):
         return True
 
     def copy_selection(self) -> None:
-        """Copy the selected cells to the clipboard for pasting into a spreadsheet."""
+        """
+        Method to copy selected values to clipboard, so they can be pasted elsewhere, like Excel.
+        """
         selection = self.selectedIndexes()
         if selection:
             rows = sorted(index.row() for index in selection)

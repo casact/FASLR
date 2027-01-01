@@ -1,4 +1,4 @@
-# Generates the example database (used for tutorials, testing)
+"""Rebuild the tutorial and test database in the working directory."""
 
 import os
 import sys
@@ -13,9 +13,8 @@ from sqlalchemy.orm import sessionmaker
 import faslr.utilities  # noqa: F401
 from faslr.constants import SAMPLE_DB_NAME
 from faslr.hierarchy import ProjectStore
+from faslr.samples.db.index import insert_index
 from faslr.schema import (
-    IndexTable,
-    IndexValuesTable,
     ProjectViewData,
     ProjectViewTable,
 )
@@ -65,42 +64,16 @@ df_steady_state.columns = [
     "reported_loss",
 ]
 
-df_steady_state["view_id"] = project_view.view_id
-
-data_list = df_steady_state.to_dict("records")
-
-obj_list = []
-for record in data_list:
-    data_obj = ProjectViewData(**record)
-    obj_list.append(data_obj)
-
-session.add_all(obj_list)
-
-
-def insert_index(
-    index: dict,
-    scope: str,  # 'Global' or 'Project'
-) -> None:
-
-    new_index = IndexTable(
-        name=index["Name"][0], description=index["Description"][0], scope=scope
+for row in df_steady_state.itertuples(index=False):
+    session.add(
+        ProjectViewData(
+            view_id=project_view.view_id,
+            accident_year=row.accident_year,
+            calendar_year=row.calendar_year,
+            paid_loss=row.paid_loss,
+            reported_loss=row.reported_loss,
+        )
     )
-
-    session.add(new_index)
-    session.flush()
-
-    df_index = pd.DataFrame(data={"year": index["Origin"], "change": index["Change"]})
-    df_index["index_id"] = new_index.index_id
-
-    change_list = df_index.to_dict("records")
-
-    obj_list = []
-    for record in change_list:
-        data_obj = IndexValuesTable(**record)
-        obj_list.append(data_obj)
-
-    session.add_all(obj_list)
-
 
 indexes_to_add = [
     XYZ_RATE_INDEX,
@@ -109,7 +82,7 @@ indexes_to_add = [
 ]
 
 for index in indexes_to_add:
-    insert_index(index=index, scope="Global")
+    insert_index(session=session, index=index, scope="Global")
 
 session.commit()
 

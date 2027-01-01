@@ -49,13 +49,12 @@ def main_window(qtbot: QtBot, setup_config, sample_db) -> MainWindow:
 
 def test_display_about(main_window) -> None:
     """
-    Display the About dialog.
+    Test to display the About dialog
 
-    Parameters
-    ----------
-    main_window : MainWindow
-        Application window under test.
+    :param main_window: The main_window fixture
+    :return: None
     """
+
     main_window.menu_bar.display_about()
 
 
@@ -63,11 +62,10 @@ def test_display_engine(main_window: MainWindow) -> None:
     """
     Test to display the engine dialog.
 
-    Parameters
-    ----------
-    main_window : MainWindow
-        Application window under test.
+    :param main_window: The main_window fixture.
+    :return: None
     """
+
     main_window.menu_bar.display_engine()
 
 
@@ -75,16 +73,17 @@ def test_display_edit_connection(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Tests displaying of the edit connection dialog.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    main_window : MainWindow
-        Application window under test.
+    :param qtbot: The QtBot fixture.
+    :param main_window: The main_window fixture.
+    :return: None
     """
 
     def handle_dialog() -> None:
-        """Handle the edit connection dialog."""
+        """
+        Handles the edit connection dialog.
+        :return: None
+        """
+
         dialog: ConnectionDialog = QApplication.activeWindow()
 
         # qtbot.waitUntil(dialog.isVisible())
@@ -104,11 +103,10 @@ def test_display_settings(main_window: MainWindow) -> None:
     """
     Test displaying the settings dialog.
 
-    Parameters
-    ----------
-    main_window : MainWindow
-        Application window under test.
+    :param main_window: The main_window fixture.
+    :return: None
     """
+
     main_window.menu_bar.display_settings()
 
 
@@ -116,16 +114,18 @@ def test_new_project(qtbot: QtBot, main_window: MainWindow) -> None:
     """
     Test displaying the new segment dialog.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    main_window : MainWindow
-        Application window under test.
+    :param qtbot: The QtBot fixture.
+    :param main_window: The main_window fixture.
+    :return: None
     """
 
     def handle_dialog() -> None:
-        """Handle the project dialog."""
+        """
+        Handles the project dialog.
+
+        :return: None
+        """
+
         dialog: ProjectDialog = QApplication.activeWindow()
 
         qtbot.mouseClick(
@@ -160,10 +160,8 @@ def test_open_documentation(mock_browser: MockFixture) -> None:
     """
     Test opening the documentation website.
 
-    Parameters
-    ----------
-    mock_browser : unittest.mock.Mock
-        Mock returned by the patched browser opener.
+    :param mock_browser: The mock_browser fixture.
+    :return: None
     """
     open_documentation()
 
@@ -172,11 +170,10 @@ def test_open_github(mock_browser: MockFixture) -> None:
     """
     Test opening the GitHub project page.
 
-    Parameters
-    ----------
-    mock_browser : unittest.mock.Mock
-        Mock returned by the patched browser opener.
+    :param mock_browser: The mock_browser fixture.
+    :return: None
     """
+
     open_github()
 
 
@@ -184,11 +181,10 @@ def test_open_discussions(mock_browser: MockFixture) -> None:
     """
     Test opening the GitHub discussions page.
 
-    Parameters
-    ----------
-    mock_browser : unittest.mock.Mock
-        Mock returned by the patched browser opener.
+    :param mock_browser: The mock_browser fixture.
+    :return: None
     """
+
     open_discussions()
 
 
@@ -196,9 +192,8 @@ def test_open_issue(mock_browser: MockFixture) -> None:
     """
     Test opening an issue on GitHub.
 
-    Parameters
-    ----------
-    mock_browser : unittest.mock.Mock
-        Mock returned by the patched browser opener.
+    :param mock_browser: The mock_browser fixture.
+    :return: None
     """
+
     open_issue()

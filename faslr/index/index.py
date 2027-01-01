@@ -1,4 +1,6 @@
-"""Contains main Index class and the widgets used to add them to loss models."""
+"""
+Contains main Index class and the widgets used to add them to loss models.
+"""
 
 from __future__ import annotations
 
@@ -56,19 +58,7 @@ if TYPE_CHECKING:  # pragma no coverage
 
 @contextmanager
 def _index_session(db_path: str):
-    """
-    Release the SQLite file after an index read, even if the query fails.
-
-    Parameters
-    ----------
-    db_path : str
-        Path to the SQLite database.
-
-    Yields
-    ------
-    Session
-        Database session valid for the duration of the context.
-    """
+    """Release the SQLite file after an index read, even if the query fails."""
     session, connection = connect_db(db_path=db_path)
     try:
         with connection, session:
@@ -88,34 +78,26 @@ class FIndex:
         db: Optional[str] = None,
     ):
         """
-        Initialize an index from supplied data or a database ID.
-
-        Supply origin years and changes directly, or use an index ID to load
-        the values from a database.
+        Represents an index, and all the things you can do with it (i.e., on-level rate index). There are two ways
+        to initialize the index: 1) by supplying data to the origin, changes, name, and description arguments or 2)
+        extracting the data from the database via its index ID.
 
         Parameters
         ----------
-        origin : list, optional
-            The years corresponding to the origin dimension of the triangle to which the
-            index applies.
-        changes : list, optional
+        origin: Optional[list]
+            The years corresponding to the origin dimension of the triangle to which the index applies.
+        changes: Optional[list]
             A list of changes per year of origin.
-        name : str, optional
+        name: Optional[str]
             A short name used to identify the index.
-        description : str, optional
+        description: Optional[str]
             A longer description of the index.
-        from_id : int, optional
-            If supplied, initializes an index by querying data from the db via its index
-            id.
-        db : str, optional
-            The database path from which the index data is extracted, used in
-            conjunction with from_id.
-
-        Raises
-        ------
-        ValueError
-            If neither index data nor an index ID is supplied.
+        from_id: Optional[int]
+            If supplied, initializes an index by querying data from the db via its index id.
+        db: Optional[str]
+            The database path from which the index data is extracted, used in conjunction with from_id.
         """
+
         # Case when data are supplied to the arguments.
         if (origin is not None) and (changes is not None):
             self.name = name
@@ -142,20 +124,14 @@ class FIndex:
     @staticmethod
     def get_index_from_id(id_no: int, db: str) -> dict:
         """
-        Retrieve an index and its annual changes by ID.
+        Extracts index information from database by id and passes that info back to the __init__().
 
-        Parameters
-        ----------
-        id_no : int
-            The ID of the index you wish to extract.
-        db : str
-            The database from which you are extracting the index.
-
-        Returns
-        -------
-        dict
-            Stored index metadata, origin years and changes.
+        :param id_no: The ID of the index you wish to extract.
+        :type id_no: int
+        :param db: The database from which you are extracting the index.
+        :type db: str
         """
+
         # Use the application database if none is provided.
         if db is None:
             db = core.db
@@ -186,22 +162,18 @@ class FIndex:
     @staticmethod
     def relative_index(base_yr: int, years: list, index: list) -> dict:
         """
-        Calculate adjustment factors relative to the base year.
+        Returns a dictionary of factors that bring the base_yr to the level of the years provided.
 
         Parameters
         ----------
-        base_yr : int
+        base_yr: int
             The year being brought to the level of the other years.
-        years : list
+        years: list
             The other years.
-        index : list
+        index: list
             A list of applicable changes, in factor form - i.e., 1 + change.
-
-        Returns
-        -------
-        dict
-            Adjustment factor for each year relative to the base year.
         """
+
         idx = years.index(base_yr)
         res = {}
         for x in range(len(years)):
@@ -216,12 +188,8 @@ class FIndex:
     def df(self) -> DataFrame:
         """
         Returns a pandas DataFrame representation of the Index.
-
-        Returns
-        -------
-        DataFrame
-            Index values and factors by origin year.
         """
+
         df_idx = pd.DataFrame(
             data={"Origin": self.origin, "Change": self.changes, "Factor": self.factors}
         )
@@ -231,12 +199,7 @@ class FIndex:
     @property
     def factors(self) -> list:
         """
-        Return the factors that adjust each year to the latest level.
-
-        Returns
-        -------
-        list
-            Factors that adjust each year to the latest index level.
+        Returns a list of factors that brings each year to the latest year in the self.origin.
         """
         row_count = len(self.origin)
         factors = [1] * row_count
@@ -251,12 +214,7 @@ class FIndex:
     @property
     def matrix(self) -> DataFrame:
         """
-        Return the adjustment factors between all pairs of years.
-
-        Returns
-        -------
-        DataFrame
-            Adjustment factors for each pair of origin and target years.
+        Matrix representation of the index. A matrix of factors that brings each year to the level of every other year.
         """
         d: list = []  # holds the data used to initialize the resulting dataframe
 
@@ -277,28 +235,17 @@ class FIndex:
     def meta_dict(self) -> dict:
         """
         Returns a dictionary of metadata about the index.
-
-        Returns
-        -------
-        dict
-            Index metadata for the inventory table.
         """
         return {"ID": [self.id], "Name": [self.name], "Description": [self.description]}
 
     def apply_matrix(self, values: list[float]) -> DataFrame:
         """
-        Apply the index matrix to a sequence of values.
+        Applies the matrix to a list of values, for example trending a list of premiums.
 
-        Parameters
-        ----------
-        values : list
-            The values you want adjusted by the matrix.
-
-        Returns
-        -------
-        DataFrame
-            Amounts adjusted to each target year.
+        :param values: The values you want adjusted by the matrix.
+        :type values: list
         """
+
         return self.matrix.apply(lambda x: np.asarray(x) * np.asarray(values))
 
     def compose(
@@ -349,11 +296,6 @@ class FIndex:
     def __repr__(self) -> str:
         """
         Visual display of the FIndex is its pandas DataFrame representation.
-
-        Returns
-        -------
-        str
-            Text representation of the index table.
         """
         repr_str = "FIndex: " + self.name
         repr_str += "\n" + "Description: " + self.description
@@ -364,12 +306,10 @@ class FIndex:
 class FStandardIndexItem(QStandardItem):
     def __init__(self, findex: FIndex):
         """
-        Store a retrievable FIndex in an index list item.
+        QStandard Item that also holds a FASLR index, used in IndexListView. This enables retrieval of the FIndex.
 
-        Parameters
-        ----------
-        findex : FIndex
-            An FIndex object.
+        :param findex: An FIndex object.
+        :type findex: FIndex
         """
         super().__init__()
 
@@ -484,10 +424,10 @@ class IndexInventory(QDialog):
 
     Parameters
     ----------
-    indexes : List[dict | FIndex], optional
-        A list of indexes to include in the Inventory. Overrides pulling from the
-        application database.
-    parent : IndexListView, optional
+
+    indexes: Optional[List[dict | FIndex]]
+        A list of indexes to include in the Inventory. Overrides pulling from the application database.
+    parent: Optional[IndexListView]
         The parent IndexListView.
     """
 
@@ -548,12 +488,8 @@ class IndexInventory(QDialog):
 
     def validate_indexes(self) -> None:
         """
-        Check that the inventory contains a single kind of index.
-
-        Raises
-        ------
-        TypeError
-            If the entries are not uniformly dictionaries or FIndex instances.
+        Validates the values supplied to the indexes argument of the constructor. They should all be of the same
+        type: dict or FIndex.
         """
         if (all(isinstance(x, dict) for x in self.indexes)) or (
             all(isinstance(x, FIndex) for x in self.indexes)
@@ -563,7 +499,10 @@ class IndexInventory(QDialog):
             raise TypeError("Indexes must either be all of type dict or FIndex.")
 
     def add_indexes(self) -> None:
-        """Add selected indexes to the parent list view when available."""
+        """
+        If connected to a parent IndexListView, adds the selected indexes to that view.
+        """
+
         # If not connected to a parent IndexListView (demo mode), do nothing and close.
         if not self.parent:
             self.close()
@@ -593,7 +532,9 @@ class IndexInventory(QDialog):
 
 
 class IndexInventoryView(FTableView):
-    """TableView for displaying IndexInventory."""
+    """
+    TableView for displaying IndexInventory.
+    """
 
     def __init__(self):
         super().__init__()
@@ -610,7 +551,7 @@ class IndexInventoryModel(FAbstractTableModel):
 
         Parameters
         ----------
-        indexes : list, optional
+        indexes: list
             Index inventory to be held by the model.
         """
         super().__init__()
@@ -659,17 +600,13 @@ class IndexInventoryModel(FAbstractTableModel):
 
 def calculate_index_factors(index: DataFrame) -> DataFrame:
     """
-    Convert percentage changes into multiplicative adjustment factors.
+    Calculates factors from a DataFrame of index changes - i.e., converts percentage changes
+    to multiplicative factors used to trend/on-level a value.
 
     Parameters
     ----------
-    index : DataFrame
+    index: DataFrame
         A DataFrame containing index changes.
-
-    Returns
-    -------
-    DataFrame
-        Input table with cumulative adjustment factors.
     """
     row_count = len(index)
     factors = [1] * row_count

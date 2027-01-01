@@ -72,27 +72,22 @@ alignment_expectation = Qt.AlignmentFlag.AlignRight
 
 def test_triangle_model(triangle_model: TriangleModel) -> None:
     """
-    Check that the triangle model stores the assigned value type.
-
-    Parameters
-    ----------
-    triangle_model : TriangleModel
-        The TriangleModel fixture.
+    Test whether the assigned value type is correctly stored as an attribute in the triangle model.
+    :param triangle_model: The TriangleModel fixture.
+    :return: None
     """
+
     assert triangle_model.value_type == "value"
 
 
 def test_triangle_view(qtbot: QtBot, triangle_model: TriangleModel) -> None:
     """
     Perform tests on the Triangle View when the value type is of type 'value'.
-
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    triangle_model : TriangleModel
-        The TriangleModel fixture.
+    :param qtbot: The QtBot fixture.
+    :param triangle_model: The TriangleModel fixture.
+    :return: None
     """
+
     triangle_view = TriangleView()
     qtbot.addWidget(triangle_view)
     triangle_view.show()
@@ -159,11 +154,10 @@ def test_triangle_model_ratio(ratio_model: TriangleModel) -> None:
     """
     Perform tests when a ratio value type is passed to the TriangleModel.
 
-    Parameters
-    ----------
-    ratio_model : TriangleModel
-        A TriangleModel object initialized with value_type=ratio.
+    :param ratio_model: A TriangleModel object initialized with value_type=ratio.
+    :return: None
     """
+
     ratio_test = ratio_model.data(
         ratio_model.index(0, 2), role=Qt.ItemDataRole.DisplayRole
     )
@@ -176,12 +170,10 @@ def test_triangle_model_ratio(ratio_model: TriangleModel) -> None:
 def test_strikeout(qtbot: QtBot) -> None:
     """
     Check whether double-clicking a link ratio strikes it out.
-
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
+    :param qtbot: The QtBot fixture.
+    :return: None
     """
+
     us_auto = load_sample("us_industry_auto")
 
     test_tab = DevelopmentTab(triangle=us_auto, column="Paid Claims")
@@ -216,16 +208,17 @@ def test_context_menu(triangle_model: TriangleModel, qtbot: QtBot) -> None:
     """
     Test the invocation and closing of the triangle view context menu.
 
-    Parameters
-    ----------
-    triangle_model : TriangleModel
-        A TriangleModel object.
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
+    :param triangle_model: A TriangleModel object.
+    :param qtbot: The QtBot fixture.
+    :return: None
     """
 
     def handle_menu() -> None:
-        """Simulate closing the menu."""
+        """
+        Simulates closing the menu.
+        :return: None
+        """
+
         keyboard = Controller()
 
         # Refers to the active context menu.

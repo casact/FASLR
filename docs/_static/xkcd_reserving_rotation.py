@@ -6,28 +6,7 @@ def draw_stick_figure(
     ax, x=0.5, y=0.5, radius=0.03, quote=None, color="k", lw=2, xytext=(0, 20)
 ):
     """
-    Draw a stick figure with an optional annotation.
-
     Taken from https://alimanfoo.github.io/2016/05/31/matplotlib-xkcd.html.
-
-    Parameters
-    ----------
-    ax : matplotlib.axes.Axes
-        Axes on which to draw the figure.
-    x : float, optional
-        Horizontal head position in axes coordinates.
-    y : float, optional
-        Vertical head position in axes coordinates.
-    radius : float, optional
-        Head radius in axes coordinates.
-    quote : str, optional
-        Text to display beside the figure.
-    color : str, optional
-        Line color for the figure.
-    lw : float, optional
-        Line width in points.
-    xytext : tuple[float, float], optional
-        Horizontal and vertical text offsets in points.
     """
     # draw the head
     head = plt.Circle(

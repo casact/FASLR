@@ -1,4 +1,6 @@
-"""Base classes for selecting development factors and a priori loss ratios."""
+"""
+Module that contains base classes for ratio selections, e.g., development factor or a priori loss ratio selections.
+"""
 
 from __future__ import annotations
 
@@ -34,13 +36,6 @@ class FRatioSelectionWidget(QWidget):
     def __init__(self, ratios: DataFrame = None, averages: DataFrame = None):
         """
         Containing widget for FRatioSelectionModel/View.
-
-        Parameters
-        ----------
-        ratios : DataFrame, optional
-            Ratios available for selection.
-        averages : DataFrame, optional
-            Definitions of the available averaging methods.
         """
         super().__init__()
 

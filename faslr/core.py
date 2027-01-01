@@ -6,17 +6,7 @@ from faslr.constants import CONFIG_PATH
 
 def get_startup_db_path(config_path: str = CONFIG_PATH) -> str:
     """
-    Read the startup database path from the configuration file.
-
-    Parameters
-    ----------
-    config_path : str, optional
-        Path to the configuration file containing the startup settings.
-
-    Returns
-    -------
-    str
-        Database path stored in the startup connection settings.
+    Extracts the db path when the user opts to connect to one automatically upon startup.
     """
     config = configparser.ConfigParser()
     config.read(config_path)
@@ -28,23 +18,17 @@ def get_startup_db_path(config_path: str = CONFIG_PATH) -> str:
 
 config_path: str = CONFIG_PATH
 
-use_sample = False
-
 # Flag to determine whether there is an active database connection. Most project-related functions
 # should be disabled unless a connection is established.
 connection_established = False
-db = None
 
-
-# If a startup db has been indicated, get the path.
+# The startup preference initializes the active path once. Demos and the
+# connection dialog can then select a different database for this process.
+db: str | None = None
 if os.path.isfile(config_path):
-    startup_db: str = get_startup_db_path(config_path=config_path)
-    if (startup_db is not None) and (not use_sample) and (startup_db != "None"):
-        db = startup_db
-    else:
-        startup_db: None = None
-else:
-    startup_db: None = None
+    db = get_startup_db_path(config_path=config_path)
+    if db in ("", "None"):
+        db = None
 
 
 def set_db(path: str | None) -> None:

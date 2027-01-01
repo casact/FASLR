@@ -13,17 +13,13 @@ class FDoubleSpinBox(QWidget):
         self, label: str = None, value: float = None, single_step: float = None
     ):
         """
-        Pair a label with a floating-point spin box.
+        A combination of a label with an accompanying double spin box.
 
-        Parameters
-        ----------
-        label : str, optional
-            The label to go with the double spin box.
-        value : float, optional
-            The starting value of the spin box.
-        single_step : float, optional
-            The magnitude of the double spin box step.
+        :param label: The label to go with the double spin box.
+        :param value: The starting value of the spin box.
+        :param single_step: The magnitude of the double spin box step.
         """
+
         super().__init__()
 
         self.layout = QHBoxLayout()
@@ -41,17 +37,13 @@ class FDoubleSpinBox(QWidget):
 class FSpinBox(QWidget):
     def __init__(self, label: str, value: int, single_step: int):
         """
-        Pair a label with an integer spin box.
+        A combination of a label with an accompanying spin box.
 
-        Parameters
-        ----------
-        label : str
-            The label to go with the spin box.
-        value : int
-            The starting value of the spin box.
-        single_step : int
-            The magnitude of the spin box step.
+        :param label: The label to go with the spin box.
+        :param value: The starting value of the spin box.
+        :param single_step: The magnitude of the spin box step.
         """
+
         super().__init__()
 
         self.layout = QHBoxLayout()
@@ -70,12 +62,9 @@ class FSpinBox(QWidget):
 class FComboBox(QWidget):
     def __init__(self, label: str = None):
         """
-        Pair a label with a combo box.
+        A combination of a label with a combo box.
 
-        Parameters
-        ----------
-        label : str, optional
-            The label to go with the combo box.
+        :param label: The label to go with the combo box.
         """
         super().__init__()
 
@@ -92,7 +81,10 @@ class FComboBox(QWidget):
 
 class FHContainer(QWidget):
     def __init__(self):
-        """Group widgets in a horizontal layout."""
+        """
+        A widget that can serve as a container to a QHboxLayout. For example, if you have multiple widgets
+        in a horizontal layout, this widget can contain them.
+        """
         super().__init__()
         self.layout = QHBoxLayout()
         self.setLayout(self.layout)

@@ -9,18 +9,11 @@ from faslr.factor import AddLDFDialog
 
 @screenshot("analysis/chain-ladder")
 def chain_ladder(window: MainWindow):
-    """
-    Display the chain ladder development table.
+    """Display the chain ladder development table.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the chain ladder factor table.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the chain ladder factor table.
+    :rtype: QPixmap
     """
     development_fixture(window)
     return capture(window)
@@ -28,18 +21,11 @@ def chain_ladder(window: MainWindow):
 
 @screenshot("analysis/heatmap")
 def heatmap(window: MainWindow):
-    """
-    Highlight unusually high or low link ratios.
+    """Highlight unusually high or low link ratios.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with link ratios shaded by magnitude.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with link ratios shaded by magnitude.
+    :rtype: QPixmap
     """
     development = development_fixture(window)
     development.check_heatmap.setChecked(True)
@@ -48,19 +34,12 @@ def heatmap(window: MainWindow):
 
 @screenshot("analysis/custom-ldfs")
 def custom_ldfs(window: MainWindow):
-    """
-    Show a five-year straight average alongside the available averages.
+    """Show a five-year straight average alongside the available averages.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the available averages and custom average dialogs side by
-        side.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the available averages and custom average dialogs
+        side by side.
+    :rtype: QPixmap
     """
     development = development_fixture(window)
     development.add_ldf_btn.click()

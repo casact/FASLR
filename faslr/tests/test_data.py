@@ -27,18 +27,11 @@ def f_core(sample_db: str, setup_config: str):
     """
     Fixture to initialize the FASLR core.
 
-    Parameters
-    ----------
-    sample_db : str
-        Path to a temporary copy of the sample database.
-    setup_config : pathlib.Path
-        Temporary application configuration file.
-
-    Yields
-    ------
-    module
-        FASLR core module connected to the temporary database.
+    :param sample_db:
+    :param setup_config:
+    :return: The FASLR Core.
     """
+
     core.set_db(sample_db)
 
     yield core
@@ -49,18 +42,11 @@ def data_pane(qtbot: QtBot, f_core) -> DataPane:
     """
     Fixture to initialize a standalone DataPane, not attached to the main window.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
-
-    Yields
-    ------
-    DataPane
-        Standalone data pane for the duration of the test.
+    :param qtbot: The QtBot fixture.
+    :param f_core: The f_core fixture.
+    :return: A standalone DataPane.
     """
+
     data_pane = DataPane()
     qtbot.addWidget(data_pane)
 
@@ -77,18 +63,11 @@ def data_pane_w_main(
     """
     Fixture to initialize a DataPane attached to a MainWindow.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
-
-    Yields
-    ------
-    tuple[DataPane, QTabWidget]
-        Data pane and its containing tab widget.
+    :param qtbot: The QtBot fixture.
+    :param f_core: The f_core fixture.
+    :return: The DataPane attached to a MainWindow.
     """
+
     main_window = MainWindow()
     qtbot.addWidget(main_window)
 
@@ -112,21 +91,13 @@ def us_auto_loaded(
     DataImportWizard,
 ]:
     """
-    Load the steady-state auto preview without saving it to the database.
+    Fixture to use a DataPane with some preview data already loaded, the us_auto_steady_state example data. This is
+    prior to any actual uploading to the database.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
-    data_pane_w_main : tuple[DataPane, QTabWidget]
-        Data pane and the tab widget containing it.
-
-    Yields
-    ------
-    tuple[DataPane, DataImportWizard]
-        Data pane and the open import wizard with the auto data loaded.
+    :param qtbot: The QtBot fixture.
+    :param f_core: The f_core fixture.
+    :param data_pane_w_main: The data_pane_w_main fixture.
+    :return: The data pane with corresponding wizard, still active.
     """
     data_pane, parent_tab = data_pane_w_main
 
@@ -163,13 +134,11 @@ def test_data_pane_w_reject(qtbot: QtBot, data_pane: DataPane) -> None:
     """
     Test to initialize a data pane and wizard, but we cancel the import.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    data_pane : DataPane
-        Standalone data pane for the import test.
+    :param qtbot: The Qtbot fixture.
+    :param data_pane: The data_pane fixture.
+    :return: None
     """
+
     data_pane.show()
 
     qtbot.mouseClick(data_pane.upload_btn, Qt.MouseButton.LeftButton)
@@ -196,15 +165,12 @@ def test_data_pane_w_accept(
     """
     Tests loading sample data into the database.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
-    us_auto_loaded : tuple[DataPane, DataImportWizard]
-        The us_auto_loaded_fixture.
+    :param qtbot: The QtBot fixture.
+    :param f_core: The f_core fixture.
+    :param us_auto_loaded: The us_auto_loaded_fixture.
+    :return: None
     """
+
     data_pane, wizard = us_auto_loaded
 
     # Trigger the triangle preview.
@@ -224,15 +190,13 @@ def test_data_pane_w_accept(
 
 def test_data_pane_w_no_name(qtbot: QtBot, data_pane: DataPane) -> None:
     """
-    Cancel the file chooser after opening the import wizard.
+    We trigger the import wizard, and then trigger the upload data dialog, but we cancel the dialog.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    data_pane : DataPane
-        Standalone data pane for the import test.
+    :param qtbot: The QtBot fixture.
+    :param data_pane: The data_pane fixture.
+    :return: None
     """
+
     data_pane.show()
 
     # Simulate opening and closing of data pane.
@@ -269,15 +233,12 @@ def test_clear_contents(
     ],
 ) -> None:
     """
-    Clear the import arguments and triangle preview.
-
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    us_auto_loaded : tuple[DataPane, DataImportWizard]
-        Data pane and import wizard with the sample auto data loaded.
+    Test clearing both the arguments tab and triangle preview of the DataImportWizard.
+    :param qtbot: The QtBot fixture.
+    :param us_auto_loaded: The us_auto_loaded fixture.
+    :return: None
     """
+
     data_pane, wizard = us_auto_loaded
 
     # Trigger the triangle preview. We need the preview populated so we can clear it.
@@ -304,11 +265,10 @@ def test_cumulative_checked(
     """
     Test triangle preview features when incremental radio button is checked.
 
-    Parameters
-    ----------
-    us_auto_loaded : tuple[DataPane, DataImportWizard]
-        Data pane and import wizard with the sample auto data loaded.
+    :param us_auto_loaded: The us_auto_loaded fixture.
+    :return: None
     """
+
     data_pane, wizard = us_auto_loaded
 
     # Toggle the incremental radio button.
@@ -322,13 +282,11 @@ def test_data_view_w_model(qtbot: QtBot, f_core) -> None:
     """
     Test handling the context menu on the DataPane.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
+    :param qtbot: The QtBot fixture.
+    :param f_core: The f_core fixture.
+    :return: None
     """
+
     parent_tab = QTabWidget()
 
     data_pane = DataPane(parent=parent_tab)
@@ -348,7 +306,11 @@ def test_data_view_w_model(qtbot: QtBot, f_core) -> None:
     # Simulate double-clicking on a data view and opening a triangle preview.
 
     def handle_menu() -> None:
-        """Simulate closing the menu."""
+        """
+        Simulates closing the menu.
+        :return: None
+        """
+
         keyboard = Controller()
 
         # Refers to the active context menu.

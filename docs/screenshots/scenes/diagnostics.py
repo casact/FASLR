@@ -8,18 +8,11 @@ from faslr.__main__ import MainWindow
 
 @screenshot("analysis/mack-diagnostics")
 def mack_diagnostics(window: MainWindow):
-    """
-    Display Mack diagnostics for the Auto triangle.
+    """Display Mack diagnostics for the Auto triangle.
 
-    Parameters
-    ----------
-    window : MainWindow
-        Main window supplied by the scene renderer.
-
-    Returns
-    -------
-    QPixmap
-        Framed workspace with the Mack diagnostic results.
+    :param window: Main window supplied by the scene renderer.
+    :return: Framed workspace with the Mack diagnostic results.
+    :rtype: QPixmap
     """
     workspace(window)
     window.analysis_pane.setCurrentWidget(window.auto_tab)

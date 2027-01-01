@@ -31,16 +31,10 @@ def development_tab(qtbot: QtBot) -> DevelopmentTab:
     """
     Set up development tab with some sample data for testing.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-
-    Yields
-    ------
-    DevelopmentTab
-        Development tab initialized with the sample claims triangle.
+    :param qtbot: The QtBot fixture.
+    :return: The resulting development tab.
     """
+
     us_auto = load_sample("us_industry_auto")
 
     tab = DevelopmentTab(triangle=us_auto, column="Paid Claims")
@@ -51,13 +45,11 @@ def development_tab(qtbot: QtBot) -> DevelopmentTab:
 
 
 def test_dark_factor_colors(development_tab):
-    """
-    Use palette text on dark cells and contrasting text on heatmap fills.
+    """Use palette text on dark cells and contrasting text on heatmap fills.
 
-    Parameters
-    ----------
-    development_tab : DevelopmentTab
-        Fixture displaying paid claims from the US Auto triangle.
+    :param development_tab: Fixture displaying paid claims from the US Auto triangle.
+    :type development_tab: DevelopmentTab
+    :rtype: None
     """
     model = development_tab.factor_model
     first = model.index(0, 0)
@@ -137,14 +129,11 @@ def test_factor_data(development_tab):
 
 # def test_add_vol_wtd(qtbot: QtBot, development_tab: DevelopmentTab) -> None:
 #     """
-#     Add the three-year volume-weighted average in the LDF dialog.
+#     Opens the ldf average box and adds the three-ear vol wtd. average.
 #
-#     Parameters
-#     ----------
-#     qtbot : QtBot
-#         Qt test fixture for interacting with the dialog.
-#     development_tab : DevelopmentTab
-#         Development tab containing the LDF table.
+#     :param qtbot:
+#     :param development_tab:
+#     :return:
 #     """
 #
 #     def handle_dialog():
@@ -204,13 +193,11 @@ def test_add_ldf_cancel(qtbot: QtBot, development_tab: DevelopmentTab) -> None:
 
 
 def test_select_average_without_exclusions(development_tab):
-    """
-    Selecting an average before excluding any link ratio must be valid.
+    """Selecting an average before excluding any link ratio must be valid.
 
-    Parameters
-    ----------
-    development_tab : DevelopmentTab
-        Fixture displaying paid claims from the US Auto triangle.
+    :param development_tab: Fixture displaying paid claims from the US Auto triangle.
+    :type development_tab: DevelopmentTab
+    :rtype: None
     """
     model = development_tab.factor_model
     row = model.triangle_spacer_row

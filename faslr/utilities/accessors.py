@@ -1,46 +1,48 @@
-from chainladder import Triangle
+"""Select measures and lines of business from claims triangles."""
 
-# Possibly deprecate this since I have yet a need for it.
-# def get_cell_scalar(
-#         triangle: Triangle,
-#         origin: str,
-#         age: int,
-#         column: str
-# ) -> float:
-#     cell_scalar = triangle[triangle.origin == origin][
-#         (triangle.development >= age) & (triangle.development <= age+12)
-#         ][column].link_ratio.to_frame().squeeze()
-#
-#     return cell_scalar
+from chainladder.core.triangle import Triangle
 
 
 def get_column(
     triangle: Triangle,
     column: str,
-    lob: [
-        str,
-        None,
-    ],
+    lob: str | None,
 ) -> Triangle:
     """
-    Extract a single column for one company, optionally filtered by line of business.
+    Select one measure, optionally filtering by line of business.
 
     Parameters
     ----------
     triangle : Triangle
-        A ChainLadder Triangle object.
+        Source triangle with one or more measures.
     column : str
-        A triangle column (e.g., Paid Loss)
+        Exact measure name from ``triangle.columns``, such as ``"IncurLoss"``.
     lob : str or None
-        A line of business.
+        Exact value in the ``LOB`` index column. Pass ``None`` to keep all
+        rows, including when the triangle has no ``LOB`` index column.
 
     Returns
     -------
     Triangle
-        A ChainLadder Triangle, with a single column.
+        Single-measure triangle retaining each matching row separately.
+
+    Raises
+    ------
+    ValueError
+        If the measure is unknown, or if filtering requires a missing
+        ``LOB`` index column or matches no rows.
     """
-    if lob is None:
-        triangle_column = triangle[column]
-    else:
-        triangle_column = triangle[triangle["LOB"] == lob][column]
-    return triangle_column
+    if column not in triangle.columns:
+        raise ValueError(f"Unknown triangle measure {column!r}.")
+
+    if lob is not None:
+        if "LOB" not in triangle.index.columns:
+            raise ValueError(
+                "Filtering by line of business requires a 'LOB' index column."
+            )
+        matches = triangle.index["LOB"] == lob
+        if not matches.any():
+            raise ValueError(f"Unknown line of business {lob!r}.")
+        triangle = triangle[matches]
+
+    return triangle[[column]]

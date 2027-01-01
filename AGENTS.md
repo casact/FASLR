@@ -28,29 +28,3 @@ from PyQt6.QtWidgets import (
 
 After editing Python files, run `uv run --locked ruff check .` and
 `uv run --locked ruff format --check .` from the repository root.
-
-## Python docstrings
-
-Write complete docstrings for new Python modules, classes, functions, and
-methods, including constructors, nested helpers, tests, and fixtures. Keep
-docstrings accurate when changing behavior or signatures. Leave unrelated
-legacy docstring cleanup for a separate change.
-
-Use NumPy-style docstrings. See the [contributor example](CONTRIBUTING.md#python-docstrings).
-For multiline docstrings, put the opening `"""` on its own line and start
-the summary on the next line (Ruff D213). Keep one-line docstrings inline.
-Use a concise summary with an imperative verb for functions and
-methods. Separate the summary, any extended description and each section
-with a blank line. Underline each section heading with hyphens.
-
-- In `Parameters`, list arguments in signature order, omitting `self` and
-  `cls`. Give each argument a `name : type` line and an indented description.
-  Mark optional arguments and explain meaningful defaults, units and limits.
-- In `Returns`, give the result type and an indented explanation. Omit this
-  section when the callable only returns `None`. For generators and yielding
-  fixtures, describe each yielded value and type under `Yields`.
-- Use `Raises` for relevant exceptions and explain what triggers each one.
-  Document public attributes under `Attributes` when applicable.
-
-Keep Python type annotations and docstrings consistent. Preserve Sphinx
-directive syntax in the reStructuredText documentation.

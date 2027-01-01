@@ -1,4 +1,6 @@
-"""Module containing classes pertaining to application settings."""
+"""
+Module containing classes pertaining to application settings.
+"""
 
 from __future__ import annotations
 
@@ -50,7 +52,10 @@ if TYPE_CHECKING:  # pragma no coverage
 
 
 class SettingsListModel(QAbstractListModel):
-    """A list of settings categories for the left pane."""
+    """
+    Model for the list of settings that appears in the left-hand pane. Selecting an item should change the
+    corresponding layout in the right-hand pane.
+    """
 
     def __init__(self, setting_items: list = None):
         super(SettingsListModel, self).__init__()
@@ -69,7 +74,10 @@ class SettingsListModel(QAbstractListModel):
 
 
 class SettingsDialog(QDialog):
-    """A settings dialog with categories on the left and options on the right."""
+    """
+    Dialog box for settings. The left pane contains the list of available settings, and the right pane
+    is a layout that contains various options one may be able to configure for the corresponding setting.
+    """
 
     def __init__(
         self,
@@ -154,13 +162,9 @@ class SettingsDialog(QDialog):
 
     def update_config_layout(self, index: QModelIndex) -> None:
         """
-        Display the options for the selected settings category.
-
-        Parameters
-        ----------
-        index : QModelIndex
-            Selected entry in the settings list.
+        Method that updates the configuration layout depending on which item in the settings list is selected.
         """
+
         if index.data() == "Startup":
             print(self.startup_db)
             if self.startup_db == "None":
@@ -176,7 +180,11 @@ class SettingsDialog(QDialog):
             self.configuration_layout.setCurrentIndex(4)
 
     def startup_unconnected_layout(self) -> None:
-        """Show the startup connection options when no database is configured."""
+        """
+        Layout that asks whether the user wants to connect to a database automatically upon startup, assuming
+        that there is no database yet configured to do so.
+        :return:
+        """
         layout = QVBoxLayout()
         label = QLabel("Upon startup, connect to: ")
         layout.addWidget(label)
@@ -187,7 +195,11 @@ class SettingsDialog(QDialog):
         self.startup_connected_container.setLayout(layout)
 
     def startup_connected_layout(self) -> None:
-        """Show the database configured to open at startup."""
+        """
+        Layout that tells the user which database will be connected to upon startup, if the user has already
+        specified such a database.
+        :return:
+        """
         layout = QVBoxLayout()
         label = QLabel("Upon startup, connect to: ")
 
@@ -268,14 +280,24 @@ class SettingsDialog(QDialog):
         self.display_container.setLayout(theme_layout)
 
     def reset_connection(self) -> None:
-        """Clear the startup connection and restore the unconnected layout."""
+        """
+        This method decouples the database from automatic connection upon startup, and returns the layout
+        to be that of the unconnected state.
+        :return: None
+        """
+
         self.config["STARTUP_CONNECTION"]["startup_db"] = "None"
         with open(self.config_path, "w") as configfile:
             self.config.write(configfile)
         self.configuration_layout.setCurrentIndex(0)
 
     def set_connection(self) -> None:
-        """Save the selected startup database path in the configuration file."""
+        """
+        Method that obtains the filename of the database to be connected to at startup, and updates the
+        configuration file.
+        :return: None
+        """
+
         # Obtain the filename
         db_filename = QFileDialog.getOpenFileName(
             parent=self,
@@ -296,7 +318,12 @@ class SettingsDialog(QDialog):
             self.configuration_layout.setCurrentIndex(1)
 
     def delete_configuration(self) -> None:
-        """Delete the user's configuration file."""
+        """
+        Deletes the user's configuration file.
+
+        :return: None
+        """
+
         os.remove(self.config_path)
         self.close()
         # noinspection PyUnresolvedReferences
@@ -304,7 +331,10 @@ class SettingsDialog(QDialog):
         QCoreApplication.instance().quit()
 
     def accept(self) -> None:
-        """Close the settings window after pressing "OK"."""
+        """
+        Close the settings window after pressing "OK".
+        :return: None
+        """
         logging.info("Settings accepted.")
         self.config["DISPLAY"]["theme"] = self.theme_combobox.currentText()
         with open(self.config_path, "w") as configfile:
@@ -313,12 +343,10 @@ class SettingsDialog(QDialog):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """
-        Close the settings window.
+        Closes the settings window.
 
-        Parameters
-        ----------
-        event : QCloseEvent
-            a QCloseEvent
+        :param event: a QCloseEvent
+        :return: None
         """
         logging.info("Settings window closed.")
 

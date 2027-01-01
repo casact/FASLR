@@ -34,18 +34,11 @@ def f_core(sample_db: str, setup_config: str):
     """
     Fixture to initialize the FASLR core.
 
-    Parameters
-    ----------
-    sample_db : str
-        Path to a temporary copy of the sample database.
-    setup_config : pathlib.Path
-        Temporary application configuration file.
-
-    Yields
-    ------
-    module
-        FASLR core module connected to the temporary database.
+    :param sample_db:
+    :param setup_config:
+    :return: The FASLR Core.
     """
+
     core.set_db(sample_db)
 
     yield core
@@ -55,17 +48,10 @@ def f_core(sample_db: str, setup_config: str):
 def df_tort_index(input_idx: dict = tort_index) -> DataFrame:
     """
     Sample tort reform index in DataFrame format.
-
-    Parameters
-    ----------
-    input_idx : dict, optional
-        An input index in dictionary format.
-
-    Returns
-    -------
-    DataFrame
-        The resulting index as a DataFrame.
+    :param input_idx: An input index in dictionary format.
+    :return: The resulting index as a DataFrame.
     """
+
     sub_tort = subset_dict(
         input_dict=input_idx,
         keys=[
@@ -94,21 +80,7 @@ def df_tort_index(input_idx: dict = tort_index) -> DataFrame:
 
 @pytest.fixture()
 def expected_loss(qtbot: QtBot, f_core) -> ExpectedLossWidget:
-    """
-    Build the XYZ expected loss widget against the sample database.
-
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
-
-    Yields
-    ------
-    ExpectedLossWidget
-        Expected loss widget populated with the XYZ example.
-    """
+    """Build the XYZ expected loss widget against the sample database."""
     triangle = load_sample("xyz")
     reported = triangle["Reported Claims"]
     paid = triangle["Paid Claims"]
@@ -154,13 +126,10 @@ def test_index_inventory(qtbot: QtBot, f_core) -> None:
     """
     Test the index inventory widget.
 
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    f_core : module
-        FASLR core module connected to the test database.
+    :param qtbot: The QtBot fixture.
+    :return: None
     """
+
     index_inventory = IndexInventory()
 
     qtbot.addWidget(index_inventory)
@@ -186,13 +155,11 @@ def test_index_inventory(qtbot: QtBot, f_core) -> None:
 
 def test_calculate_index_factors(df_tort_index: DataFrame) -> None:
     """
-    Check the calculated factors against the sample tort reform index.
-
-    Parameters
-    ----------
-    df_tort_index : DataFrame
-        Sample tort reform index with annual changes.
+    Test to make sure calculate_index_factors produces the correct factors, given the sample tort reform index.
+    :param df_tort_index:
+    :return:
     """
+
     df_idx = pd.DataFrame(
         subset_dict(
             input_dict=tort_index,
@@ -209,16 +176,7 @@ def test_calculate_index_factors(df_tort_index: DataFrame) -> None:
 
 
 def test_add_indexes(qtbot: QtBot, expected_loss: ExpectedLossWidget) -> None:
-    """
-    Attach the first sample index to the premium model via the inventory.
-
-    Parameters
-    ----------
-    qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    expected_loss : ExpectedLossWidget
-        Expected loss widget connected to the sample database.
-    """
+    """Attach the first sample index to the premium model via the inventory."""
 
     def handle_dialog():
         dialog = QApplication.activeModalWidget()

@@ -1,4 +1,7 @@
-"""Base dialogs for selecting and defining averages."""
+"""
+Module containing base class(es) for average dialog boxes. For example, the dialog box that pops up when you
+want to add an LDF Average to a model (such as 3 yr. weighted average).
+"""
 
 from __future__ import annotations
 
@@ -41,17 +44,17 @@ if TYPE_CHECKING:
 
 class FAverageBox(QDialog):
     """
-    A dialog for choosing an existing average or adding a new one.
+    Dialog box used to add an average to a loss model from the list of available averages, or to add an average
+    to the list of available averages.
 
     Parameters
     ----------
-    parent : FSelectionModelWidget
+    parent: Optional[FSelectionModelWidget]
         The containing toolbox of the corresponding selection model.
-    title : str, optional
+    title: Optional[str]
         The title of the dialog box, overriding the default.
-    data : DataFrame, optional
-        A dataframe containing the available averages. Overrides extraction of these
-        averages from the database.
+    data: Optional[DataFrame]
+        A dataframe containing the available averages. Overrides extraction of these averages from the database.
     """
 
     def __init__(
@@ -98,7 +101,10 @@ class FAverageBox(QDialog):
         self.button_box.clicked.connect(self.handle_button_box)  # noqa
 
     def set_dimensions(self):
-        """Automatically size the dialog box."""
+        """
+        Automatically size the dialog box.
+        """
+
         self.view.resizeColumnsToContents()
 
         width = (
@@ -117,13 +123,14 @@ class FAverageBox(QDialog):
 
     def handle_button_box(self, btn: QDialogButtonBox.StandardButton) -> None:
         """
-        Dispatch a dialog button click to its handler.
+        Routes button-box clicks to appropriate function depending on which button is clicked.
 
         Parameters
         ----------
-        btn : QDialogButtonBox.StandardButton
+        btn: QDialogButtonBox.StandardButton
             The button clicked.
         """
+
         if btn == self.ok_button:
             return
         elif btn == self.add_average_button:
@@ -133,7 +140,9 @@ class FAverageBox(QDialog):
             self.cancel()
 
     def accept_changes(self) -> None:
-        """Apply the selected averages when the user clicks OK."""
+        """
+        Executes when user clicks 'OK'.
+        """
         if self.parent is None:
             return
 
@@ -143,7 +152,10 @@ class FAverageBox(QDialog):
         self.close()
 
     def cancel(self) -> None:
-        """User presses cancel, and the box closes."""
+        """
+        User presses cancel, and the box closes.
+        """
+
         self.close()
 
 
@@ -153,12 +165,10 @@ class FAverageModel(QAbstractTableModel):
 
     Parameters
     ----------
-    parent : FAverageBox, optional
-        The FAverageBox in which this model is embedded. Usually the one where it is
-        defined.
-    data : DataFrame, optional
-        A dataframe containing the available averages. Overrides extraction of these
-        averages from the database.
+    parent: FAverageBox
+        The FAverageBox in which this model is embedded. Usually the one where it is defined.
+    data: Optional[DataFrame]
+        A dataframe containing the available averages. Overrides extraction of these averages from the database.
     """
 
     def __init__(
@@ -259,7 +269,9 @@ class FAverageModel(QAbstractTableModel):
 
 
 class FAverageView(QTableView):
-    """Table view for displaying the available averages."""
+    """
+    Table view for displaying the available averages.
+    """
 
     def __init__(self):
         super().__init__()
@@ -269,7 +281,10 @@ class FAverageView(QTableView):
 
 
 class FAddAverageDialog(QDialog):
-    """Base dialog for defining custom factor or loss ratio averages."""
+    """
+    Base class for dialog that pops up to allow the user to enter a custom average type. Contents will
+    differ by subclass (i.e., whether adding LDFs specific to a certain method or selecting average loss ratios).
+    """
 
     def __init__(
         self,
@@ -309,7 +324,9 @@ class FAddAverageDialog(QDialog):
         self.button_box.accepted.connect(self.add_average)  # noqa
 
     def cancel_close(self) -> None:
-        """Close the dialog without applying changes."""
+        """
+        Closes the dialog box when canceled.
+        """
         self.close()
 
     def add_average(self) -> None:
