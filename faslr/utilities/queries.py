@@ -1,11 +1,18 @@
 """Queries for the segment data pane."""
 
-from sqlalchemy import select
+from datetime import datetime
+
+from sqlalchemy import (
+    Select,
+    select,
+)
 
 from faslr.schema import ProjectViewTable
 
 
-def segment_views(segment_id: str):
+def segment_views(
+    segment_id: str,
+) -> Select[int, str | None, str | None, datetime | None, datetime | None]:
     """
     List only the data views owned by the specified segment.
 

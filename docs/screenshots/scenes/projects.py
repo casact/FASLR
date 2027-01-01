@@ -1,5 +1,7 @@
 """Project explorer and connection screenshots."""
 
+from PyQt6.QtGui import QPixmap
+
 from docs.screenshots.fixtures import (
     project_tree,
     workspace,
@@ -12,7 +14,7 @@ from faslr.project import ProjectDialog
 
 
 @screenshot("project/startup")
-def startup(window: MainWindow):
+def startup(window: MainWindow) -> QPixmap:
     """
     Show the application before opening a database.
 
@@ -30,7 +32,7 @@ def startup(window: MainWindow):
 
 
 @screenshot("project/connection")
-def connection(window: MainWindow):
+def connection(window: MainWindow) -> QPixmap:
     """
     Show the option to create a database.
 
@@ -50,7 +52,7 @@ def connection(window: MainWindow):
 
 
 @screenshot("project/new-segment")
-def new_segment(window: MainWindow):
+def new_segment(window: MainWindow) -> QPixmap:
     """
     Name a segment at the top level.
 
@@ -72,7 +74,7 @@ def new_segment(window: MainWindow):
 
 
 @screenshot("project/move-segment")
-def move_segment(window: MainWindow):
+def move_segment(window: MainWindow) -> QPixmap:
     """
     Preview moving a segment under California.
 
@@ -96,7 +98,7 @@ def move_segment(window: MainWindow):
 
 
 @screenshot("project/main-window")
-def main_window(window: MainWindow):
+def main_window(window: MainWindow) -> QPixmap:
     """
     Show the populated project tree.
 

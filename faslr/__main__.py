@@ -61,8 +61,8 @@ from faslr.utilities.sample import load_sample
 class MainWindow(QMainWindow):
     def __init__(
         self,
-        application: QApplication = None,
-    ):
+        application: QApplication | None = None,
+    ) -> None:
         """
         Initialize the main window, project tree and analysis tabs.
 

@@ -6,6 +6,7 @@ from PyQt6.QtGui import (
     QStandardItem,
 )
 
+from faslr.hierarchy import ItemKind
 from faslr.style.project import (
     DEFAULT_PROJECT_FONT,
     PROJECT_ITEM_TEXT_DARK,
@@ -35,11 +36,11 @@ class ProjectItem(QStandardItem):
     def __init__(
         self,
         text: str,
-        segment_level: str,
+        segment_level: ItemKind,
         font_size: int = 12,
         set_bold: bool = False,
-        text_color: QColor = None,
-    ):
+        text_color: QColor | None = None,
+    ) -> None:
         super().__init__()
 
         project_font = QFont(DEFAULT_PROJECT_FONT, font_size)
@@ -58,7 +59,7 @@ class ProjectItem(QStandardItem):
         else:
             self.text_color = text_color
 
-        self.segment_level: str = segment_level
+        self.segment_level: ItemKind = segment_level
         self.text_color = self.text_color
         self.setForeground(self.text_color)
         self.setFont(project_font)

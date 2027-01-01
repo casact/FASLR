@@ -2,8 +2,18 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QStandardItemModel
+from collections.abc import Iterator
+from typing import TYPE_CHECKING
+
+from PyQt6.QtCore import (
+    QModelIndex,
+    QPoint,
+    Qt,
+)
+from PyQt6.QtGui import (
+    QStandardItem,
+    QStandardItemModel,
+)
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -20,22 +30,32 @@ from PyQt6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from faslr.data import DataPane
+from faslr.hierarchy import (
+    ItemKind,
+    ProjectManager,
+)
 from faslr.project_item import ProjectItem
 from faslr.utilities import open_item_tab
+
+if TYPE_CHECKING:
+    from faslr.__main__ import MainWindow
 
 
 class ProjectModel(QStandardItemModel):
     """Store stable IDs on the items, independently of their display paths."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize an empty project tree and its lookup by item ID."""
         super().__init__()
         self.setHorizontalHeaderLabels(["Projects"])
         self.project_root = self.invisibleRootItem()
-        self.manager = None
+        self.manager: ProjectManager | None = None
         self.items = {}
 
-    def load(self, manager):
+    def load(
+        self,
+        manager: ProjectManager,
+    ) -> None:
         """
         Build the tree without assuming a parent precedes its children.
 
@@ -67,7 +87,10 @@ class ProjectModel(QStandardItemModel):
             items[segment.segment_id] = item
         self.items = items
 
-    def folder_paths(self, exclude=None):
+    def folder_paths(
+        self,
+        exclude: ProjectItem | None = None,
+    ) -> Iterator[tuple[str, int]]:
         """
         List destinations, omitting the folder being moved and its subtree.
 
@@ -82,7 +105,10 @@ class ProjectModel(QStandardItemModel):
             Each eligible folder path and its database ID.
         """
 
-        def visit(parent, path):
+        def visit(
+            parent: QStandardItem,
+            path: str,
+        ) -> Iterator[tuple[str, int]]:
             """
             Walk the child folders in display order.
 
@@ -111,7 +137,14 @@ class ProjectModel(QStandardItemModel):
 class ProjectDialog(QDialog):
     """Create, rename or move a segment or folder in a single transaction."""
 
-    def __init__(self, parent=None, *, kind="segment", item=None, folder_id=None):
+    def __init__(
+        self,
+        parent: MainWindow | None = None,
+        *,
+        kind: ItemKind = "segment",
+        item: ProjectItem | None = None,
+        folder_id: int | None = None,
+    ) -> None:
         """
         Prepare the name and destination controls for a new or existing item.
 
@@ -163,7 +196,7 @@ class ProjectDialog(QDialog):
         self.setMinimumWidth(360)
         self.name_edit.selectAll()
 
-    def save(self):
+    def save(self) -> None:
         """Refresh the explorer only after the database accepts the change."""
         if not self.main_window or not self.main_window.project_model.manager:
             return
@@ -185,7 +218,10 @@ class ProjectDialog(QDialog):
 class ProjectTreeView(QTreeView):
     """Open segment data and organize the explorer through the context menu."""
 
-    def __init__(self, parent=None):
+    def __init__(
+        self,
+        parent: MainWindow | None = None,
+    ) -> None:
         """
         Connect segment activation and the explorer context menu.
 
@@ -201,7 +237,10 @@ class ProjectTreeView(QTreeView):
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.show_menu)
 
-    def refresh(self, selected=None):
+    def refresh(
+        self,
+        selected: int | str | None = None,
+    ) -> None:
         """
         Keep tab names and selection in sync with moves and renames.
 
@@ -225,7 +264,10 @@ class ProjectTreeView(QTreeView):
                 tabs.setTabText(i, segment.text())
                 tabs.setTabToolTip(i, segment.display_path())
 
-    def open_segment(self, index):
+    def open_segment(
+        self,
+        index: QModelIndex,
+    ) -> None:
         """
         Activate the existing data tab or open one for this segment.
 
@@ -249,7 +291,10 @@ class ProjectTreeView(QTreeView):
         open_item_tab(title=item.text(), tab_widget=tabs, item_widget=pane)
         tabs.setTabToolTip(tabs.indexOf(pane), item.display_path())
 
-    def show_menu(self, position):
+    def show_menu(
+        self,
+        position: QPoint,
+    ) -> None:
         """
         Use the clicked item, including empty space for root-level creation.
 
@@ -290,7 +335,10 @@ class ProjectTreeView(QTreeView):
         menu.exec(self.viewport().mapToGlobal(position))
         menu.deleteLater()
 
-    def delete_item(self, item):
+    def delete_item(
+        self,
+        item: ProjectItem,
+    ) -> None:
         """
         Confirm deletion and protect nonempty folders and saved work.
 

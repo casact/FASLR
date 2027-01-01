@@ -1,5 +1,7 @@
 """Data import screenshots."""
 
+from PyQt6.QtGui import QPixmap
+
 from docs.screenshots import fixtures
 from docs.screenshots.scenes import screenshot
 from docs.screenshots.window import capture
@@ -7,7 +9,7 @@ from faslr.__main__ import MainWindow
 
 
 @screenshot("data/empty-views")
-def empty_views(window: MainWindow):
+def empty_views(window: MainWindow) -> QPixmap:
     """
     Show a segment with no saved data.
 
@@ -26,7 +28,7 @@ def empty_views(window: MainWindow):
 
 
 @screenshot("data/import-wizard")
-def import_wizard(window: MainWindow):
+def import_wizard(window: MainWindow) -> QPixmap:
     """
     Show the import wizard before choosing a file.
 
@@ -44,7 +46,7 @@ def import_wizard(window: MainWindow):
 
 
 @screenshot("data/mapped-import")
-def mapped_import(window: MainWindow):
+def mapped_import(window: MainWindow) -> QPixmap:
     """
     Show the selected CSV columns.
 
@@ -62,7 +64,7 @@ def mapped_import(window: MainWindow):
 
 
 @screenshot("data/saved-views")
-def saved_views(window: MainWindow):
+def saved_views(window: MainWindow) -> QPixmap:
     """
     Show the saved Auto BI view.
 
@@ -81,7 +83,7 @@ def saved_views(window: MainWindow):
 
 
 @screenshot("data/imported-triangle")
-def imported_triangle(window: MainWindow):
+def imported_triangle(window: MainWindow) -> QPixmap:
     """
     Open the saved triangle from its data view.
 
