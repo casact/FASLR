@@ -32,19 +32,19 @@ class ProjectModel(QStandardItemModel):
         super().__init__()
         self.setHorizontalHeaderLabels(["Projects"])
         self.project_root = self.invisibleRootItem()
-        self.store = None
+        self.manager = None
         self.items = {}
 
-    def load(self, store):
+    def load(self, manager):
         """
         Build the tree without assuming a parent precedes its children.
 
         Parameters
         ----------
-        store : ProjectStore
+        manager : ProjectManager
             Database supplying the folders and segments for this model.
         """
-        folders, segments = store.contents()
+        folders, segments = manager.contents()
         items = {None: self.project_root}
         for folder in folders:
             item = ProjectItem(folder.name, "folder", set_bold=True)
@@ -56,7 +56,7 @@ class ProjectModel(QStandardItemModel):
             items[folder.folder_id] = item
 
         self.removeRows(0, self.rowCount())
-        self.store = store
+        self.manager = manager
         for folder in folders:
             items[folder.parent_id].appendRow(items[folder.folder_id])
         for segment in segments:
@@ -165,11 +165,11 @@ class ProjectDialog(QDialog):
 
     def save(self):
         """Refresh the explorer only after the database accepts the change."""
-        if not self.main_window or not self.main_window.project_model.store:
+        if not self.main_window or not self.main_window.project_model.manager:
             return
-        store = self.main_window.project_model.store
+        manager = self.main_window.project_model.manager
         try:
-            key = store.save(
+            key = manager.save(
                 self.kind,
                 self.name_edit.text(),
                 self.folder_combo.currentData(),
@@ -211,7 +211,7 @@ class ProjectTreeView(QTreeView):
             Folder ID or segment UUID to reselect after reloading the tree.
         """
         model = self.model()
-        model.load(model.store)
+        model.load(model.manager)
         self.expandAll()
         if selected is None:
             return
@@ -258,7 +258,7 @@ class ProjectTreeView(QTreeView):
         position : QPoint
             Click position in viewport coordinates.
         """
-        if not self.model().store:
+        if not self.model().manager:
             return
         index = self.indexAt(position)
         self.setCurrentIndex(index)
@@ -320,7 +320,7 @@ class ProjectTreeView(QTreeView):
         ):
             return
         try:
-            self.model().store.delete(item.segment_level, key)
+            self.model().manager.delete(item.segment_level, key)
         except (ValueError, SQLAlchemyError) as error:
             QMessageBox.warning(self, "Cannot delete", str(error))
             return

@@ -25,7 +25,7 @@ from faslr.constants import (
     DEFAULT_DIALOG_PATH,
     QT_FILEPATH_OPTION,
 )
-from faslr.hierarchy import ProjectStore
+from faslr.hierarchy import ProjectManager
 
 if TYPE_CHECKING:  # pragma: no cover
     from faslr.__main__ import MainWindow
@@ -123,7 +123,7 @@ class ConnectionDialog(QDialog):
         if filename:
             if os.path.isfile(filename):
                 os.remove(filename)
-            ProjectStore(filename, create=True).engine.dispose()
+            ProjectManager(filename, create=True).engine.dispose()
         return filename
 
     def reject(self) -> None:
@@ -157,10 +157,10 @@ def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
     main_window : MainWindow
         Window whose explorer and tabs should reflect the new connection.
     """
-    store = ProjectStore(db_filename)
+    manager = ProjectManager(db_filename)
     model = main_window.project_model
-    previous = model.store
-    model.load(store)
+    previous = model.manager
+    model.load(manager)
     if previous:
         previous.engine.dispose()
         tabs = main_window.analysis_pane
