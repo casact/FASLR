@@ -33,10 +33,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 class ConnectionDialog(QDialog):
-    """
-    Dialog box for connecting to a backend database. Can choose to either create a new one or
-    connect to an existing one.
-    """
+    """A dialog for creating or opening a database."""
 
     def __init__(
         self,
@@ -79,8 +76,12 @@ class ConnectionDialog(QDialog):
 
     def make_connection(self, menu_bar: MainMenuBar) -> None:
         """
-        Depending on what the user selects, triggers function to either connect to an existing database
-        or to a new one.
+        Create or open the database selected in the dialog.
+
+        Parameters
+        ----------
+        menu_bar : MainMenuBar
+            Menu bar of the window requesting the connection.
         """
         try:
             if self.new_connection.isChecked():
@@ -126,16 +127,19 @@ class ConnectionDialog(QDialog):
         return filename
 
     def reject(self) -> None:
-        """
-        Closes the connection dialog box if the user presses cancel.
-        """
+        """Close the connection dialog when the user cancels."""
         logging.info("User pressed cancel on connection window.")
 
         self.close()
 
     def closeEvent(self, event: QEvent) -> None:
         """
-        Closes the connection dialog box.
+        Close the connection dialog.
+
+        Parameters
+        ----------
+        event : QEvent
+            Close event sent to the window.
         """
         logging.info("Connection window closed.")
 
@@ -187,7 +191,22 @@ class FaslrConnection:
 
 def connect_db(db_path: str) -> (Session, Connection):
     """
-    Connects the db. Shortens amount of code required to do so.
+    Open a SQLite database for use with SQLAlchemy.
+
+    Parameters
+    ----------
+    db_path : str
+        Path to the SQLite database.
+
+    Returns
+    -------
+    tuple[Session, Connection]
+        SQLAlchemy session and open connection to the database.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the database file does not exist.
     """
     print(db_path)
     if not os.path.isfile(db_path):

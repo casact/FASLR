@@ -29,8 +29,8 @@ NumPy-style docstrings
 Use **NumPy style** for Python docstrings throughout FASLR, including
 tests and fixtures. Start each function or method with a short sentence
 that describes what it does. For multiline docstrings, put the opening
-``"""`` on its own line and start the summary on the next line.
-Keep one-line docstrings inline.
+``"""`` on its own line and start the summary on the next line. Ruff
+checks this layout with rule ``D213``. Keep one-line docstrings inline.
 Leave a blank line before each section and
 underline its heading with hyphens.
 

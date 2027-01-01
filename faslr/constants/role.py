@@ -1,6 +1,4 @@
-"""
-Custom Qt roles. Not all capitalized to match CamelCase of Qt objects
-"""
+"""Custom item roles following Qt naming conventions."""
 
 from PyQt6.QtCore import Qt
 

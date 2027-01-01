@@ -34,8 +34,12 @@ sample_db_path = DEFAULT_DIALOG_PATH + "/sample.db"
 @pytest.fixture()
 def new_db() -> str:
     """
-    Setup and teardown for newly created database/
-    :return: str
+    Reserve a database filename and clean up the file after the test.
+
+    Yields
+    ------
+    str
+        Filename reserved for the new database.
     """
     db_name = "unittest.db"
     yield db_name
@@ -48,10 +52,13 @@ def new_db() -> str:
 @pytest.fixture()
 def override_db() -> str:
     """
-    Setup and teardown for newly created database when filename already exists.
-    :return: str
-    """
+    Create a file for the database overwrite test and clean it up afterward.
 
+    Yields
+    ------
+    str
+        Name of the file created for the overwrite test.
+    """
     db_name = "unittest.db"
     db_path = DEFAULT_DIALOG_PATH + "/" + db_name
 
@@ -65,18 +72,18 @@ def override_db() -> str:
 
 def test_connection_dialog_existing(qtbot: QtBot, setup_config: str) -> None:
     """
-    Test whether the connection dialog can initiate a connection to an existing database. In this case,
-    the sample database.
+    Check that the connection dialog opens the sample database.
 
-    :param qtbot: The QtBot fixture.
-    :return: None
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    setup_config : pathlib.Path
+        Temporary application configuration file.
     """
 
     def handle_dialog() -> None:
-        """
-        Simulate keystrokes to type in the database name and press enter.
-        :return: None
-        """
+        """Simulate keystrokes to type in the database name and press enter."""
         keyboard = Controller()
 
         dialog = QApplication.activeModalWidget()
@@ -107,10 +114,15 @@ def test_connection_dialog_new(qtbot: QtBot, new_db: str, setup_config: str) -> 
     """
     Test whether the connection dialog can create a new database and connect to it.
 
-    :param qtbot: The QtBot fixture.
-    :return: None
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    new_db : str
+        Filename for the new test database.
+    setup_config : pathlib.Path
+        Temporary application configuration file.
     """
-
     db_name = new_db
 
     def handle_dialog():
@@ -141,20 +153,21 @@ def test_connection_dialog_replace(
     qtbot: QtBot, override_db: pytest.fixture(), setup_config: str
 ) -> None:
     """
-    Test the scenario when you decide to create a new database, but when replacing a file that already exists.
+    Test replacing an existing database through the connection dialog.
 
-    :param qtbot: The QtBot fixture.
-    :return: None
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    override_db : pytest.fixture()
+        Name of the existing file to replace.
+    setup_config : pathlib.Path
+        Temporary application configuration file.
     """
-
     db_name = override_db
 
     def handle_override() -> None:
-        """
-        This simulates the keystrokes needed to handle the popup asking if you want to replace an
-        existing file.
-        :return: None
-        """
+        """Simulate keystrokes to confirm replacing the existing file."""
         keyboard = Controller()
 
         dialog_override = QApplication.activeModalWidget()
@@ -197,10 +210,13 @@ def test_connection_dialog_cancel(qtbot: QtBot, setup_config: str) -> None:
     """
     Test whether pressing cancel on the connection dialog exits it.
 
-    :param qtbot: The QtBot fixture.
-    :return: None
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    setup_config : pathlib.Path
+        Temporary application configuration file.
     """
-
     connection_dialog = ConnectionDialog()
     qtbot.addWidget(connection_dialog)
 
@@ -208,12 +224,7 @@ def test_connection_dialog_cancel(qtbot: QtBot, setup_config: str) -> None:
 
 
 def test_faslr_connection() -> None:
-    """
-    Test the initialization of the FaslrConnection class and its attributes.
-
-    :return: None
-    """
-
+    """Test the initialization of the FaslrConnection class and its attributes."""
     faslr_connection = FaslrConnection(db_path=sample_db_path)
 
     assert isinstance(faslr_connection.engine, Engine)
@@ -229,12 +240,7 @@ def test_faslr_connection() -> None:
 
 
 def test_connect_db() -> None:
-    """
-    Test function to connect to a database.
-
-    :return: None
-    """
-
+    """Test function to connect to a database."""
     session_test, connection_test = connect_db(sample_db_path)
 
     assert isinstance(session_test, Session)

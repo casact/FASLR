@@ -11,24 +11,22 @@ def qss_column_tab(
     margin_top: str,
 ) -> str:
     """
-    Styles the column tab of the AnalysisPane. ColumnTab is the tab containing column information, with column
-    referring to a Triangle column in Chainladder.
+    Build the stylesheet for a triangle column tab.
 
     Parameters
     ----------
-    scheme: Qt.ColorScheme
+    scheme : Qt.ColorScheme
         The current color scheme (Light, Dark, Unknown).
-    bottom_border_width: str
+    bottom_border_width : str
         The bottom border width of the tab, in pixels.
-    margin_top: str
+    margin_top : str
         Top margin adjustment for when there's only one column tab open.
 
     Returns
     -------
-    The QSS string used to style the ColumnTab.
-
+    str
+        Qt stylesheet for the column tab.
     """
-
     light_unselected = "rgb(230, 230, 230)"
     dark_unselected = "rgb(50, 50, 50)"
 
@@ -144,21 +142,16 @@ def qss_analysis_tab_palette(
     scheme: Qt.ColorScheme, palette: QPalette, role: QPalette.ColorRole
 ) -> None:
     """
-    Adjusts the color surrounding the TriangleView but within the top-level tabs of the AnalysisTab.
+    Set the analysis tab background surrounding the triangle view.
 
     Parameters
     ----------
-    scheme: Qt.ColorScheme
+    scheme : Qt.ColorScheme
         The color scheme, light or dark mode.
-    palette: QPalette
+    palette : QPalette
         The palette of the AnalysisTab.
-    role: QPalette.ColorRole
+    role : QPalette.ColorRole
         The backgroundRole of the AnalysisTab.
-
-    Returns
-    -------
-    None
-
     """
     if scheme == Qt.ColorScheme.Dark:
         palette.setColor(role, QColor.fromRgb(42, 42, 42))

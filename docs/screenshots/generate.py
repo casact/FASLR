@@ -15,12 +15,19 @@ OUTPUT = DOCS / "_generated"
 
 
 def prepare(work: Path) -> dict[str, str]:
-    """Keep user databases, startup connections, fonts and caches out of captures.
+    """
+    Keep user databases, startup connections, fonts and caches out of captures.
 
-    :param work: Temporary workspace to create for one theme.
-    :return: Environment variables for running Qt offscreen with the isolated
-        application files and font settings.
-    :rtype: dict[str, str]
+    Parameters
+    ----------
+    work : Path
+        Temporary workspace to create for one theme.
+
+    Returns
+    -------
+    dict[str, str]
+        Environment variables for running Qt offscreen with the isolated application
+        files and font settings.
     """
     # An editable install reads faslr.ini from the source tree on import.
     # Copy only application sources and assets, before importing any FASLR module.
@@ -55,19 +62,24 @@ def prepare(work: Path) -> dict[str, str]:
 
 
 def generate(selected: str = "") -> None:
-    """Generate light and dark screenshots for the FASLR documentation.
+    """
+    Generate light and dark screenshots for the FASLR documentation.
 
     Render each scene in both themes and verify that the two PNGs exist
     and differ before saving them in ``docs/_generated/screenshots/``.
 
-    :param selected: A scene name such as ``analysis/heatmap`` to update only
-        that screenshot pair. An empty string renders all scenes and removes
-        obsolete screenshots.
-    :rtype: None
-    :raises RuntimeError: If rendering fails, a theme is missing, or a pair of images is
-        identical.
-    :raises subprocess.TimeoutExpired: If rendering one theme takes longer than 180
-        seconds.
+    Parameters
+    ----------
+    selected : str, optional
+        A scene name such as ``analysis/heatmap`` to update only that screenshot pair.
+        An empty string renders all scenes and removes obsolete screenshots.
+
+    Raises
+    ------
+    RuntimeError
+        If rendering fails, a theme is missing, or a pair of images is identical.
+    subprocess.TimeoutExpired
+        If rendering one theme takes longer than 180 seconds.
     """
     with TemporaryDirectory(prefix="faslr-docs-") as directory:
         work = Path(directory)
