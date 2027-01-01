@@ -82,7 +82,7 @@ faslr = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["falsr/tests"]
+testpaths = ["faslr/tests"]
 
 [tool.ruff]
 target-version = "py314"

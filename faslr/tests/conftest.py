@@ -1,46 +1,68 @@
-import os
-import shutil
+"""Provide private copies of FASLR configuration and sample data for each test."""
+
+from collections.abc import Iterator
 from pathlib import Path
+from shutil import copyfile
 
 import pytest
 
 from faslr.constants import (
     CONFIG_TEMPLATES_PATH,
-    DEFAULT_DIALOG_PATH,
+    SAMPLE_DB_DEFAULT_PATH,
 )
 
 
 @pytest.fixture()
-def setup_config(tmp_path: Path) -> str:
+def setup_config(tmp_path: Path) -> Iterator[Path]:
     """
-    Use a temporary config file for the test.
-    :return: str
+    Copy the configuration template and remove the copy after the test.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Directory reserved for this test by pytest.
+
+    Yields
+    ------
+    Path
+        Writable copy of the configuration template.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the configuration template is missing.
     """
-
-    if os.path.isfile(CONFIG_TEMPLATES_PATH):
-        dest_path = tmp_path / "faslr_test.ini"
-        shutil.copy(CONFIG_TEMPLATES_PATH, dest_path)
-    else:
-        raise FileNotFoundError("CONFIG_PATH does not point to a valid config file.")
-
-    yield dest_path
-
-    # Teardown - delete test config file
-
-    if os.path.isfile(dest_path):
-        os.remove(dest_path)
+    config = tmp_path / "faslr_test.ini"
+    copyfile(CONFIG_TEMPLATES_PATH, config)
+    try:
+        yield config
+    finally:
+        config.unlink(missing_ok=True)
 
 
 @pytest.fixture()
-def sample_db() -> str:
+def sample_db(tmp_path: Path) -> Iterator[str]:
     """
-    Make a copy of the sample db, so we do not alter the original.
-    The tests will use this copy as the backend db.
-    :return: The path to the copy of the sample db.
-    """
-    db_filename = DEFAULT_DIALOG_PATH + "/sample.db"
-    test_db_filename = DEFAULT_DIALOG_PATH + "/sample_test.db"
-    shutil.copy(db_filename, test_db_filename)
-    yield test_db_filename
+    Copy the sample database and remove the copy after the test.
 
-    os.remove(test_db_filename)
+    Parameters
+    ----------
+    tmp_path : Path
+        Directory reserved for this test by pytest.
+
+    Yields
+    ------
+    str
+        Path to a private SQLite database that the test can modify.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the sample database has not been generated.
+    """
+    database = tmp_path / "sample_test.db"
+    copyfile(SAMPLE_DB_DEFAULT_PATH, database)
+    try:
+        yield str(database)
+    finally:
+        database.unlink(missing_ok=True)
