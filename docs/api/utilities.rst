@@ -4,7 +4,25 @@ Shared utilities
 Data preparation
 ----------------
 
+Use ``subset_dict`` to put index metadata in display order. For example,
+select the name and ID while leaving out the description.
+
+.. code-block:: python
+
+   from faslr.utilities import subset_dict
+
+   metadata = {"ID": 42, "Name": "Premium trend", "Description": "Annual change"}
+   columns = [
+       "Name",
+       "ID",
+   ]
+   assert list(subset_dict(metadata, columns)) == columns
+
 .. autofunction:: faslr.utilities.collections.subset_dict
+
+The development table uses ``df_set_false`` to track excluded link ratios.
+A missing observation starts with the same exclusion flag as an observed
+value. The original triangle still distinguishes missing values from zeros.
 
 .. autofunction:: faslr.utilities.dataframe.df_set_false
 

@@ -1,44 +1,34 @@
+"""Check dictionary selection for index metadata."""
+
+import pytest
+
 from faslr.utilities import subset_dict
 
-input_dict = {
-    "a": [
-        1,
-        2,
-        3,
-    ],
-    "b": [
-        4,
-        5,
-        6,
-    ],
-    "c": [
-        7,
-        9,
-        9,
-    ],
-}
 
-dict_expectation = {
-    "a": [
-        1,
-        2,
-        3,
-    ],
-    "b": [
-        4,
-        5,
-        6,
-    ],
-}
-
-
-def test_subset_dict():
-    dict_test = subset_dict(
-        input_dict=input_dict,
+def test_subset_dict() -> None:
+    """Check key order, repeated keys, empty selections and missing keys."""
+    metadata = {
+        "ID": 42,
+        "Name": "Premium trend",
+        "Description": "Annual change",
+    }
+    selected = subset_dict(
+        input_dict=metadata,
         keys=[
-            "a",
-            "b",
+            "Name",
+            "ID",
+            "Name",
         ],
     )
 
-    assert dict_test == dict_expectation
+    assert list(selected.items()) == [
+        ("Name", "Premium trend"),
+        ("ID", 42),
+    ]
+    selected["Name"] = "Revised trend"
+    assert metadata["Name"] == "Premium trend"
+    assert subset_dict(metadata, []) == {}
+
+    with pytest.raises(KeyError) as error:
+        subset_dict(metadata, ["Missing"])
+    assert error.value.args == ("Missing",)

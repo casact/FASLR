@@ -1,23 +1,22 @@
-"""
-Contains commonly-used DataFrame-related routines.
-"""
+"""Build Boolean exclusion masks for triangle and factor tables."""
 
-from __future__ import annotations
-
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from pandas import DataFrame
+from pandas import DataFrame
 
 
 def df_set_false(df: DataFrame) -> DataFrame:
     """
-    Sets an entire DataFrame to False. Used in situations where we want a triangle of booleans where
-    we first make a copy of another DataFrame full of data (like paid loss) in order to preserve parts of its metadata
-    (accident years, development periods, etc.).
+    Create an all-False exclusion mask with the source table's axes.
+
+    Parameters
+    ----------
+    df : DataFrame
+        Table whose row and column labels define the mask.
+
+    Returns
+    -------
+    DataFrame
+        New Boolean table with the same shape, labels and axis names as
+        the source. Every cell starts as False, including cells where the
+        source has missing values. The source table remains unchanged.
     """
-
-    df = df.astype(bool)
-    df.loc[:] = False
-
-    return df
+    return DataFrame(False, index=df.index.copy(), columns=df.columns.copy())
