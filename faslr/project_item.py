@@ -6,7 +6,7 @@ from PyQt6.QtGui import (
     QStandardItem,
 )
 
-from faslr.hierarchy import ItemKind
+from faslr.manager import ItemKind
 from faslr.style.project import (
     DEFAULT_PROJECT_FONT,
     PROJECT_ITEM_TEXT_DARK,

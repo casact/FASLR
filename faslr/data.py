@@ -53,7 +53,7 @@ from faslr.constants import (
     QT_FILEPATH_OPTION,
     SAMPLE_DIALOG_PATH,
 )
-from faslr.hierarchy import ProjectManager
+from faslr.manager import ProjectManager
 from faslr.schema import (
     ProjectViewData,
     ProjectViewTable,
