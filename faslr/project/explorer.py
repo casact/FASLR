@@ -50,7 +50,7 @@ class ProjectModel(QStandardItemModel):
         self.setHorizontalHeaderLabels(["Projects"])
         self.project_root = self.invisibleRootItem()
         self.manager: ProjectManager | None = None
-        self.items = {}
+        self.items: dict[int | str, ProjectItem] = {}
 
     def load(
         self,
@@ -65,24 +65,27 @@ class ProjectModel(QStandardItemModel):
             Database supplying the folders and segments for this model.
         """
         folders, segments = manager.contents()
-        items = {None: self.project_root}
+        items: dict[int | str, ProjectItem] = {}
+        root = self.project_root
+        style = QApplication.style()
+        assert root is not None and style is not None
         for folder in folders:
             item = ProjectItem(folder.name, "folder", set_bold=True)
             item.setToolTip(folder.name)
-            item.setIcon(
-                QApplication.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon)
-            )
+            item.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_DirIcon))
             item.setData(folder.folder_id)
             items[folder.folder_id] = item
 
         self.removeRows(0, self.rowCount())
         self.manager = manager
         for folder in folders:
-            items[folder.parent_id].appendRow(items[folder.folder_id])
+            parent = root if folder.parent_id is None else items[folder.parent_id]
+            parent.appendRow(items[folder.folder_id])
         for segment in segments:
             item = ProjectItem(segment.name, "segment")
             item.setData(segment.segment_id)
-            items[segment.folder_id].appendRow(item)
+            parent = root if segment.folder_id is None else items[segment.folder_id]
+            parent.appendRow(item)
             item.setToolTip(f"{item.display_path()}\n{segment.segment_id}")
             items[segment.segment_id] = item
         self.items = items
@@ -126,12 +129,15 @@ class ProjectModel(QStandardItemModel):
             """
             for row in range(parent.rowCount()):
                 child = parent.child(row)
-                if child.segment_level == "folder" and child is not exclude:
+                if not isinstance(child, ProjectItem) or child is exclude:
+                    continue
+                if child.segment_level == "folder":
                     label = path + child.text()
                     yield label, child.data()
                     yield from visit(child, label + " / ")
 
-        yield from visit(self.project_root, "")
+        if self.project_root is not None:
+            yield from visit(self.project_root, "")
 
 
 class ProjectDialog(QDialog):
@@ -164,7 +170,8 @@ class ProjectDialog(QDialog):
         self.kind = kind
         self.item_id = item.data() if item else None
         if item:
-            folder_id = item.parent().data() if item.parent() else None
+            folder = item.parent()
+            folder_id = folder.data() if folder else None
         self.setWindowTitle(("Edit " if item else "New ") + kind.title())
         self.name_edit = QLineEdit(item.text() if item else "")
         self.folder_combo = QComboBox()
@@ -179,6 +186,8 @@ class ProjectDialog(QDialog):
         self.cancel_button = QDialogButtonBox.StandardButton.Cancel
         self.button_box = QDialogButtonBox(self.ok_button | self.cancel_button)
         submit = self.button_box.button(self.ok_button)
+        assert submit is not None
+        self.submit_button = submit
         submit.setText("Save" if item else "Create")
         submit.setEnabled(bool(self.name_edit.text().strip()))
         self.name_edit.textChanged.connect(
@@ -250,12 +259,16 @@ class ProjectTreeView(QTreeView):
             Folder ID or segment UUID to reselect after reloading the tree.
         """
         model = self.model()
+        if not isinstance(model, ProjectModel) or model.manager is None:
+            return
         model.load(model.manager)
         self.expandAll()
         if selected is None:
             return
         item = model.items[selected]
         self.setCurrentIndex(item.index())
+        if self.main_window is None:
+            return
         tabs = self.main_window.analysis_pane
         for i in range(tabs.count()):
             widget = tabs.widget(i)
@@ -276,8 +289,11 @@ class ProjectTreeView(QTreeView):
         index : QModelIndex
             Explorer row to open. Invalid indexes and folders are ignored.
         """
-        item = self.model().itemFromIndex(index)
-        if item is None or item.segment_level != "segment":
+        model = self.model()
+        if not isinstance(model, ProjectModel) or self.main_window is None:
+            return
+        item = model.itemFromIndex(index)
+        if not isinstance(item, ProjectItem) or item.segment_level != "segment":
             return
         tabs = self.main_window.analysis_pane
         for i in range(tabs.count()):
@@ -303,11 +319,14 @@ class ProjectTreeView(QTreeView):
         position : QPoint
             Click position in viewport coordinates.
         """
-        if not self.model().manager:
+        model = self.model()
+        if not isinstance(model, ProjectModel) or model.manager is None:
             return
         index = self.indexAt(position)
         self.setCurrentIndex(index)
-        item = self.model().itemFromIndex(index)
+        item = model.itemFromIndex(index)
+        if item is not None and not isinstance(item, ProjectItem):
+            return
         menu = QMenu(self)
         if item and item.segment_level == "segment":
             menu.addAction("Open", lambda: self.open_segment(index))
@@ -332,7 +351,9 @@ class ProjectTreeView(QTreeView):
                 ).exec(),
             )
             menu.addAction("Delete…", lambda: self.delete_item(item))
-        menu.exec(self.viewport().mapToGlobal(position))
+        viewport = self.viewport()
+        assert viewport is not None
+        menu.exec(viewport.mapToGlobal(position))
         menu.deleteLater()
 
     def delete_item(
@@ -347,6 +368,13 @@ class ProjectTreeView(QTreeView):
         item : ProjectItem
             Folder or segment selected for removal.
         """
+        model = self.model()
+        if (
+            not isinstance(model, ProjectModel)
+            or model.manager is None
+            or self.main_window is None
+        ):
+            return
         key = item.data()
         tabs = self.main_window.analysis_pane
         if any(
@@ -368,7 +396,7 @@ class ProjectTreeView(QTreeView):
         ):
             return
         try:
-            self.model().manager.delete(item.segment_level, key)
+            model.manager.delete(item.segment_level, key)
         except (ValueError, SQLAlchemyError) as error:
             QMessageBox.warning(self, "Cannot delete", str(error))
             return

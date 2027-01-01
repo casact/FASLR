@@ -18,7 +18,9 @@ from sqlalchemy.orm import Session
 import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import populate_project_tree
+from faslr.data import DataPane
 from faslr.project import ProjectDialog
+from faslr.project.item import ProjectItem
 from faslr.project.manager import (
     ItemKind,
     ProjectManager,
@@ -85,7 +87,7 @@ def submit(
     """
     dialog = ProjectDialog(window, kind=kind, folder_id=folder_id)
     dialog.name_edit.setText(name)
-    dialog.button_box.button(dialog.ok_button).click()
+    dialog.submit_button.click()
     assert dialog.result() == dialog.DialogCode.Accepted
     return window.project_pane.currentIndex()
 
@@ -101,16 +103,19 @@ def test_name_only(window: MainWindow) -> None:
     """
     dialog = ProjectDialog(window)
     dialog.name_edit.setText("   ")
-    assert not dialog.button_box.button(dialog.ok_button).isEnabled()
+    assert not dialog.submit_button.isEnabled()
     dialog.reject()
     assert window.project_model.rowCount() == 0
     index = submit(window, "  Auto BI  ")
     assert index.data() == "Auto BI"
+    assert window.db is not None
     folders, segments = ProjectManager(window.db).contents()
     assert not folders
     assert len(segments) == 1
     assert segments[0].folder_id is None
-    assert segments[0].segment_id == window.project_model.item(0).data()
+    item = window.project_model.item(0)
+    assert isinstance(item, ProjectItem)
+    assert segments[0].segment_id == item.data()
 
 
 def test_move_and_reopen(window: MainWindow) -> None:
@@ -126,36 +131,55 @@ def test_move_and_reopen(window: MainWindow) -> None:
     tree = window.project_pane
     tabs = window.analysis_pane
     index = submit(window, "Auto")
-    key = model.itemFromIndex(index).data()
+    auto = model.itemFromIndex(index)
+    assert isinstance(auto, ProjectItem)
+    key = auto.data()
     tree.activated.emit(index)
     data = tabs.currentWidget()
+    assert isinstance(data, DataPane)
     assert data.project_id == key
     parent = submit(window, "West", kind="folder")
-    parent_id = model.itemFromIndex(parent).data()
+    west = model.itemFromIndex(parent)
+    assert isinstance(west, ProjectItem)
+    parent_id = west.data()
     child = submit(window, "Auto", kind="folder", folder_id=parent_id)
-    child_id = model.itemFromIndex(child).data()
-    editor = ProjectDialog(window, kind="folder", item=model.item(0))
+    child_item = model.itemFromIndex(child)
+    assert isinstance(child_item, ProjectItem)
+    child_id = child_item.data()
+    west = model.item(0)
+    assert isinstance(west, ProjectItem)
+    editor = ProjectDialog(window, kind="folder", item=west)
     assert editor.folder_combo.count() == 1
     editor.reject()
 
-    dialog = ProjectDialog(window, item=model.item(1))
+    auto = model.item(1)
+    assert isinstance(auto, ProjectItem)
+    dialog = ProjectDialog(window, item=auto)
     assert dialog.folder_combo.itemText(2) == "West / Auto"
     dialog.folder_combo.setCurrentIndex(2)
     dialog.name_edit.setText("Liability")
     dialog.save()
     assert tabs.tabText(tabs.currentIndex()) == "Liability"
     assert tabs.tabToolTip(tabs.currentIndex()) == "West / Auto / Liability"
+    assert window.db is not None
     assert ProjectManager(window.db).contents()[1][0].folder_id == child_id
 
     populate_project_tree(window.db, window)
     assert tabs.indexOf(data) == -1
-    item = model.item(0).child(0).child(0)
+    west = model.item(0)
+    assert isinstance(west, ProjectItem)
+    child_item = west.child(0)
+    assert isinstance(child_item, ProjectItem)
+    item = child_item.child(0)
+    assert isinstance(item, ProjectItem)
     assert item.data() == key
     dialog = ProjectDialog(window, item=item)
     assert dialog.folder_combo.currentData() == child_id
     dialog.folder_combo.setCurrentIndex(0)
     dialog.save()
-    assert model.item(1).data() == key
+    moved = model.item(1)
+    assert isinstance(moved, ProjectItem)
+    assert moved.data() == key
     assert ProjectManager(window.db).contents()[1][0].folder_id is None
 
 
@@ -170,6 +194,8 @@ def test_views_are_isolated(window: MainWindow) -> None:
     """
     model = window.project_model
     manager = model.manager
+    assert manager is not None
+    assert window.db is not None
     first = manager.save("segment", "Auto")
     second = manager.save("segment", "Home")
     with Session(manager.engine) as session, session.begin():
@@ -185,9 +211,14 @@ def test_views_are_isolated(window: MainWindow) -> None:
     count = tabs.count()
     tree.activated.emit(model.index(0, 0))
     assert tabs.count() == count
-    for item, owner in ((model.item(0).child(0), first), (model.item(1), second)):
+    personal = model.item(0)
+    assert isinstance(personal, ProjectItem)
+    for item, owner in ((personal.child(0), first), (model.item(1), second)):
+        assert isinstance(item, ProjectItem)
         tree.activated.emit(item.index())
-        data = tabs.currentWidget().data_model
+        pane = tabs.currentWidget()
+        assert isinstance(pane, DataPane)
+        data = pane.data_model
         assert data.rowCount() == 1
         assert data.index(0, 2).data() == owner
         tree.activated.emit(item.index())
@@ -211,12 +242,14 @@ def test_delete(
     """
     index = submit(window, "Draft")
     item = window.project_model.itemFromIndex(index)
+    assert isinstance(item, ProjectItem)
     for answer in (QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes):
         monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: answer)
         window.project_pane.delete_item(item)
         assert window.project_model.rowCount() == int(
             answer == QMessageBox.StandardButton.No
         )
+    assert window.db is not None
     assert not ProjectManager(window.db).contents()[1]
 
 
@@ -233,6 +266,7 @@ def test_root_menu(window: MainWindow) -> None:
     def close_menu() -> None:
         """Verify the root creation actions and dismiss the popup menu."""
         menu = QApplication.activePopupWidget()
+        assert menu is not None
         assert [action.text() for action in menu.actions()] == [
             "New Segment",
             "New Folder",
@@ -266,7 +300,9 @@ def test_switch_database(
     bad.touch()
     with pytest.raises(ValueError):
         populate_project_tree(str(bad), window)
-    assert window.project_model.item(0).text() == "Auto"
+    item = window.project_model.item(0)
+    assert isinstance(item, ProjectItem)
+    assert item.text() == "Auto"
     assert tabs.count() == original + 1
     other = tmp_path / "other.db"
     ProjectManager(other, create=True).engine.dispose()
