@@ -12,7 +12,7 @@ navigation bar to switch between light and dark screenshots.
    .. grid-item-card:: Main Window
 
       .. screenshot:: project/main-window
-         :alt: Main window with the segment tree and a cumulative paid triangle
+         :alt: Main window with the project tree and a cumulative paid triangle
 
    .. grid-item-card:: Heatmap
 
