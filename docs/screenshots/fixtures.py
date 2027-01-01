@@ -34,7 +34,7 @@ def show_tool(window: MainWindow, tool: QWidget) -> None:
     tabs.setCurrentWidget(tool)
 
 
-def project_tree(window: MainWindow):
+def project_tree(window: MainWindow) -> int:
     """Populate a fresh database in the renderer's temporary workspace.
 
     :param window: Main window supplied by the scene renderer.

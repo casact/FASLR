@@ -1,7 +1,16 @@
 """SQLite storage for the project tree."""
 
+import sqlite3
+from collections.abc import (
+    Generator,
+    Sequence,
+)
 from contextlib import contextmanager
 from pathlib import Path
+from typing import (
+    Literal,
+    overload,
+)
 from uuid import uuid4
 
 from sqlalchemy import (
@@ -12,6 +21,7 @@ from sqlalchemy import (
     select,
 )
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import ConnectionPoolEntry
 
 from faslr.schema import (
     Base,
@@ -22,6 +32,8 @@ from faslr.schema import (
     SegmentTable,
 )
 
+type ItemKind = Literal["folder", "segment"]
+
 VERSION = 1
 CURRENT_TABLES = set(Base.metadata.tables)
 
@@ -29,7 +41,12 @@ CURRENT_TABLES = set(Base.metadata.tables)
 class ProjectManager:
     """Manage the hierarchy in one database, independent of the active tab."""
 
-    def __init__(self, filename, *, create=False):
+    def __init__(
+        self,
+        filename: str | Path,
+        *,
+        create: bool = False,
+    ) -> None:
         """
         Open a segment database or initialize an empty one.
 
@@ -73,7 +90,10 @@ class ProjectManager:
             conn.exec_driver_sql(f"PRAGMA user_version = {VERSION}")
 
     @staticmethod
-    def _enable_constraints(connection, _record):
+    def _enable_constraints(
+        connection: sqlite3.Connection,
+        _record: ConnectionPoolEntry,
+    ) -> None:
         """
         Enable SQLite foreign key checks for each new connection.
 
@@ -87,7 +107,7 @@ class ProjectManager:
         connection.execute("PRAGMA foreign_keys = ON")
 
     @contextmanager
-    def edit(self):
+    def edit(self) -> Generator[Session]:
         """
         Serialize hierarchy changes and roll back the entire edit on failure.
 
@@ -100,13 +120,13 @@ class ProjectManager:
             session.connection().exec_driver_sql("BEGIN IMMEDIATE")
             yield session
 
-    def contents(self):
+    def contents(self) -> tuple[Sequence[FolderTable], Sequence[SegmentTable]]:
         """
         Return folders and segments ordered by name for the explorer.
 
         Returns
         -------
-        tuple[list[FolderTable], list[SegmentTable]]
+        tuple[Sequence[FolderTable], Sequence[SegmentTable]]
             Folders followed by segments, each sorted by name.
         """
         with Session(self.engine) as session:
@@ -115,7 +135,31 @@ class ProjectManager:
                 session.scalars(select(SegmentTable).order_by(SegmentTable.name)).all(),
             )
 
-    def save(self, kind, name, parent_id=None, item_id=None):
+    @overload
+    def save(
+        self,
+        kind: Literal["folder"],
+        name: str,
+        parent_id: int | None = None,
+        item_id: int | None = None,
+    ) -> int: ...
+
+    @overload
+    def save(
+        self,
+        kind: Literal["segment"],
+        name: str,
+        parent_id: int | None = None,
+        item_id: str | None = None,
+    ) -> str: ...
+
+    def save(
+        self,
+        kind: ItemKind,
+        name: str,
+        parent_id: int | None = None,
+        item_id: int | str | None = None,
+    ) -> int | str:
         """
         Create or move and rename an item without replacing its identifier.
 
@@ -150,7 +194,7 @@ class ProjectManager:
                 raise ValueError("The destination folder no longer exists.")
             if item_id is None:
                 item = model()
-                if kind == "segment":
+                if isinstance(item, SegmentTable):
                     item.segment_id = str(uuid4())
                     session.add(ProjectTable(project_id=item.segment_id))
                     session.flush()
@@ -162,10 +206,10 @@ class ProjectManager:
             item.name = name
             setattr(item, parent, parent_id)
             session.flush()
-            return item.folder_id if kind == "folder" else item.segment_id
+            return item.folder_id if isinstance(item, FolderTable) else item.segment_id
 
     @staticmethod
-    def _fields(kind):
+    def _fields(kind: ItemKind) -> tuple[type[FolderTable] | type[SegmentTable], str]:
         """
         Return the row type and its optional folder reference.
 
@@ -190,7 +234,11 @@ class ProjectManager:
             return SegmentTable, "folder_id"
         raise ValueError("Unknown item type.")
 
-    def delete(self, kind, item_id):
+    def delete(
+        self,
+        kind: ItemKind,
+        item_id: int | str,
+    ) -> None:
         """
         Only remove empty folders or segments with no saved work.
 

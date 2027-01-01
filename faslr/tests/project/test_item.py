@@ -1,10 +1,11 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QApplication
 
 from faslr.project.item import ProjectItem
 
 
-def test_project_item(qapp) -> None:
+def test_project_item(qapp: QApplication) -> None:
     """
     Segments have an icon as soon as they enter the explorer.
 
@@ -19,7 +20,7 @@ def test_project_item(qapp) -> None:
     assert not project_item.icon().isNull()
 
 
-def test_segment_icon(qapp) -> None:
+def test_segment_icon(qapp: QApplication) -> None:
     """
     Keep the six cells in loss-triangle orientation through theme changes.
 

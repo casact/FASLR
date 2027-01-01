@@ -35,8 +35,8 @@ if TYPE_CHECKING:  # pragma no coverage
 class MainMenuBar(QMenuBar):
     def __init__(
         self,
-        parent: MainWindow = None,
-    ):
+        parent: MainWindow | None = None,
+    ) -> None:
         super().__init__(parent)
 
         self.parent = parent

@@ -40,8 +40,8 @@ class ConnectionDialog(QDialog):
 
     def __init__(
         self,
-        parent: MainMenuBar = None,
-    ):
+        parent: MainMenuBar | None = None,
+    ) -> None:
         super().__init__(parent)
         logging.info("Connection window initialized.")
 
@@ -77,7 +77,10 @@ class ConnectionDialog(QDialog):
 
         self.file_dialog = QFileDialog()
 
-    def make_connection(self, menu_bar: MainMenuBar) -> None:
+    def make_connection(
+        self,
+        menu_bar: MainMenuBar | None,
+    ) -> None:
         """
         Depending on what the user selects, triggers function to either connect to an existing database
         or to a new one.
@@ -142,7 +145,10 @@ class ConnectionDialog(QDialog):
         event.accept()  # let the window close
 
 
-def populate_project_tree(db_filename: str, main_window: MainWindow) -> None:
+def populate_project_tree(
+    db_filename: str,
+    main_window: MainWindow,
+) -> None:
     """
     Switch the explorer only after the database opens successfully.
 

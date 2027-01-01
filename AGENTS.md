@@ -1,5 +1,18 @@
 # FASLR agent guidelines
 
+## Type annotations
+
+Fully annotate every new or modified Python function and method, including
+constructors, nested helpers, tests and fixtures. Annotate every parameter
+except an implicit `self` or `cls`. Specify the return type, including
+`-> None` when there is no result. For generators and yielding fixtures,
+describe the yielded values with `Iterator[T]` or `Generator`.
+
+Use concrete types that match the implementation and docstring. Include
+`None` in the type when it is accepted. Avoid using `Any` merely to satisfy
+a checker. Put each parameter of a multi-parameter signature on its own
+line with a trailing comma.
+
 ## Code style
 
 When writing or editing a list with two or more elements, put each element

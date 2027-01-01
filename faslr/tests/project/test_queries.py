@@ -2,7 +2,7 @@ from faslr.project.manager import ProjectManager
 from faslr.project.queries import segment_views
 
 
-def test_segment_views(sample_db):
+def test_segment_views(sample_db: str) -> None:
     """
     A new segment cannot see the sample's Auto view.
 

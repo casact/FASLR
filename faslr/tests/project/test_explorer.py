@@ -1,7 +1,10 @@
 """Desktop workflows for flat segments, nested folders and data isolation."""
 
+from pathlib import Path
+
 import pytest
 from PyQt6.QtCore import (
+    QModelIndex,
     QPoint,
     QTimer,
 )
@@ -9,21 +12,25 @@ from PyQt6.QtWidgets import (
     QApplication,
     QMessageBox,
 )
+from pytestqt.qtbot import QtBot
 from sqlalchemy.orm import Session
 
 import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import populate_project_tree
 from faslr.project import ProjectDialog
-from faslr.project.manager import ProjectManager
+from faslr.project.manager import (
+    ItemKind,
+    ProjectManager,
+)
 from faslr.schema import ProjectViewTable
 
 
 @pytest.fixture()
 def window(
-    qtbot,
-    tmp_path,
-):
+    qtbot: QtBot,
+    tmp_path: Path,
+) -> MainWindow:
     """
     Open a blank database without touching the configured startup file.
 
@@ -50,7 +57,13 @@ def window(
     return main
 
 
-def submit(window, name, **options):
+def submit(
+    window: MainWindow,
+    name: str,
+    *,
+    kind: ItemKind = "segment",
+    folder_id: int | None = None,
+) -> QModelIndex:
     """
     Submit the project dialog and check that the change was accepted.
 
@@ -60,22 +73,24 @@ def submit(window, name, **options):
         Application window connected to a temporary project database.
     name : str
         Name to enter in the dialog.
-    **options : object
-        Keyword arguments passed to ProjectDialog, such as kind, item or folder_id.
+    kind : {"folder", "segment"}, optional
+        Type of item to create. Defaults to a segment.
+    folder_id : int or None, optional
+        Destination folder ID. Omit to create the item at the root.
 
     Returns
     -------
     QModelIndex
         Explorer index selected after the dialog saves the item.
     """
-    dialog = ProjectDialog(window, **options)
+    dialog = ProjectDialog(window, kind=kind, folder_id=folder_id)
     dialog.name_edit.setText(name)
     dialog.button_box.button(dialog.ok_button).click()
     assert dialog.result() == dialog.DialogCode.Accepted
     return window.project_pane.currentIndex()
 
 
-def test_name_only(window):
+def test_name_only(window: MainWindow) -> None:
     """
     Reject whitespace and persist an unfiled segment without any folders.
 
@@ -98,7 +113,7 @@ def test_name_only(window):
     assert segments[0].segment_id == window.project_model.item(0).data()
 
 
-def test_move_and_reopen(window):
+def test_move_and_reopen(window: MainWindow) -> None:
     """
     Move into nested folders and back without changing identity or tab ownership.
 
@@ -144,7 +159,7 @@ def test_move_and_reopen(window):
     assert ProjectManager(window.db).contents()[1][0].folder_id is None
 
 
-def test_views_are_isolated(window):
+def test_views_are_isolated(window: MainWindow) -> None:
     """
     Same-named imports stay separate through moves, refresh and reconnection.
 
@@ -180,7 +195,10 @@ def test_views_are_isolated(window):
     assert model.rowCount() == 2
 
 
-def test_delete(window, monkeypatch):
+def test_delete(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """
     Deletion requires confirmation and only removes the selected empty item.
 
@@ -202,7 +220,7 @@ def test_delete(window, monkeypatch):
     assert not ProjectManager(window.db).contents()[1]
 
 
-def test_root_menu(window):
+def test_root_menu(window: MainWindow) -> None:
     """
     Allow creation from empty space in a newly connected explorer.
 
@@ -212,7 +230,7 @@ def test_root_menu(window):
         Application window connected to a temporary project database.
     """
 
-    def close_menu():
+    def close_menu() -> None:
         """Verify the root creation actions and dismiss the popup menu."""
         menu = QApplication.activePopupWidget()
         assert [action.text() for action in menu.actions()] == [
@@ -225,7 +243,10 @@ def test_root_menu(window):
     window.project_pane.show_menu(QPoint(0, 0))
 
 
-def test_switch_database(window, tmp_path):
+def test_switch_database(
+    window: MainWindow,
+    tmp_path: Path,
+) -> None:
     """
     A failed connection keeps the current tree. A successful switch clears its tabs.
 

@@ -21,7 +21,10 @@ from faslr.schema import (
 
 
 @pytest.mark.parametrize("create", (False, True))
-def test_unsupported_database(tmp_path: Path, create: bool) -> None:
+def test_unsupported_database(
+    tmp_path: Path,
+    create: bool,
+) -> None:
     """
     Reject an incompatible file without changing its contents.
 
@@ -72,7 +75,7 @@ def test_segment_database(tmp_path: Path) -> None:
     reopened.engine.dispose()
 
 
-def test_folder_constraints(tmp_path):
+def test_folder_constraints(tmp_path: Path) -> None:
     """
     Reject cyclic moves, missing parents and deletion of nonempty folders.
 
@@ -106,7 +109,10 @@ def test_folder_constraints(tmp_path):
 
 
 @pytest.mark.parametrize("record", (IndexTable, ProjectViewTable))
-def test_protect_owned_data(tmp_path, record):
+def test_protect_owned_data(
+    tmp_path: Path,
+    record: type[IndexTable] | type[ProjectViewTable],
+) -> None:
     """
     A segment may not be removed while it owns an index or view.
 
