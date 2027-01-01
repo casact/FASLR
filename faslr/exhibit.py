@@ -1,6 +1,4 @@
-"""
-Model-view classes for displaying the results of reserve studies.
-"""
+"""Model-view classes for displaying the results of reserve studies."""
 
 from __future__ import annotations
 
@@ -75,11 +73,7 @@ column_alias = {
 
 
 class ExhibitModel(FAbstractTableModel):
-    """
-    The data model behind the exhibit. An exhibit organizes model results and allows the user to
-    compare the results between those models - and serves to assist the user in making selections. They
-    can also be used as the final reports for model results.
-    """
+    """An exhibit of model results for comparison, selection and reporting."""
 
     def __init__(self):
         super().__init__()
@@ -130,7 +124,19 @@ class ExhibitModel(FAbstractTableModel):
 
     def insertColumn(self, column: int, parent: QModelIndex = ...) -> bool:
         """
-        Adds a column to the model. This is triggered when the user adds a column to the ._data DataFrame.
+        Notify the view that a column was appended to the table.
+
+        Parameters
+        ----------
+        column : int
+            Column position supplied by Qt. The new column is appended.
+        parent : QModelIndex, optional
+            Parent item supplied by Qt for this flat table.
+
+        Returns
+        -------
+        bool
+            True after notifying the view of the new column.
         """
         idx = QModelIndex()
 
@@ -147,11 +153,22 @@ class ExhibitModel(FAbstractTableModel):
         self, index: QModelIndex, value: typing.Any = None, role: int = None
     ) -> bool:
         """
-        Governs manipulations to the underlying DataFrame. Responsible for adding, removing, and repositioning
-        columns in the DataFrame. This function then triggers the methods of this class to push those changes
-        to its model.
-        """
+        Apply a column operation to the exhibit data and notify the view.
 
+        Parameters
+        ----------
+        index : QModelIndex
+            Model index associated with the edit.
+        value : typing.Any, optional
+            Payload for the column operation selected by the role.
+        role : int, optional
+            Operation to perform on the exhibit columns.
+
+        Returns
+        -------
+        bool
+            True after the model processes the edit.
+        """
         # When role is AddColumnRole, value is sent as a 2-valued tuple, the first element is the name of the
         # column, and the second element is a list of the corresponding values.
         if role == AddColumnRole:
@@ -251,9 +268,7 @@ class ExhibitModel(FAbstractTableModel):
 
 
 class ExhibitView(GridTableView):
-    """
-    The view corresponding to ExhibitModel. Displays model results as a table.
-    """
+    """The view corresponding to ExhibitModel. Displays model results as a table."""
 
     def __init__(self, parent: ExhibitBuilder = None):
         super().__init__()
@@ -264,9 +279,15 @@ class ExhibitView(GridTableView):
         self, colname: str, data
     ) -> None:
         """
-        Inserts an additional column, provided the column is not a column group of multiple columns.
-        """
+        Insert a single exhibit column outside a column group.
 
+        Parameters
+        ----------
+        colname : str
+            Exhibit column label.
+        data : list
+            Column values in display order.
+        """
         column_count = self.model().columnCount()
 
         self.hheader.setSpan(
@@ -579,6 +600,11 @@ class ExhibitBuilder(QWidget):
     def __init__(self, triangles=None):
         """
         Dialog box used to create exhibits.
+
+        Parameters
+        ----------
+        triangles : list of Chainladder, optional
+            Fitted models supplying columns for the exhibit.
         """
         super().__init__()
 
@@ -922,10 +948,7 @@ class ModelTab(QWidget):
 
 
 class ExhibitInputListModel(QAbstractListModel):
-    """
-    Model for the list of settings that appears in the left-hand pane. Selecting an item should change the
-    corresponding layout in the right-hand pane.
-    """
+    """A list model for the exhibit input pane."""
 
     def __init__(self, input_columns=None):
         super().__init__()
@@ -1112,9 +1135,20 @@ def get_column_position(index: QModelIndex, exhibit_builder: ExhibitBuilder) -> 
 
 def fetch_column_data(colname: str, triangle: Chainladder) -> list:
     """
-    Extract data from fitted triangle as lists, to be combined into a data frame when used in a Qt model.
-    """
+    Extract column values from a fitted model for an exhibit.
 
+    Parameters
+    ----------
+    colname : str
+        Exhibit column label.
+    triangle : Chainladder
+        Fitted chain ladder model supplying the requested column.
+
+    Returns
+    -------
+    list
+        Values for the requested exhibit column.
+    """
     x = triangle.X_
 
     if colname == "Accident Year":
@@ -1164,9 +1198,18 @@ def find_column_position(
     ],
 ) -> int:
     """
-    Given an item from the output tree, returns the corresponding column position in the exhibit preview.
-    """
+    Locate a tree item in the exhibit's column order.
 
+    Parameters
+    ----------
+    item : ExhibitOutputTreeItem or QStandardItem
+        Exhibit tree item to inspect.
+
+    Returns
+    -------
+    int
+        Position of the item in the flattened exhibit.
+    """
     # Start with the row position in the tree.
     item_row = item.row()
     column_pos = item_row
@@ -1190,8 +1233,17 @@ def get_item_labels(
     ],
 ) -> list:
     """
-    Extracts the exhibit column labels given an item from the corresponding
-    exhibit output tree.
+    Extract exhibit column labels from an output tree item.
+
+    Parameters
+    ----------
+    item : ExhibitOutputTreeItem or QStandardItem
+        Exhibit tree item to inspect.
+
+    Returns
+    -------
+    list
+        Column labels in exhibit order.
     """
     labels = []
 

@@ -30,17 +30,23 @@ class ProjectStore:
     """Manage the hierarchy in one database, independent of the active tab."""
 
     def __init__(self, filename, *, create=False):
-        """Open a segment database or initialize an empty one.
+        """
+        Open a segment database or initialize an empty one.
 
-        :param filename: Path to the SQLite database.
-        :type filename: str or pathlib.Path
-        :param create: Allow a new or empty database to be initialized. Defaults to
-            false.
-        :type create: bool
-        :rtype: None
-        :raises FileNotFoundError: If the file is missing and creation is disabled.
-        :raises ValueError: If the schema is unsupported or incomplete, or if
-            the file is empty and creation is disabled.
+        Parameters
+        ----------
+        filename : str or pathlib.Path
+            Path to the SQLite database.
+        create : bool, optional
+            Allow a new or empty database to be initialized. Defaults to false.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the file is missing and creation is disabled.
+        ValueError
+            If the schema is unsupported or incomplete, or if the file is empty and
+            creation is disabled.
         """
         self.path = Path(filename).resolve()
         if not create and not self.path.is_file():
@@ -68,32 +74,40 @@ class ProjectStore:
 
     @staticmethod
     def _enable_constraints(connection, _record):
-        """Enable SQLite foreign key checks for each new connection.
+        """
+        Enable SQLite foreign key checks for each new connection.
 
-        :param connection: Driver connection opened by the engine.
-        :type connection: sqlite3.Connection
-        :param _record: Pool entry supplied by SQLAlchemy and unused by this listener.
-        :type _record: sqlalchemy.pool.ConnectionPoolEntry
-        :rtype: None
+        Parameters
+        ----------
+        connection : sqlite3.Connection
+            Driver connection opened by the engine.
+        _record : sqlalchemy.pool.ConnectionPoolEntry
+            Pool entry supplied by SQLAlchemy and unused by this listener.
         """
         connection.execute("PRAGMA foreign_keys = ON")
 
     @contextmanager
     def edit(self):
-        """Serialize hierarchy changes and roll back the entire edit on failure.
+        """
+        Serialize hierarchy changes and roll back the entire edit on failure.
 
-        :yields: Session holding a write transaction until the context exits.
-        :ytype: sqlalchemy.orm.Session
+        Yields
+        ------
+        sqlalchemy.orm.Session
+            Session holding a write transaction until the context exits.
         """
         with Session(self.engine) as session, session.begin():
             session.connection().exec_driver_sql("BEGIN IMMEDIATE")
             yield session
 
     def contents(self):
-        """Return folders and segments ordered by name for the explorer.
+        """
+        Return folders and segments ordered by name for the explorer.
 
-        :return: Folders followed by segments, each sorted by name.
-        :rtype: tuple[list[FolderTable], list[SegmentTable]]
+        Returns
+        -------
+        tuple[list[FolderTable], list[SegmentTable]]
+            Folders followed by segments, each sorted by name.
         """
         with Session(self.engine) as session:
             return (
@@ -102,20 +116,30 @@ class ProjectStore:
             )
 
     def save(self, kind, name, parent_id=None, item_id=None):
-        """Create or move and rename an item without replacing its identifier.
+        """
+        Create or move and rename an item without replacing its identifier.
 
-        :param kind: Item type, either ``folder`` or ``segment``.
-        :type kind: str
-        :param name: Item name. Leading and trailing whitespace is removed.
-        :type name: str
-        :param parent_id: Destination folder ID, or ``None`` for the top level.
-        :type parent_id: int or None
-        :param item_id: Existing item ID. Omit it to create a new item.
-        :type item_id: int, str or None
-        :return: Integer folder ID or segment UUID string.
-        :rtype: int or str
-        :raises ValueError: If the name is blank, the type is unknown, or the item or
-            destination no longer exists.
+        Parameters
+        ----------
+        kind : str
+            Item type, either ``folder`` or ``segment``.
+        name : str
+            Item name. Leading and trailing whitespace is removed.
+        parent_id : int or None, optional
+            Destination folder ID, or ``None`` for the top level.
+        item_id : int, str or None, optional
+            Existing item ID. Omit it to create a new item.
+
+        Returns
+        -------
+        int or str
+            Integer folder ID or segment UUID string.
+
+        Raises
+        ------
+        ValueError
+            If the name is blank, the type is unknown, or the item or destination no
+            longer exists.
         """
         name = name.strip()
         if not name:
@@ -142,13 +166,23 @@ class ProjectStore:
 
     @staticmethod
     def _fields(kind):
-        """Return the row type and its optional folder reference.
+        """
+        Return the row type and its optional folder reference.
 
-        :param kind: Item type, either ``folder`` or ``segment``.
-        :type kind: str
-        :return: Mapped table class and the attribute holding its parent folder ID.
-        :rtype: tuple[type[FolderTable] | type[SegmentTable], str]
-        :raises ValueError: If the item type is unknown.
+        Parameters
+        ----------
+        kind : str
+            Item type, either ``folder`` or ``segment``.
+
+        Returns
+        -------
+        tuple[type[FolderTable] | type[SegmentTable], str]
+            Mapped table class and the attribute holding its parent folder ID.
+
+        Raises
+        ------
+        ValueError
+            If the item type is unknown.
         """
         if kind == "folder":
             return FolderTable, "parent_id"
@@ -157,15 +191,21 @@ class ProjectStore:
         raise ValueError("Unknown item type.")
 
     def delete(self, kind, item_id):
-        """Only remove empty folders or segments with no saved work.
+        """
+        Only remove empty folders or segments with no saved work.
 
-        :param kind: Item type, either ``folder`` or ``segment``.
-        :type kind: str
-        :param item_id: Folder ID or segment UUID.
-        :type item_id: int or str
-        :rtype: None
-        :raises ValueError: If the type is unknown, the item is missing, the folder has
-            children or the segment owns a view or index.
+        Parameters
+        ----------
+        kind : str
+            Item type, either ``folder`` or ``segment``.
+        item_id : int or str
+            Folder ID or segment UUID.
+
+        Raises
+        ------
+        ValueError
+            If the type is unknown, the item is missing, the folder has children or the
+            segment owns a view or index.
         """
         model, _ = self._fields(kind)
         with self.edit() as session:

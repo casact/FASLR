@@ -1,6 +1,4 @@
-"""
-Contains commonly-used DataFrame-related routines.
-"""
+"""Contains commonly-used DataFrame-related routines."""
 
 from __future__ import annotations
 
@@ -12,11 +10,18 @@ if TYPE_CHECKING:
 
 def df_set_false(df: DataFrame) -> DataFrame:
     """
-    Sets an entire DataFrame to False. Used in situations where we want a triangle of booleans where
-    we first make a copy of another DataFrame full of data (like paid loss) in order to preserve parts of its metadata
-    (accident years, development periods, etc.).
-    """
+    Create a Boolean frame of False values with the original axes.
 
+    Parameters
+    ----------
+    df : DataFrame
+        Data frame whose values are reset.
+
+    Returns
+    -------
+    DataFrame
+        Data frame with every cell set to False.
+    """
     df = df.astype(bool)
     df.loc[:] = False
 

@@ -22,6 +22,13 @@ def test_development_launcher(tmp_path, monkeypatch):
 
     Use a virtual environment path containing spaces to check that the
     launcher quotes the interpreter correctly.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for this test.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture that restores changes to the test environment.
     """
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     monkeypatch.setattr(sys, "prefix", str(tmp_path / "venv"))
@@ -46,7 +53,20 @@ def test_development_launcher(tmp_path, monkeypatch):
 
 
 def test_launcher_follows_color_scheme(tmp_path, monkeypatch, qtbot, qapp):
-    """Verify that the launcher icon follows Qt's theme at startup and during use."""
+    """
+    Verify that the launcher icon follows Qt's theme at startup and during use.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for this test.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture that restores changes to the test environment.
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+    qapp : QApplication
+        Application instance for the test.
+    """
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     installer = runpy.run_path(str(ROOT / "packaging" / "install_desktop.py"))
     hints = qapp.styleHints()
@@ -73,8 +93,16 @@ def test_launcher_follows_color_scheme(tmp_path, monkeypatch, qtbot, qapp):
 
 def test_launcher_sync_respects_local_changes(tmp_path, monkeypatch):
     """
-    Verify that icon updates leave custom icons, other checkouts, and symlinks
-    untouched and never recreate a missing launcher.
+    Verify that icon updates respect local changes and missing launchers.
+
+    Check custom icons, launchers for other checkouts and symbolic links.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for this test.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture that restores changes to the test environment.
     """
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     installer = runpy.run_path(str(ROOT / "packaging" / "install_desktop.py"))
@@ -102,7 +130,16 @@ def test_launcher_sync_respects_local_changes(tmp_path, monkeypatch):
 
 
 def test_uninstall_development_launcher(tmp_path, monkeypatch):
-    """Verify that repeated uninstalls remove only the development launcher."""
+    """
+    Verify that repeated uninstalls remove only the development launcher.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for this test.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture that restores changes to the test environment.
+    """
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     apps = tmp_path / "applications"
     apps.mkdir()
@@ -121,7 +158,16 @@ def test_uninstall_development_launcher(tmp_path, monkeypatch):
 
 
 def test_uninstall_protects_other_launchers(tmp_path, monkeypatch):
-    """Verify that the uninstaller rejects symlinks and launchers for other checkouts."""
+    """
+    Verify that the uninstaller rejects symlinks and launchers for other checkouts.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for this test.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture that restores changes to the test environment.
+    """
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     launcher = tmp_path / ".local/share/applications/com.faslr.FASLR.Devel.desktop"
@@ -145,6 +191,13 @@ def test_installed_paths_ignore_current_checkout(tmp_path, monkeypatch):
 
     Verify that it uses the system application identity and XDG settings
     and log paths without picking up the checkout's Git commit.
+
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Temporary directory for this test.
+    monkeypatch : pytest.MonkeyPatch
+        Pytest fixture that restores changes to the test environment.
     """
     monkeypatch.chdir(ROOT)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))

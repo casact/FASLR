@@ -6,9 +6,7 @@ from PyQt6.QtWidgets import (
 
 
 class EngineDialog(QDialog):
-    """
-    Dialog box to allow user to toggle reserving engine.
-    """
+    """Dialog box to allow user to toggle reserving engine."""
 
     def __init__(self, parent=None):
         super().__init__(parent)

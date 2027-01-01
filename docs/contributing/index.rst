@@ -7,6 +7,7 @@ Contributing
 
    roadmap
    workflows
+   documentation
    screenshots
 
 There are two main ways to contribute.
@@ -24,12 +25,13 @@ There is currently no roadmap, and as this is an unpaid community volunteer effo
 
 Feel free to volunteer for a ticket by commenting in one, and I will assign it to you. If you'd like new features to be added, you should create your own ticket.
 
-==================================
-Contributing to the Documentation
-==================================
+=============
+Documentation
+=============
 
-The documentation source code is located in the `docs folder <https://github.com/casact/FASLR/tree/main/docs>`_. It comprises of .rst files, and you should use Sphinx to render them. See :doc:`screenshots` for instructions on generating illustrations from the application.
-
+See :doc:`documentation` for how to edit pages, write Python docstrings
+and preview your changes. See :doc:`screenshots` for how to capture the
+application in light and dark mode.
 
 =================
 Discussion Board

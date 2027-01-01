@@ -1,5 +1,5 @@
 """
-The classes in this module have been ported from C++ code written by Edwin Yllanes:
+Grid headers ported from C++ code by Edwin Yllanes.
 
 https://github.com/eyllanesc/stackoverflow/tree/master/questions/46469720
 

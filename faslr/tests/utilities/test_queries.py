@@ -3,11 +3,13 @@ from faslr.utilities.queries import segment_views
 
 
 def test_segment_views(sample_db):
-    """A new segment cannot see the sample's Auto view.
+    """
+    A new segment cannot see the sample's Auto view.
 
-    :param sample_db: Path to an isolated copy of the sample SQLite database.
-    :type sample_db: str
-    :rtype: None
+    Parameters
+    ----------
+    sample_db : str
+        Path to an isolated copy of the sample SQLite database.
     """
     store = ProjectStore(sample_db)
     _, segments = store.contents()

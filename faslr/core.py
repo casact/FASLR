@@ -6,7 +6,17 @@ from faslr.constants import CONFIG_PATH
 
 def get_startup_db_path(config_path: str = CONFIG_PATH) -> str:
     """
-    Extracts the db path when the user opts to connect to one automatically upon startup.
+    Read the startup database path from the configuration file.
+
+    Parameters
+    ----------
+    config_path : str, optional
+        Path to the configuration file containing the startup settings.
+
+    Returns
+    -------
+    str
+        Database path stored in the startup connection settings.
     """
     config = configparser.ConfigParser()
     config.read(config_path)

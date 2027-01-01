@@ -1,6 +1,4 @@
-"""
-Widgets for the Bornhuetter-Ferguson technique.
-"""
+"""Widgets for the Bornhuetter-Ferguson technique."""
 
 from __future__ import annotations
 
@@ -49,13 +47,14 @@ class BornhuetterWidget(FModelWidget):
 
     Parameters
     ----------
-    triangles: Optional[List[Chainladder]]
+    triangles : List[Chainladder], optional
         The underlying triangles for the B-F technique.
-    premium: Optional[list]
-    averages: Optional[DataFrame]
-        A DataFrame containing metadata on average types, i.e., all-year straight, 3-year volume-weighted, etc.
-        The application by default will take this data from the underlying database, but this argument will
-        override that query.
+    premium : list, optional
+        Premium amounts by origin period.
+    averages : DataFrame, optional
+        A DataFrame containing metadata on average types, i.e., all-year straight,
+        3-year volume-weighted, etc. The application by default will take this data from
+        the underlying database, but this argument will override that query.
     """
 
     def __init__(
@@ -111,7 +110,7 @@ class BornhuetterIBNRWidget(FIBNRWidget):
 
     Parameters
     ----------
-    parent: Optional[BornhuetterWidget]
+    parent : BornhuetterWidget, optional
         The containing BornhuetterWidget.
     """
 
@@ -260,7 +259,7 @@ class BornhuetterIBNRModel(FIBNRModel):
 
     Parameters
     ----------
-    parent: Optional[BornhuetterIBNRWidget]
+    parent : BornhuetterIBNRWidget, optional
         The parent BornhuetterIBNRWidget.
     """
 
