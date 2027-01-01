@@ -17,7 +17,7 @@ from faslr.data import (
     DataPane,
 )
 from faslr.methods.development import DevelopmentTab
-from faslr.project.hierarchy import ProjectStore
+from faslr.project.manager import ProjectManager
 from faslr.schema import ProjectViewTable
 from faslr.utilities.sample import load_sample
 
@@ -42,15 +42,15 @@ def project_tree(window: MainWindow):
     :rtype: int
     """
     filename = f"{mkdtemp(dir='.')}/example.db"
-    store = ProjectStore(filename, create=True)
-    personal = store.save("folder", "Personal Lines")
-    ca = store.save("folder", "California", personal)
-    tx = store.save("folder", "Texas", personal)
-    store.save("segment", "Auto damage", ca)
-    store.save("segment", "Auto injury", tx)
-    store.save("segment", "Homeowners", tx)
-    store.save("segment", "Workers compensation")
-    store.engine.dispose()
+    manager = ProjectManager(filename, create=True)
+    personal = manager.save("folder", "Personal Lines")
+    ca = manager.save("folder", "California", personal)
+    tx = manager.save("folder", "Texas", personal)
+    manager.save("segment", "Auto damage", ca)
+    manager.save("segment", "Auto injury", tx)
+    manager.save("segment", "Homeowners", tx)
+    manager.save("segment", "Workers compensation")
+    manager.engine.dispose()
     populate_project_tree(filename, window)
     return ca
 
@@ -62,7 +62,7 @@ def workspace(window: MainWindow) -> None:
     :rtype: None
     """
     ca = project_tree(window)
-    segment = window.project_model.store.save("segment", "Personal Auto BI", ca)
+    segment = window.project_model.manager.save("segment", "Personal Auto BI", ca)
     window.project_pane.refresh(segment)
     window.project_pane.clearFocus()
 
@@ -128,7 +128,7 @@ def saved_views(window: MainWindow) -> DataPane:
     wizard.accept_import()
     window.resize(1400, 740)
     fixed = datetime(2026, 12, 31, 12)
-    with pane.store.engine.begin() as conn:
+    with pane.manager.engine.begin() as conn:
         conn.execute(update(ProjectViewTable).values(created=fixed, modified=fixed))
     tree = window.project_pane
     window.remove_tab(window.analysis_pane.currentIndex())

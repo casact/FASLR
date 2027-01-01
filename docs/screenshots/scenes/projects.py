@@ -73,7 +73,7 @@ def move_segment(window: MainWindow):
         Framed workspace with California selected as the destination folder.
     """
     ca = project_tree(window)
-    segment = window.project_model.store.save("segment", "Personal Auto BI")
+    segment = window.project_model.manager.save("segment", "Personal Auto BI")
     window.project_pane.refresh(segment)
     dialog = ProjectDialog(window, item=window.project_model.items[segment])
     dialog.folder_combo.setCurrentIndex(dialog.folder_combo.findData(ca))

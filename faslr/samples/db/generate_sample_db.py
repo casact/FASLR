@@ -12,7 +12,7 @@ from sqlalchemy.orm import sessionmaker
 
 import faslr.utilities  # noqa: F401
 from faslr.constants import SAMPLE_DB_NAME
-from faslr.project.hierarchy import ProjectStore
+from faslr.project.manager import ProjectManager
 from faslr.samples.db.index import insert_index
 from faslr.schema import (
     ProjectViewData,
@@ -33,11 +33,11 @@ except OSError:
     pass
 
 # Create and connect to the database.
-store = ProjectStore(db_name, create=True)
-session = sessionmaker(bind=store.engine)()
-country = store.save("folder", "USA")
-state = store.save("folder", "Texas", country)
-auto = store.save("segment", "Auto", state)
+manager = ProjectManager(db_name, create=True)
+session = sessionmaker(bind=manager.engine)()
+country = manager.save("folder", "USA")
+state = manager.save("folder", "Texas", country)
+auto = manager.save("segment", "Auto", state)
 
 path = os.path.dirname(os.path.abspath(__file__))
 df_steady_state = pd.read_csv(

@@ -26,7 +26,7 @@ VERSION = 1
 CURRENT_TABLES = set(Base.metadata.tables)
 
 
-class ProjectStore:
+class ProjectManager:
     """Manage the hierarchy in one database, independent of the active tab."""
 
     def __init__(self, filename, *, create=False):

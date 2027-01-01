@@ -9,9 +9,9 @@ from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from faslr.project.hierarchy import (
+from faslr.project.manager import (
     VERSION,
-    ProjectStore,
+    ProjectManager,
 )
 from faslr.schema import (
     IndexTable,
@@ -38,7 +38,7 @@ def test_unsupported_database(tmp_path: Path, create: bool) -> None:
         conn.execute("INSERT INTO country VALUES ('USA')")
     original = path.read_bytes()
     with pytest.raises(ValueError, match="Unsupported database format"):
-        ProjectStore(path, create=create)
+        ProjectManager(path, create=create)
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]
 
@@ -53,14 +53,14 @@ def test_segment_database(tmp_path: Path) -> None:
         Directory for the new segment database.
     """
     path = tmp_path / "segments.db"
-    store = ProjectStore(path, create=True)
-    tables = set(inspect(store.engine).get_table_names())
+    manager = ProjectManager(path, create=True)
+    tables = set(inspect(manager.engine).get_table_names())
     assert {"folder", "segment"} <= tables
     assert tables.isdisjoint({"location", "country", "state", "lob"})
-    key = store.save("segment", "Auto")
-    store.engine.dispose()
+    key = manager.save("segment", "Auto")
+    manager.engine.dispose()
 
-    reopened = ProjectStore(path)
+    reopened = ProjectManager(path)
     _, segments = reopened.contents()
     assert [(item.segment_id, item.name) for item in segments] == [(key, "Auto")]
     reopened.delete("segment", key)
@@ -81,27 +81,27 @@ def test_folder_constraints(tmp_path):
     tmp_path : pathlib.Path
         Temporary directory for the test database.
     """
-    store = ProjectStore(tmp_path / "tree.db", create=True)
+    manager = ProjectManager(tmp_path / "tree.db", create=True)
     with pytest.raises(ValueError):
-        store.save("segment", "  ")
+        manager.save("segment", "  ")
     with pytest.raises(ValueError):
-        store.save("folder", "Invalid", 555)
-    a = store.save("folder", "A")
-    b = store.save("folder", "B", a)
-    c = store.save("folder", "C", b)
-    key = store.save("segment", "Auto", c)
+        manager.save("folder", "Invalid", 555)
+    a = manager.save("folder", "A")
+    b = manager.save("folder", "B", a)
+    c = manager.save("folder", "C", b)
+    key = manager.save("segment", "Auto", c)
     for parent in (a, c):
         with pytest.raises(IntegrityError):
-            store.save("folder", "Bad", parent, a)
+            manager.save("folder", "Bad", parent, a)
     for folder in (a, c):
         with pytest.raises(ValueError):
-            store.delete("folder", folder)
-    store.save("folder", "C", None, c)
-    store.delete("folder", b)
-    store.delete("folder", a)
-    store.save("segment", "Auto", None, key)
-    store.delete("folder", c)
-    folders, segments = store.contents()
+            manager.delete("folder", folder)
+    manager.save("folder", "C", None, c)
+    manager.delete("folder", b)
+    manager.delete("folder", a)
+    manager.save("segment", "Auto", None, key)
+    manager.delete("folder", c)
+    folders, segments = manager.contents()
     assert not folders and segments[0].segment_id == key
 
 
@@ -117,9 +117,9 @@ def test_protect_owned_data(tmp_path, record):
     record : type[IndexTable] or type[ProjectViewTable]
         Mapped class for the record that prevents deletion.
     """
-    store = ProjectStore(tmp_path / "db", create=True)
-    key = store.save("segment", "Auto")
-    with Session(store.engine) as session, session.begin():
+    manager = ProjectManager(tmp_path / "db", create=True)
+    key = manager.save("segment", "Auto")
+    with Session(manager.engine) as session, session.begin():
         session.add(record(name="Example", project_id=key))
     with pytest.raises(ValueError):
-        store.delete("segment", key)
+        manager.delete("segment", key)
