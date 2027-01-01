@@ -1,3 +1,5 @@
+"""Copy the configuration template when the test checkout has no settings."""
+
 import os
 import sys
 from pathlib import Path
