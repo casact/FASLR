@@ -1,4 +1,4 @@
-"""SQLite storage for the segment explorer."""
+"""SQLite storage for the project tree."""
 
 from contextlib import contextmanager
 from pathlib import Path

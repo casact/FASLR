@@ -23,7 +23,7 @@ from faslr.utilities.sample import load_sample
 
 
 def show_tool(window: MainWindow, tool: QWidget) -> None:
-    """Display an analysis in the workspace alongside the segment tree.
+    """Display an analysis in the workspace alongside the project tree.
 
     :param window: Main window supplied by the scene renderer.
     :param tool: Analysis widget to add and select as the active tab.
