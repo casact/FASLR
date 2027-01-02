@@ -1,7 +1,10 @@
 import os
 from contextlib import closing
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import (
+    Mock,
+    patch,
+)
 
 import pytest
 from pynput.keyboard import (
@@ -12,7 +15,11 @@ from PyQt6.QtCore import (
     Qt,
     QTimer,
 )
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QMessageBox,
+)
 from pytestqt.qtbot import QtBot
 from sqlalchemy import text
 from sqlalchemy.event import listen
@@ -70,44 +77,47 @@ def override_db() -> str:
         os.remove(db_path)
 
 
-def test_connection_dialog_existing(qtbot: QtBot, setup_config: str) -> None:
+def test_connection_dialog_existing(
+    qtbot: QtBot,
+    sample_db: str,
+) -> None:
     """
-    Check that the connection dialog opens the sample database.
+    Retry a failed open and load the sample project through the OK button.
 
     Parameters
     ----------
     qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    setup_config : pathlib.Path
-        Temporary application configuration file.
+        Manage the window and its dialog.
+    sample_db : str
+        Private copy of the sample database.
     """
+    window = MainWindow()
+    qtbot.addWidget(window)
+    dialog = ConnectionDialog(window.menu_bar)
+    dialog.show()
+    assert dialog.existing_connection.isChecked()
+    ok = dialog.button_box.button(dialog.ok_button)
+    assert ok is not None
 
-    def handle_dialog() -> None:
-        """Simulate keystrokes to type in the database name and press enter."""
-        keyboard = Controller()
+    with (
+        patch.object(dialog.file_dialog, "getOpenFileName") as picker,
+        patch.object(QMessageBox, "warning") as warning,
+    ):
+        picker.return_value = (sample_db + ".missing", "")
+        ok.click()
+        warning.assert_called_once()
+        assert dialog.isVisible()
+        assert core.db is None
+        assert window.project_model.rowCount() == 0
 
-        dialog = QApplication.activeModalWidget()
-        qtbot.addWidget(dialog)
-
-        qtbot.waitUntil(callback=dialog.isVisible, timeout=5000)
-        keyboard.type("sample.db")
-        keyboard.press(Key.enter)
-        keyboard.release(Key.enter)
-
-    main_window = MainWindow()
-
-    connection_dialog = ConnectionDialog(parent=main_window.menu_bar)
-
-    # Set the radio button to indicate we want to connect to an existing database.
-    connection_dialog.existing_connection.setChecked(True)
-
-    QTimer.singleShot(500, handle_dialog)
-
-    qtbot.mouseClick(
-        connection_dialog.button_box.button(connection_dialog.ok_button),
-        Qt.MouseButton.LeftButton,
-        delay=1,
-    )
+        picker.return_value = (sample_db, "")
+        ok.click()
+    warning.assert_called_once()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    assert not dialog.isVisible()
+    assert core.db == window.db == sample_db
+    assert window.menu_bar.new_action.isEnabled()
+    assert window.project_model.findItems("USA")
 
 
 def test_connection_dialog_new(qtbot: QtBot, new_db: str, setup_config: str) -> None:
@@ -206,21 +216,42 @@ def test_connection_dialog_replace(
     )
 
 
-def test_connection_dialog_cancel(qtbot: QtBot, setup_config: str) -> None:
+def test_connection_dialog_cancel(
+    qtbot: QtBot,
+    sample_db: str,
+) -> None:
     """
-    Test whether pressing cancel on the connection dialog exits it.
+    Keep the current project open when cancelling the picker or the dialog.
 
     Parameters
     ----------
     qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    setup_config : pathlib.Path
-        Temporary application configuration file.
+        Manage the window and its dialog.
+    sample_db : str
+        Database already open when the dialog appears.
     """
-    connection_dialog = ConnectionDialog()
-    qtbot.addWidget(connection_dialog)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    populate_project_tree(sample_db, window)
+    active = core.database
+    assert active is not None
+    dialog = ConnectionDialog(window.menu_bar)
+    dialog.show()
+    ok = dialog.button_box.button(dialog.ok_button)
+    cancel = dialog.button_box.button(dialog.cancel_button)
+    assert ok is not None and cancel is not None
 
-    connection_dialog.reject()
+    with patch.object(dialog.file_dialog, "getOpenFileName", return_value=("", "")):
+        ok.click()
+    assert dialog.isVisible()
+    assert core.database is active
+
+    with qtbot.waitSignal(dialog.rejected, timeout=1000):
+        cancel.click()
+    assert dialog.result() == QDialog.DialogCode.Rejected
+    assert not dialog.isVisible()
+    assert core.database is active
+    assert window.db == sample_db
 
 
 def test_faslr_connection(

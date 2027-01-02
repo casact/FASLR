@@ -27,6 +27,12 @@ Use these attributes to access the main parts of the window.
 Dialogs
 -------
 
+.. screenshot:: project/connection
+   :alt: Connection dialog with Create new database selected and OK and Cancel buttons.
+
+.. autoclass:: faslr.database.connection.ConnectionDialog
+   :members: make_connection, create_new_db
+
 .. screenshot:: project/settings
    :alt: Settings dialog with categories on the left and startup options on the right.
 

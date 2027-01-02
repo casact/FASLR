@@ -6,7 +6,16 @@ When starting FASLR for the first time, you will see the :doc:`Main Window <../.
 .. screenshot:: project/startup
    :alt: Startup window with sample triangles and an empty project tree
 
-To create a new database, navigate to **Main Menu -> File -> Connection**. You will see a dialog box asking whether you want to connect to an existing database, or create a new database. Select Create new database and then click **OK**. This will create a SQLite database where you can store your segments.
+Choose **File → Connection** and select an option.
+
+* **Connect to existing database** is selected by default. Click **OK** and
+  open a FASLR database file. Its folders and segments appear in the project
+  tree. If the file cannot be opened, dismiss the warning and try again.
+* **Create new database** lets you start with an empty project tree.
+  Click **OK** and choose a location for the SQLite file.
+
+Cancelling the file picker returns you to the Connection dialog. Click
+**Cancel** there to leave the current database unchanged.
 
 .. screenshot:: project/connection
    :alt: Connection dialog with Create new database selected
