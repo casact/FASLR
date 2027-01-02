@@ -218,7 +218,9 @@ class ProjectManager:
         with self.edit() as session:
             if parent_id is not None and session.get(FolderTable, parent_id) is None:
                 raise ValueError("The destination folder no longer exists.")
+
             if item_id is None:
+                # Create a new folder or segment with its own ID.
                 item = model()
                 if isinstance(item, SegmentTable):
                     item.segment_id = str(uuid4())
@@ -227,9 +229,11 @@ class ProjectManager:
                     session.flush()
                 session.add(item)
             else:
+                # Move or rename the existing item without changing its ID.
                 item = session.get(model, item_id)
                 if item is None:
                     raise ValueError("This item no longer exists.")
+
             item.name = name
             setattr(item, parent, parent_id)
             session.flush()
