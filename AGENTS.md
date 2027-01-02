@@ -11,7 +11,8 @@ describe the yielded values with `Iterator[T]` or `Generator`.
 Use concrete types that match the implementation and docstring. Include
 `None` in the type when it is accepted. Avoid using `Any` merely to satisfy
 a checker. Put each parameter of a multi-parameter signature on its own
-line with a trailing comma.
+line with a trailing comma. Count `self` and `cls` as parameters and align
+the closing parenthesis with `def`.
 
 ## Code comments
 
