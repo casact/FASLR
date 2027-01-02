@@ -129,7 +129,7 @@ class ProjectModel(QStandardItemModel):
             """
             for row in range(parent.rowCount()):
                 child = parent.child(row)
-                if not isinstance(child, ProjectItem) or child is exclude:
+                if child is exclude or not isinstance(child, ProjectItem):
                     continue
                 if child.segment_level == "folder":
                     label = path + child.text()
@@ -191,7 +191,7 @@ class ProjectDialog(QDialog):
         submit.setText("Save" if item else "Create")
         submit.setEnabled(bool(self.name_edit.text().strip()))
         self.name_edit.textChanged.connect(
-            lambda text: submit.setEnabled(bool(text.strip()))
+            lambda text: self.submit_button.setEnabled(bool(text.strip()))
         )
         self.button_box.accepted.connect(self.save)
         self.button_box.rejected.connect(self.reject)
@@ -272,7 +272,7 @@ class ProjectTreeView(QTreeView):
         tabs = self.main_window.analysis_pane
         for i in range(tabs.count()):
             widget = tabs.widget(i)
-            if isinstance(widget, DataPane):
+            if isinstance(widget, DataPane) and widget.project_id is not None:
                 segment = model.items[widget.project_id]
                 tabs.setTabText(i, segment.text())
                 tabs.setTabToolTip(i, segment.display_path())
@@ -324,14 +324,14 @@ class ProjectTreeView(QTreeView):
             return
         index = self.indexAt(position)
         self.setCurrentIndex(index)
-        item = model.itemFromIndex(index)
-        if item is not None and not isinstance(item, ProjectItem):
+        row = model.itemFromIndex(index)
+        if row is not None and not isinstance(row, ProjectItem):
             return
         menu = QMenu(self)
-        if item and item.segment_level == "segment":
+        if row and row.segment_level == "segment":
             menu.addAction("Open", lambda: self.open_segment(index))
         else:
-            folder_id = item.data() if item else None
+            folder_id = row.data() if row else None
             menu.addAction(
                 "New Segment",
                 lambda: ProjectDialog(self.main_window, folder_id=folder_id).exec(),
@@ -342,7 +342,8 @@ class ProjectTreeView(QTreeView):
                     self.main_window, kind="folder", folder_id=folder_id
                 ).exec(),
             )
-        if item:
+        if row:
+            item: ProjectItem = row
             menu.addSeparator()
             menu.addAction(
                 "Rename or Move…",
