@@ -1,6 +1,4 @@
-"""
-Demo for FRatioSelectionWidget.
-"""
+"""Demo for FRatioSelectionWidget."""
 
 import sys
 

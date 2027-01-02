@@ -1,4 +1,5 @@
-"""Render FASLR documentation screenshots for one Qt color scheme.
+"""
+Render FASLR documentation screenshots for one Qt color scheme.
 
 ``generate.py`` starts this script in a separate temporary workspace for
 each theme. Both runs use the same relative filenames. After validating
@@ -42,21 +43,26 @@ def render(
     name: str,
     scene: Scene,
 ) -> None:
-    """Run one scene and save its image to ``generated/screenshots/<name>.png``.
+    """
+    Run one scene and save its image to ``generated/screenshots/<name>.png``.
 
     Reset the random seeds and database connection state, then pass a fresh
     FASLR window to the scene. After saving the image, close the figures
     and windows and dispose of the project database engine if one was used.
 
-    :param name: Registered scene name, such as ``analysis/heatmap``.
-    :type name: str
-    :param scene: Function that takes a ``MainWindow`` and returns a Qt
-        ``QPixmap`` or a standalone Matplotlib ``Figure``.
-    :type scene: Scene
-    :rtype: None
-    :raises RuntimeError: If the pixmap is null or Qt cannot save it.
-    """
+    Parameters
+    ----------
+    name : str
+        Registered scene name, such as ``analysis/heatmap``.
+    scene : Scene
+        Function that takes a ``MainWindow`` and returns a Qt ``QPixmap`` or a
+        standalone Matplotlib ``Figure``.
 
+    Raises
+    ------
+    RuntimeError
+        If the pixmap is null or Qt cannot save it.
+    """
     # Seeds ensure that we get reproducible screenshots.
     random.seed(42)
     np.random.seed(42)
@@ -88,7 +94,8 @@ def render(
 
 
 def main() -> None:
-    """Configure Qt and render the scenes requested by ``generate.py``.
+    """
+    Configure Qt and render the scenes requested by ``generate.py``.
 
     ``generate.py`` passes two command-line arguments to this process.
     ``sys.argv[1]`` selects the Qt color scheme (``Light`` or ``Dark``).
@@ -99,9 +106,12 @@ def main() -> None:
     Override Qt's color scheme detection because the offscreen platform
     reports the scheme as unknown.
 
-    :rtype: None
-    :raises RuntimeError: If the workspace isolation check fails.
-    :raises ValueError: If the requested scene name is not registered.
+    Raises
+    ------
+    RuntimeError
+        If the workspace isolation check fails.
+    ValueError
+        If the requested scene name is not registered.
     """
     # Safety check to prevent accidentally running against the actual FASLR development environment.
     if (
