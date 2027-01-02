@@ -141,7 +141,7 @@ class ProjectManager:
 
         >>> from pprint import pprint
         >>> from faslr.constants import SAMPLE_DB_DEFAULT_PATH
-        >>> from faslr.manager import ProjectManager
+        >>> from faslr.project.manager import ProjectManager
         >>> manager = ProjectManager(SAMPLE_DB_DEFAULT_PATH)
         >>> folders, segments = manager.contents()
         >>> pprint(folders, width=60)  # doctest: +ELLIPSIS

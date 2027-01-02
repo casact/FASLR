@@ -1,5 +1,5 @@
-from faslr.manager import ProjectManager
-from faslr.utilities.queries import segment_views
+from faslr.project.manager import ProjectManager
+from faslr.project.queries import segment_views
 
 
 def test_segment_views(sample_db: str) -> None:

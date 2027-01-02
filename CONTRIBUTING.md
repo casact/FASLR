@@ -37,9 +37,9 @@ the paths you edited to both commands. For example, for a change to the
 project explorer, run the following commands and review the diff.
 
 ```shell
-uv run --locked ruff check --fix faslr/project.py
-uv run --locked ruff format faslr/project.py
-git diff -- faslr/project.py
+uv run --locked ruff check --fix faslr/project/explorer.py
+uv run --locked ruff format faslr/project/explorer.py
+git diff -- faslr/project/explorer.py
 ```
 
 In lists with two or more elements, put each element on its own line.

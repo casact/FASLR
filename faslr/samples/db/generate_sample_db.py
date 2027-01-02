@@ -12,7 +12,7 @@ from sqlalchemy.orm import sessionmaker
 
 import faslr.utilities  # noqa: F401
 from faslr.constants import SAMPLE_DB_NAME
-from faslr.manager import ProjectManager
+from faslr.project.manager import ProjectManager
 from faslr.samples.db.index import insert_index
 from faslr.schema import (
     ProjectViewData,

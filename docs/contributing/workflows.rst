@@ -37,7 +37,7 @@ formatting** fails, preview the proposed changes for a reported file.
 
 .. code-block:: shell
 
-   uv run --locked ruff format --diff faslr/project.py
+   uv run --locked ruff format --diff faslr/project/explorer.py
 
 Use ``ruff check --fix`` for automatic lint fixes and ``ruff format`` to
 apply formatting. Review the diff and rerun both checks.

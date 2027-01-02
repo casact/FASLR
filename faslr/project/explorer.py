@@ -30,11 +30,11 @@ from PyQt6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from faslr.data import DataPane
-from faslr.manager import (
+from faslr.project.item import ProjectItem
+from faslr.project.manager import (
     ItemKind,
     ProjectManager,
 )
-from faslr.project_item import ProjectItem
 from faslr.utilities import open_item_tab
 
 if TYPE_CHECKING:

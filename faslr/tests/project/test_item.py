@@ -2,7 +2,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
-from faslr.project_item import ProjectItem
+from faslr.project.item import ProjectItem
 
 
 def test_project_item(qapp: QApplication) -> None:

@@ -19,12 +19,12 @@ import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import populate_project_tree
 from faslr.data import DataPane
-from faslr.manager import (
+from faslr.project import ProjectDialog
+from faslr.project.item import ProjectItem
+from faslr.project.manager import (
     ItemKind,
     ProjectManager,
 )
-from faslr.project import ProjectDialog
-from faslr.project_item import ProjectItem
 from faslr.schema import ProjectViewTable
 
 

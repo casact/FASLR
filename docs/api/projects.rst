@@ -16,7 +16,7 @@ level, moves it into a folder and checks the stored relationship.
    from pathlib import Path
    from tempfile import TemporaryDirectory
 
-   from faslr.manager import ProjectManager
+   from faslr.project.manager import ProjectManager
 
    with TemporaryDirectory() as directory:
        manager = ProjectManager(Path(directory) / "example.db", create=True)
@@ -33,10 +33,10 @@ level, moves it into a folder and checks the stored relationship.
 Storage and queries
 -------------------
 
-.. autoclass:: faslr.manager.ProjectManager
+.. autoclass:: faslr.project.manager.ProjectManager
    :members: contents, save, delete, write_transaction
 
-.. autofunction:: faslr.utilities.queries.segment_views
+.. autofunction:: faslr.project.queries.segment_views
 
 .. autofunction:: faslr.connection.connect_db
 

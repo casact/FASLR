@@ -8,8 +8,8 @@ from PyQt6.QtGui import (
     QStandardItem,
 )
 
-from faslr.manager import ItemKind
-from faslr.style.project import (
+from faslr.project.manager import ItemKind
+from faslr.project.style import (
     DEFAULT_PROJECT_FONT,
     PROJECT_ITEM_TEXT_DARK,
     PROJECT_ITEM_TEXT_LIGHT,
