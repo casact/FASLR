@@ -1,4 +1,5 @@
 import os
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,7 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
-from sqlalchemy.engine import Engine
+from sqlalchemy import text
 from sqlalchemy.engine.base import Connection
 from sqlalchemy.orm.session import Session
 
@@ -223,20 +224,35 @@ def test_connection_dialog_cancel(qtbot: QtBot, setup_config: str) -> None:
     connection_dialog.reject()
 
 
-def test_faslr_connection() -> None:
-    """Test the initialization of the FaslrConnection class and its attributes."""
-    faslr_connection = FaslrConnection(db_path=sample_db_path)
+def test_faslr_connection(
+    sample_db: str,
+    tmp_path: Path,
+) -> None:
+    """
+    Verify both query interfaces use the requested file and release resources.
 
-    assert isinstance(faslr_connection.engine, Engine)
-    assert isinstance(faslr_connection.session, Session)
-    assert isinstance(faslr_connection.connection, Connection)
+    Parameters
+    ----------
+    sample_db : str
+        Private copy of the sample database.
+    tmp_path : Path
+        Directory for a missing database path.
+    """
+    with closing(FaslrConnection(sample_db)) as db:
+        query = "SELECT file FROM pragma_database_list WHERE name = 'main'"
+        assert db.connection.exec_driver_sql(query).scalar_one() == sample_db
+        assert db.session.scalar(text(query)) == sample_db
+        assert db.raw_connection.is_valid
 
-    faslr_connection.session.close()
+    assert db.connection.closed
+    assert not db.raw_connection.is_valid
+    assert not db.session.in_transaction()
 
+    missing = tmp_path / "missing.db"
     with pytest.raises(FileNotFoundError) as excinfo:
-        FaslrConnection(db_path="blahblahblah.db")
-
+        FaslrConnection(str(missing))
     assert DB_NOT_FOUND_TEXT in str(excinfo.value)
+    assert not missing.exists()
 
 
 def test_connect_db() -> None:
