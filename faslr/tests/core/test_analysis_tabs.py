@@ -18,6 +18,8 @@ def test_close_moved_tab(qtbot: QtBot) -> None:
     """
     window = MainWindow()
     qtbot.addWidget(window)
+    # Avoid native mouse-enter events while the test controls hover state.
+    window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
     window.show()
     tabs = window.analysis_pane
     bar = tabs.tabBar()
