@@ -109,9 +109,9 @@ class ProjectManager:
         connection.execute("PRAGMA foreign_keys = ON")
 
     @contextmanager
-    def edit(self) -> Generator[Session]:
+    def write_transaction(self) -> Generator[Session]:
         """
-        Serialize hierarchy changes and roll back the entire edit on failure.
+        Commit project changes together or roll them all back on failure.
 
         Yields
         ------
@@ -219,7 +219,7 @@ class ProjectManager:
         if not name:
             raise ValueError("Enter a name.")
         model, parent = self._fields(kind)
-        with self.edit() as session:
+        with self.write_transaction() as session:
             if parent_id is not None and session.get(FolderTable, parent_id) is None:
                 raise ValueError("The destination folder no longer exists.")
 
@@ -291,7 +291,7 @@ class ProjectManager:
             segment owns a view or index.
         """
         model, _ = self._fields(kind)
-        with self.edit() as session:
+        with self.write_transaction() as session:
             item = session.get(model, item_id)
             if item is None:
                 raise ValueError("This item no longer exists.")
