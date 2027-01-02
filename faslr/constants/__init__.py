@@ -1,3 +1,5 @@
+"""Expose shared application constants through the constants package."""
+
 from faslr.constants.analysis import (
     VALUE_TYPES,
     VALUE_TYPES_COMBO_BOX_WIDTH,

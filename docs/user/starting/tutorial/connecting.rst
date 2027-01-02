@@ -12,7 +12,8 @@ Choose **File → Connection** and select an option.
   open a FASLR database file. Its folders and segments appear in the project
   tree. If the file cannot be opened, dismiss the warning and try again.
 * **Create new database** lets you start with an empty project tree.
-  Click **OK** and choose a location for the SQLite file.
+  Click **OK** and choose a location for the SQLite file. Confirming
+  replacement erases the existing file. Choose a new filename to keep it.
 
 Cancelling the file picker returns you to the Connection dialog. Click
 **Cancel** there to leave the current database unchanged.

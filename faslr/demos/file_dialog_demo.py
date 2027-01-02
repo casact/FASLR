@@ -1,4 +1,4 @@
-"""Boilerplate code for writing demos."""
+"""Open the Qt save dialog independently of the connection dialog."""
 
 import sys
 

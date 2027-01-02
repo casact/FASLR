@@ -1,3 +1,5 @@
+"""Connect the project tree to a database selected through the Qt dialog."""
+
 from __future__ import annotations
 
 import logging
@@ -138,7 +140,9 @@ def populate_project_tree(
     main_window: MainWindow,
 ) -> None:
     """
-    Switch the explorer only after the database opens successfully.
+    Load the project tree and close tabs belonging to the previous database.
+
+    If the new database fails validation, keep the current tree and tabs.
 
     Parameters
     ----------
@@ -146,6 +150,15 @@ def populate_project_tree(
         Path to the database to open.
     main_window : MainWindow
         Window whose explorer and tabs should reflect the new connection.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the selected file does not exist.
+    ValueError
+        If the database is empty or its schema is incomplete or unsupported.
+    SQLAlchemyError
+        If the database cannot be read.
     """
     manager = ProjectManager(db_filename)
     model = main_window.project_model
