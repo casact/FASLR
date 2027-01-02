@@ -54,6 +54,7 @@ from faslr.style.main import (
     MAIN_WINDOW_HEIGHT,
     MAIN_WINDOW_TITLE,
     MAIN_WINDOW_WIDTH,
+    qss_tab_close_button,
 )
 from faslr.utilities.sample import load_sample
 
@@ -81,6 +82,7 @@ class MainWindow(QMainWindow):
         # Set the starting dimensions of the main window.
         self.resize(MAIN_WINDOW_WIDTH, MAIN_WINDOW_HEIGHT)
 
+        self.analysis_pane = QTabWidget()
         self.tray_icon = None
         self.apply_color_scheme(scheme=QGuiApplication.styleHints().colorScheme())
 
@@ -116,8 +118,6 @@ class MainWindow(QMainWindow):
         QGuiApplication.styleHints().colorSchemeChanged.connect(self.apply_color_scheme)
         self.auto_tab = AnalysisTab(triangle=self.auto_triangle)
         self.xyz_tab = AnalysisTab(triangle=self.xyz_triangle)
-
-        self.analysis_pane = QTabWidget()
 
         self.analysis_pane.setTabsClosable(True)
         self.analysis_pane.setMovable(True)
@@ -182,7 +182,18 @@ class MainWindow(QMainWindow):
         self.raise_()
         self.activateWindow()
 
-    def apply_color_scheme(self, scheme: Qt.ColorScheme) -> None:
+    def apply_color_scheme(
+        self,
+        scheme: Qt.ColorScheme,
+    ) -> None:
+        """
+        Update the window palette, application icons and tab close buttons.
+
+        Parameters
+        ----------
+        scheme : Qt.ColorScheme
+            Desktop color scheme. An unknown scheme uses the light theme.
+        """
         QApplication.setPalette(QApplication.style().standardPalette())
 
         palette = self.palette()
@@ -192,6 +203,8 @@ class MainWindow(QMainWindow):
         else:
             color = MAIN_WINDOW_BACKGROUND_COLOR_LIGHT
             icon_name = "faslr.svg"
+
+        self.analysis_pane.tabBar().setStyleSheet(qss_tab_close_button(scheme))
 
         icon = QIcon(ICONS_PATH + icon_name)
         QApplication.setWindowIcon(icon)
