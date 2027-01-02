@@ -161,6 +161,9 @@ class ProjectManager:
                 session.scalars(select(SegmentTable).order_by(SegmentTable.name)).all(),
             )
 
+    # The overloads let type checkers use kind to validate item_id and infer
+    # the return type. A single int | str annotation would lose the distinction
+    # between integer folder IDs and string segment UUIDs.
     @overload
     def save(
         self,
