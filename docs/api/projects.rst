@@ -68,14 +68,17 @@ that the selected path stays the same.
 
 .. code-block:: python
 
+   from sqlalchemy import select
+
    import faslr.core as core
    from faslr.connection import connect_db
+   from faslr.schema import SegmentTable
 
    selected = core.db
    session, connection = connect_db("sample.db")
    try:
        with connection, session:
-           print(connection.exec_driver_sql("SELECT name FROM segment").all())
+           print(session.scalars(select(SegmentTable.name)).all())
    finally:
        connection.engine.dispose()
 

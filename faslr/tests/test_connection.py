@@ -29,8 +29,6 @@ from faslr.constants import (
     DEFAULT_DIALOG_PATH,
 )
 
-sample_db_path = DEFAULT_DIALOG_PATH + "/sample.db"
-
 
 @pytest.fixture()
 def new_db() -> str:

@@ -16,7 +16,6 @@ from PyQt6.QtWidgets import (
 )
 from sqlalchemy.engine.base import Connection
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.session import Session
 
 import faslr.core as core
@@ -255,10 +254,5 @@ def connect_db(db_path: str) -> tuple[Session, Connection]:
     sqlalchemy.exc.SQLAlchemyError
         If SQLAlchemy cannot open the database.
     """
-    if not os.path.isfile(db_path):
-        raise FileNotFoundError(DB_NOT_FOUND_TEXT)
-
-    # A literal question mark in a filename must not start a URL query.
-    url = sa.URL.create("sqlite", database=db_path)
-    engine = sa.create_engine(url, echo=True)
-    return sessionmaker(bind=engine)(), engine.connect()
+    db = FaslrConnection(db_path)
+    return db.session, db.engine.connect()
