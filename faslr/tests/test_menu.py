@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QApplication
 from pytest_mock import MockFixture
 from pytestqt.qtbot import QtBot
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.__main__ import MainWindow
 from faslr.menu import (
     open_discussions,
@@ -21,7 +21,7 @@ from faslr.menu import (
 )
 
 if TYPE_CHECKING:
-    from faslr.connection import ConnectionDialog
+    from faslr.database.connection import ConnectionDialog
     from faslr.project import ProjectDialog
 
 

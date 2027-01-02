@@ -27,7 +27,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QApplication
 
-import faslr.core as core
+import faslr.database.core as core
 from docs.screenshots.scenes import (
     Scene,
     discover,

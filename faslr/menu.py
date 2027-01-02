@@ -12,7 +12,6 @@ from PyQt6.QtWidgets import (
 
 from faslr.about import AboutDialog
 from faslr.common.menu import MenuAction
-from faslr.connection import ConnectionDialog
 from faslr.constants import (
     CONFIG_PATH,
     DISCUSSIONS_URL,
@@ -22,6 +21,7 @@ from faslr.constants import (
     ISSUES_URL,
     OCTICONS_PATH,
 )
+from faslr.database.connection import ConnectionDialog
 from faslr.engine import EngineDialog
 from faslr.project import ProjectDialog
 from faslr.settings import SettingsDialog

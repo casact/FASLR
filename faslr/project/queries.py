@@ -7,7 +7,7 @@ from sqlalchemy import (
     select,
 )
 
-from faslr.schema import ProjectViewTable
+from faslr.database.schema import ProjectViewTable
 
 
 def segment_views(

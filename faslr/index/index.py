@@ -29,7 +29,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.base_table import (
     FAbstractTableModel,
     FTableView,
@@ -37,7 +37,7 @@ from faslr.base_table import (
 from faslr.common import FOKCancel
 from faslr.constants import IndexConstantRole
 from faslr.database import DatabaseManager
-from faslr.schema import (
+from faslr.database.schema import (
     IndexTable,
     IndexValuesTable,
 )

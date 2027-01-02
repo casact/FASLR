@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
 )
 from pytestqt.qtbot import QtBot
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.__main__ import MainWindow
 from faslr.data import (
     DataImportWizard,

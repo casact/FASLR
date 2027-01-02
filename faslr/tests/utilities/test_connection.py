@@ -9,8 +9,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.exc import IntegrityError
 
-from faslr.connection import FaslrConnection
-from faslr.schema import FolderTable
+from faslr.database.connection import FaslrConnection
+from faslr.database.schema import FolderTable
 
 
 def test_fk_pragma(sample_db: str) -> None:
