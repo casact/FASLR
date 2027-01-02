@@ -7,9 +7,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 
+from faslr.database.schema import Base
 from faslr.samples.db.index import insert_index
 from faslr.samples.xyz_expected_loss import SampleIndex
-from faslr.schema import Base
 
 
 def test_insert_index() -> None:

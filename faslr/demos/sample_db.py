@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.constants import (
     ROOT_PATH,
     SAMPLE_DB_DEFAULT_PATH,

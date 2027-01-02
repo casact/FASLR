@@ -12,12 +12,12 @@ from sqlalchemy.orm import sessionmaker
 
 import faslr.utilities  # noqa: F401
 from faslr.constants import SAMPLE_DB_NAME
-from faslr.project.manager import ProjectManager
-from faslr.samples.db.index import insert_index
-from faslr.schema import (
+from faslr.database.schema import (
     ProjectViewData,
     ProjectViewTable,
 )
+from faslr.project.manager import ProjectManager
+from faslr.samples.db.index import insert_index
 from faslr.utilities.sample import (
     XYZ_RATE_INDEX,
     XYZ_TORT_INDEX,

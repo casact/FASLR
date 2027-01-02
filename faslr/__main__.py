@@ -30,9 +30,8 @@ from PyQt6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.analysis import AnalysisTab
-from faslr.connection import populate_project_tree
 from faslr.constants import (
     APPLICATION_NAME,
     CONFIG_PATH,
@@ -42,6 +41,7 @@ from faslr.constants import (
     ICONS_PATH,
     LOG_PATH,
 )
+from faslr.database.connection import populate_project_tree
 from faslr.desktop import sync_launcher_icon
 from faslr.menu import MainMenuBar
 from faslr.project import (

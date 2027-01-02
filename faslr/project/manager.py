@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from faslr.database import DatabaseManager
-from faslr.schema import (
+from faslr.database.schema import (
     Base,
     FolderTable,
     IndexTable,
@@ -122,10 +122,10 @@ class ProjectManager:
         >>> manager = ProjectManager(SAMPLE_DB_DEFAULT_PATH)
         >>> folders, segments = manager.contents()
         >>> pprint(folders, width=60)  # doctest: +ELLIPSIS
-        [<faslr.schema.FolderTable object at 0x...>,
-         <faslr.schema.FolderTable object at 0x...>]
+        [<faslr.database.schema.FolderTable object at 0x...>,
+         <faslr.database.schema.FolderTable object at 0x...>]
         >>> print(segments)  # doctest: +ELLIPSIS
-        [<faslr.schema.SegmentTable object at 0x...>]
+        [<faslr.database.schema.SegmentTable object at 0x...>]
 
         Inspect the names. Each list is sorted alphabetically, so Texas
         appears before its parent folder, USA.

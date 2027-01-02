@@ -17,16 +17,16 @@ from pytestqt.qtbot import QtBot
 from sqlalchemy import text
 from sqlalchemy.event import listen
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.__main__ import MainWindow
-from faslr.connection import (
-    ConnectionDialog,
-    FaslrConnection,
-    populate_project_tree,
-)
 from faslr.constants import (
     DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,
+)
+from faslr.database.connection import (
+    ConnectionDialog,
+    FaslrConnection,
+    populate_project_tree,
 )
 from faslr.index import FIndex
 

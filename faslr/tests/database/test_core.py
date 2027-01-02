@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.constants import general
-from faslr.core import get_startup_db_path
+from faslr.database.core import get_startup_db_path
 
 
 def test_user_directory(

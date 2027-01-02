@@ -4,11 +4,11 @@ from typing import Literal
 
 from sqlalchemy.orm import Session
 
-from faslr.samples.xyz_expected_loss import SampleIndex
-from faslr.schema import (
+from faslr.database.schema import (
     IndexTable,
     IndexValuesTable,
 )
+from faslr.samples.xyz_expected_loss import SampleIndex
 
 
 def insert_index(

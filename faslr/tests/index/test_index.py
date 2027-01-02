@@ -12,7 +12,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.index import (
     IndexInventory,
     calculate_index_factors,

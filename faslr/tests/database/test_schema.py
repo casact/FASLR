@@ -1,6 +1,6 @@
 """Check the representations of the current database models."""
 
-from faslr.schema import (
+from faslr.database.schema import (
     IndexTable,
     IndexValuesTable,
     ProjectTable,

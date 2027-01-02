@@ -6,7 +6,7 @@ from shutil import copyfile
 
 import pytest
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.constants import (
     CONFIG_TEMPLATES_PATH,
     SAMPLE_DB_DEFAULT_PATH,

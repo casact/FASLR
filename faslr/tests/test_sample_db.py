@@ -9,10 +9,10 @@ from unittest.mock import patch
 import pytest
 from pytestqt.qtbot import QtBot
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.__main__ import MainWindow
-from faslr.connection import ConnectionDialog
 from faslr.constants import SAMPLE_DB_NAME
+from faslr.database.connection import ConnectionDialog
 from faslr.demos import sample_db
 
 
