@@ -1,4 +1,4 @@
-"""Contains the classes that define the tab displaying country-level information."""
+"""Display a country name in the standalone country demo."""
 
 from PyQt6.QtWidgets import (
     QGroupBox,
@@ -9,16 +9,38 @@ from PyQt6.QtWidgets import (
 
 
 class CountryTab(QWidget):
-    """A summary tab for country-level information."""
+    """
+    Show the supplied country name in an Info group.
 
-    def __init__(self, country: str):
+    Parameters
+    ----------
+    country : str
+        Country name to display.
+
+    Attributes
+    ----------
+    country_meta : QGroupBox
+        Group containing the country information.
+    country_label : QLabel
+        Label showing the name supplied by the caller.
+    """
+
+    def __init__(
+        self,
+        country: str,
+    ) -> None:
+        """
+        Build the country summary without opening a database.
+
+        Parameters
+        ----------
+        country : str
+            Country name to display.
+        """
         super().__init__()
-
-        self.layout = QVBoxLayout()
+        layout = QVBoxLayout(self)
         self.country_meta = QGroupBox("Info")
-        self.country_meta_layout = QVBoxLayout()
+        self.country_meta_layout = QVBoxLayout(self.country_meta)
         self.country_label = QLabel("Country Name: " + country)
         self.country_meta_layout.addWidget(self.country_label)
-        self.country_meta.setLayout(self.country_meta_layout)
-        self.layout.addWidget(self.country_meta)
-        self.setLayout(self.layout)
+        layout.addWidget(self.country_meta)

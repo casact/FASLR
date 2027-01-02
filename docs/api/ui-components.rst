@@ -55,3 +55,11 @@ In the tail analysis pane, :class:`~faslr.tail.ConfigTab` places this
 control in the upper-right corner of the tab bar. It connects
 ``add_remove_btns.add_btn`` and ``add_remove_btns.remove_btn`` to the
 actions that add and remove tail candidates.
+
+Standalone demos
+----------------
+
+.. autoclass:: faslr.country.CountryTab
+
+   Run ``python -m faslr.demos.country_demo`` to see the tab. The project
+   tree uses folders and segments and does not require a country.
