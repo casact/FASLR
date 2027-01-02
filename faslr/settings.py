@@ -300,7 +300,7 @@ class SettingsDialog(QDialog):
         os.remove(self.config_path)
         self.close()
         # noinspection PyUnresolvedReferences
-        self.parent().parent.close()
+        self.parent().main_window.close()
         QCoreApplication.instance().quit()
 
     def accept(self) -> None:

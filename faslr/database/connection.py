@@ -4,7 +4,6 @@ import logging
 import os
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QEvent
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -29,26 +28,42 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 class ConnectionDialog(QDialog):
-    """A dialog for creating or opening a database."""
+    """
+    Let the user open an existing database or create one.
+
+    Parameters
+    ----------
+    parent : MainMenuBar, optional
+        Menu bar whose window displays the project tree. Without a window,
+        the dialog only records the selected path.
+    """
 
     def __init__(
         self,
         parent: MainMenuBar | None = None,
     ) -> None:
+        """
+        Select the existing database option and connect the dialog buttons.
+
+        Parameters
+        ----------
+        parent : MainMenuBar, optional
+            Menu bar that opened the dialog. Defaults to a standalone dialog.
+        """
         super().__init__(parent)
         logging.info("Connection window initialized.")
 
-        self.parent = parent
+        self.main_window = parent.main_window if parent is not None else None
 
         self.setWindowTitle("Connection")
-        self.layout = QVBoxLayout()
+        layout = QVBoxLayout(self)
 
         self.existing_connection = QRadioButton("Connect to existing database")
         self.existing_connection.setChecked(True)
-        self.layout.addWidget(self.existing_connection)
+        layout.addWidget(self.existing_connection)
 
         self.new_connection = QRadioButton("Create new database")
-        self.layout.addWidget(self.new_connection)
+        layout.addWidget(self.new_connection)
 
         self.ok_button = QDialogButtonBox.StandardButton.Ok
 
@@ -59,28 +74,20 @@ class ConnectionDialog(QDialog):
         self.button_box = QDialogButtonBox(button_layout)
 
         # noinspection PyUnresolvedReferences
-        self.button_box.accepted.connect(
-            lambda menu_bar=parent: self.make_connection(menu_bar)
-        )
+        self.button_box.accepted.connect(self.make_connection)
         # noinspection PyUnresolvedReferences
         self.button_box.rejected.connect(self.reject)
 
-        self.layout.addWidget(self.button_box)
-        self.setLayout(self.layout)
+        layout.addWidget(self.button_box)
 
         self.file_dialog = QFileDialog()
 
-    def make_connection(
-        self,
-        menu_bar: MainMenuBar | None,
-    ) -> None:
+    def make_connection(self) -> None:
         """
-        Create or open the database selected in the dialog.
+        Open the selected database and accept the dialog on success.
 
-        Parameters
-        ----------
-        menu_bar : MainMenuBar
-            Menu bar of the window requesting the connection.
+        Leave the dialog open if the file picker is cancelled or the database
+        cannot be opened. Show a warning for errors.
         """
         try:
             if self.new_connection.isChecked():
@@ -95,8 +102,8 @@ class ConnectionDialog(QDialog):
                 )[0]
             if not filename:
                 return
-            if menu_bar:
-                populate_project_tree(filename, menu_bar.parent)
+            if self.main_window is not None:
+                populate_project_tree(filename, self.main_window)
             else:
                 core.set_db(filename)
             self.accept()
@@ -124,25 +131,6 @@ class ConnectionDialog(QDialog):
                 os.remove(filename)
             ProjectManager(filename, create=True).database.close()
         return filename
-
-    def reject(self) -> None:
-        """Close the connection dialog when the user cancels."""
-        logging.info("User pressed cancel on connection window.")
-
-        self.close()
-
-    def closeEvent(self, event: QEvent) -> None:
-        """
-        Close the connection dialog.
-
-        Parameters
-        ----------
-        event : QEvent
-            Close event sent to the window.
-        """
-        logging.info("Connection window closed.")
-
-        event.accept()  # let the window close
 
 
 def populate_project_tree(

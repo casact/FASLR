@@ -37,7 +37,7 @@ class MainMenuBar(QMenuBar):
     ) -> None:
         super().__init__(parent)
 
-        self.parent = parent
+        self.main_window = parent
 
         self.connection_action = MenuAction(
             icon_path=ICONS_PATH + "db.svg",
@@ -160,12 +160,12 @@ class MainMenuBar(QMenuBar):
 
     def new_project(self) -> None:
         """Create a segment at the root or in an optional folder."""
-        dlg = ProjectDialog(parent=self.parent)
+        dlg = ProjectDialog(parent=self.main_window)
         dlg.exec()
 
     def new_folder(self) -> None:
         """Create a folder at any depth."""
-        ProjectDialog(parent=self.parent, kind="folder").exec()
+        ProjectDialog(parent=self.main_window, kind="folder").exec()
 
     def display_settings(self) -> None:
         # launch settings window
@@ -174,7 +174,7 @@ class MainMenuBar(QMenuBar):
 
     def toggle_project_actions(self) -> None:
         """Enable creation only after this window has a database."""
-        enabled = getattr(self.parent, "db", None) is not None
+        enabled = getattr(self.main_window, "db", None) is not None
         self.new_action.setEnabled(enabled)
         self.folder_action.setEnabled(enabled)
 
