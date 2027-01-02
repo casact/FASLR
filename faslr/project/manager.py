@@ -133,36 +133,27 @@ class ProjectManager:
 
         Examples
         --------
-        Create one segment at the root and another inside a folder.
-        Print the returned tuple to see the list of folders followed by
-        the list of segments. Object addresses vary between runs.
+        Open the sample database and unpack the two lists returned by
+        ``contents()``. Object addresses vary between runs.
 
-        >>> from pathlib import Path
         >>> from pprint import pprint
-        >>> from tempfile import TemporaryDirectory
-        >>> with TemporaryDirectory() as directory:
-        ...     manager = ProjectManager(Path(directory) / "example.db", create=True)
-        ...     try:
-        ...         personal = manager.save("folder", "Personal Lines")
-        ...         _ = manager.save("segment", "Workers Compensation")
-        ...         _ = manager.save("segment", "Auto", parent_id=personal)
-        ...         result = manager.contents()
-        ...     finally:
-        ...         manager.engine.dispose()
-        >>> pprint(result, width=60)  # doctest: +ELLIPSIS
-        ([<faslr.schema.FolderTable object at 0x...>],
-         [<faslr.schema.SegmentTable object at 0x...>,
-          <faslr.schema.SegmentTable object at 0x...>])
+        >>> from faslr.constants import SAMPLE_DB_DEFAULT_PATH
+        >>> from faslr.project.manager import ProjectManager
+        >>> manager = ProjectManager(SAMPLE_DB_DEFAULT_PATH)
+        >>> folders, segments = manager.contents()
+        >>> pprint(folders, width=60)  # doctest: +ELLIPSIS
+        [<faslr.schema.FolderTable object at 0x...>,
+         <faslr.schema.FolderTable object at 0x...>]
+        >>> print(segments)  # doctest: +ELLIPSIS
+        [<faslr.schema.SegmentTable object at 0x...>]
 
-        Unpack the same tuple and use ``folder_id`` to look up each
-        segment's folder. A segment with no folder is at the top level.
+        Inspect the names. Each list is sorted alphabetically, so Texas
+        appears before its parent folder, USA.
 
-        >>> folders, segments = result
-        >>> names = {folder.folder_id: folder.name for folder in folders}
-        >>> for segment in segments:
-        ...     print(segment.name, names.get(segment.folder_id, "Top level"), sep=": ")
-        Auto: Personal Lines
-        Workers Compensation: Top level
+        >>> [folder.name for folder in folders]
+        ['Texas', 'USA']
+        >>> [segment.name for segment in segments]
+        ['Auto']
         """
         with Session(self.engine) as session:
             return (
