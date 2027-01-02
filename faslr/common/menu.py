@@ -18,10 +18,7 @@ if TYPE_CHECKING:
 
 
 class MenuAction(QAction):
-    """
-    Wrapper around QAction that automatically triggers shortcut, status tip, and connection methods that
-    are commonly used shortly after initialization.
-    """
+    """A menu action with an optional shortcut, status tip and handler."""
 
     def __init__(
         self,
@@ -33,20 +30,22 @@ class MenuAction(QAction):
         parent: QMenuBar | None = None,
     ):
         """
+        Create a menu action and connect it to its handler.
 
         Parameters
         ----------
-        icon_path: str, optional
+        icon_path : str, optional
             The path to the icon.
-        text: str, optional
+        text : str, optional
             The text of the menu action.
-        shortcut: str, optional
+        shortcut : str, optional
             The keyboard shortcut sequence of the action.
-        status_tip: str, optional
+        status_tip : str, optional
             The status tip shown at the bottom of the main window.
-        connection: Callable, optional
+        connection : Callable, optional
             The function that gets run when the action is triggered.
-        parent: QMenuBar, optional
+        parent : QMenuBar, optional
+            Parent widget that owns this control.
         """
         super().__init__(text, parent)
         if icon_path:
@@ -71,12 +70,8 @@ class MenuAction(QAction):
 
         Parameters
         ----------
-        scheme: Qt.ColorScheme
-
-        Returns
-        -------
-        None
-
+        scheme : Qt.ColorScheme
+            Color scheme to apply.
         """
         path = self.dark_path if scheme == Qt.ColorScheme.Dark else self.light_path
         self.setIcon(QIcon(path))

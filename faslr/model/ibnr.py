@@ -1,6 +1,4 @@
-"""
-Module containing widget used to display ultimate losses and IBNR.
-"""
+"""Module containing widget used to display ultimate losses and IBNR."""
 
 from __future__ import annotations
 
@@ -36,9 +34,10 @@ class FIBNRWidget(QWidget):
 
     Parameters
     ----------
-
-    parent: FModelWidget
+    parent : FModelWidget
         The containing FModelWidget.
+    toolbox : QWidget, optional
+        Optional controls displayed above the summary.
     """
 
     def __init__(self, parent: FModelWidget, toolbox: QWidget = None):
@@ -72,8 +71,7 @@ class FIBNRModel(FAbstractTableModel):
 
     Parameters
     ----------
-
-    parent: FIBNRWidget
+    parent : FIBNRWidget
         The containing FIBNRWidget.
     """
 

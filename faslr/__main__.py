@@ -1,6 +1,4 @@
-"""
-Launches the main application. This module is the entry point for running FASLR.
-"""
+"""Launches the main application. This module is the entry point for running FASLR."""
 
 import logging
 import os
@@ -66,11 +64,12 @@ class MainWindow(QMainWindow):
         application: QApplication | None = None,
     ) -> None:
         """
-        The main window of FASLR, holds everything - db tree, models ,etc., that the user interacts with.
+        Initialize the main window, project tree and analysis tabs.
 
-        :param application: The QApplication instance used to launch FASLR.
-        :type application: QApplication
-
+        Parameters
+        ----------
+        application : QApplication, optional
+            The QApplication instance used to launch FASLR.
         """
         super().__init__()
         logging.info("Main window initialized.")
@@ -206,7 +205,12 @@ class MainWindow(QMainWindow):
 
     def remove_tab(self, index: int) -> None:
         """
-        Deletes an open tab from the analysis pane.
+        Remove an open tab from the analysis pane.
+
+        Parameters
+        ----------
+        index : int
+            Zero-based position of the tab to close.
         """
         widget = self.analysis_pane.widget(index)
         self.analysis_pane.removeTab(index)
@@ -217,8 +221,10 @@ class MainWindow(QMainWindow):
         """
         Close the main window.
 
-        :param event:
-        :return:
+        Parameters
+        ----------
+        event : QEvent
+            Close event sent to the window.
         """
         logging.info("Main window closed.")
 

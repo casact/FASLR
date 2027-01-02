@@ -29,9 +29,22 @@ def isolate_database_selection(monkeypatch: pytest.MonkeyPatch) -> None:
 def setup_config(tmp_path: Path) -> str:
     """
     Use a temporary config file for the test.
-    :return: str
-    """
 
+    Parameters
+    ----------
+    tmp_path : Path
+        Temporary directory for this test.
+
+    Yields
+    ------
+    pathlib.Path
+        Path to the temporary configuration file.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the configuration template is missing.
+    """
     if os.path.isfile(CONFIG_TEMPLATES_PATH):
         dest_path = tmp_path / "faslr_test.ini"
         shutil.copy(CONFIG_TEMPLATES_PATH, dest_path)
@@ -49,9 +62,12 @@ def setup_config(tmp_path: Path) -> str:
 @pytest.fixture()
 def sample_db() -> str:
     """
-    Make a copy of the sample db, so we do not alter the original.
-    The tests will use this copy as the backend db.
-    :return: The path to the copy of the sample db.
+    Copy the sample database so tests leave the original untouched.
+
+    Yields
+    ------
+    str
+        Path to the working copy of the sample database.
     """
     db_filename = DEFAULT_DIALOG_PATH + "/sample.db"
     test_db_filename = DEFAULT_DIALOG_PATH + "/sample_test.db"
