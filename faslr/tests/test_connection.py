@@ -16,6 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.engine.base import Connection
 from sqlalchemy.orm.session import Session
 
+import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import (
     ConnectionDialog,
@@ -239,19 +240,46 @@ def test_faslr_connection() -> None:
     assert DB_NOT_FOUND_TEXT in str(excinfo.value)
 
 
-def test_connect_db() -> None:
-    """Test function to connect to a database."""
-    session_test, connection_test = connect_db(sample_db_path)
+def test_connect_db(
+    sample_db: str,
+    tmp_path: Path,
+) -> None:
+    """
+    Keep the active selection when opening another file or rejecting a path.
 
-    assert isinstance(session_test, Session)
-    assert isinstance(connection_test, Connection)
+    Parameters
+    ----------
+    sample_db : str
+        Private sample database selected for the test.
+    tmp_path : Path
+        Directory for the second database and missing file.
+    """
+    core.set_db(sample_db)
+    assert core.db == sample_db
 
-    session_test.close()
+    other = tmp_path / "Reserve studies?2027.db"
+    other.touch()
+    session, connection = connect_db(str(other))
+    try:
+        with connection, session:
+            assert isinstance(session, Session)
+            assert isinstance(connection, Connection)
+            query = "SELECT file FROM pragma_database_list WHERE name = 'main'"
+            for handle in (connection, session.connection()):
+                assert handle.exec_driver_sql(query).scalar_one() == str(other)
+            assert core.db == sample_db
+    finally:
+        connection.engine.dispose()
 
+    missing = tmp_path / "missing.db"
     with pytest.raises(FileNotFoundError) as excinfo:
-        connect_db(db_path="blahblahblah.db")
-
+        connect_db(str(missing))
     assert DB_NOT_FOUND_TEXT in str(excinfo.value)
+    assert not missing.exists()
+    assert core.db == sample_db
+
+    core.set_db(None)
+    assert core.db is None
 
 
 def test_get_startup_db_path(setup_config: str) -> None:

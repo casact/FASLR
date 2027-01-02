@@ -195,9 +195,12 @@ class FaslrConnection:
         self.connection = self.engine.connect()
 
 
-def connect_db(db_path: str) -> (Session, Connection):
+def connect_db(db_path: str) -> tuple[Session, Connection]:
     """
-    Open a SQLite database for use with SQLAlchemy.
+    Open an existing SQLite file without changing the active database.
+
+    The session and connection share an engine and manage separate
+    transactions. Close both and dispose of the engine after use.
 
     Parameters
     ----------
@@ -212,13 +215,14 @@ def connect_db(db_path: str) -> (Session, Connection):
     Raises
     ------
     FileNotFoundError
-        If the database file does not exist.
+        If the path does not point to a file.
+    sqlalchemy.exc.SQLAlchemyError
+        If SQLAlchemy cannot open the database.
     """
-    print(db_path)
     if not os.path.isfile(db_path):
         raise FileNotFoundError(DB_NOT_FOUND_TEXT)
 
-    engine = sa.create_engine("sqlite:///" + db_path, echo=True)
-    session = sessionmaker(bind=engine)()
-    connection = engine.connect()
-    return session, connection
+    # A literal question mark in a filename must not start a URL query.
+    url = sa.URL.create("sqlite", database=db_path)
+    engine = sa.create_engine(url, echo=True)
+    return sessionmaker(bind=engine)(), engine.connect()

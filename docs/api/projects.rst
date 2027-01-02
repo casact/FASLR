@@ -40,6 +40,27 @@ Storage and queries
 
 .. autofunction:: faslr.connection.connect_db
 
+.. autofunction:: faslr.core.set_db
+
+Use ``connect_db`` to inspect a second file while keeping the current
+selection. For example, this query reads the sample database and checks
+that the selected path stays the same.
+
+.. code-block:: python
+
+   import faslr.core as core
+   from faslr.connection import connect_db
+
+   selected = core.db
+   session, connection = connect_db("sample.db")
+   try:
+       with connection, session:
+           print(connection.exec_driver_sql("SELECT name FROM segment").all())
+   finally:
+       connection.engine.dispose()
+
+   assert core.db == selected
+
 Project explorer
 ----------------
 

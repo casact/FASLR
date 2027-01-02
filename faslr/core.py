@@ -42,5 +42,18 @@ if os.path.isfile(config_path):
 
 
 def set_db(path: str | None) -> None:
+    """
+    Select the database path for the current process.
+
+    Parameters
+    ----------
+    path : str or None
+        Database path to remember, or None to clear the selection.
+
+    Notes
+    -----
+    This only updates ``core.db``. It does not open the file, change the
+    connection status or write the startup preference.
+    """
     global db
     db = path
