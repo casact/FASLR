@@ -1,3 +1,5 @@
+"""Verify database selection, creation and connection lifetimes."""
+
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import (
@@ -6,16 +8,7 @@ from unittest.mock import (
 )
 
 import pytest
-from pynput.keyboard import (
-    Controller,
-    Key,
-)
-from PyQt6.QtCore import (
-    Qt,
-    QTimer,
-)
 from PyQt6.QtWidgets import (
-    QApplication,
     QDialog,
     QFileDialog,
     QMessageBox,
@@ -167,60 +160,46 @@ def test_connection_dialog_new(
 
 
 def test_connection_dialog_replace(
-    qtbot: QtBot, override_db: pytest.fixture(), setup_config: str
+    qtbot: QtBot,
+    override_db: str,
 ) -> None:
     """
-    Test replacing an existing database through the connection dialog.
+    Preserve the file on cancellation and verify the confirmed replacement.
 
     Parameters
     ----------
     qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    override_db : pytest.fixture()
-        Name of the existing file to replace.
-    setup_config : pathlib.Path
-        Temporary application configuration file.
+        Manage the connection dialog.
+    override_db : str
+        Path to a private file containing the original text.
     """
-    db_name = override_db
+    dialog = ConnectionDialog()
+    qtbot.addWidget(dialog)
+    dialog.new_connection.setChecked(True)
+    dialog.show()
+    ok = dialog.button_box.button(dialog.ok_button)
+    assert ok is not None
 
-    def handle_override() -> None:
-        """Simulate keystrokes to confirm replacing the existing file."""
-        keyboard = Controller()
+    # Qt returns a path only after the user confirms the overwrite.
+    with (
+        patch.object(QFileDialog, "getSaveFileName") as picker,
+        patch.object(QMessageBox, "warning") as warning,
+    ):
+        picker.return_value = ("", "")
+        ok.click()
+        assert dialog.isVisible()
+        assert core.db is None
+        assert Path(override_db).read_text(encoding="utf-8") == "Original contents"
 
-        dialog_override = QApplication.activeModalWidget()
-        qtbot.addWidget(dialog_override)
+        picker.return_value = (override_db, "")
+        ok.click()
 
-        qtbot.waitUntil(callback=dialog_override.isVisible, timeout=5000)
-
-        keyboard.press(Key.tab)
-        keyboard.release(Key.tab)
-        keyboard.press(Key.enter)
-        keyboard.release(Key.enter)
-
-    def handle_dialog():
-        keyboard = Controller()
-
-        dialog = QApplication.activeModalWidget()
-        qtbot.addWidget(dialog)
-
-        qtbot.waitUntil(callback=dialog.isVisible, timeout=5000)
-        keyboard.type(db_name)
-        keyboard.press(Key.enter)
-        keyboard.release(Key.enter)
-
-        QTimer.singleShot(500, handle_override)
-
-    connection_dialog = ConnectionDialog()
-
-    connection_dialog.new_connection.setChecked(True)
-
-    QTimer.singleShot(500, handle_dialog)
-
-    qtbot.mouseClick(
-        connection_dialog.button_box.button(connection_dialog.ok_button),
-        Qt.MouseButton.LeftButton,
-        delay=1,
-    )
+    warning.assert_not_called()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    assert core.db == override_db
+    project = ProjectManager(override_db)
+    with closing(project.database):
+        assert project.contents() == ([], [])
 
 
 def test_connection_dialog_cancel(
