@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from faslr.constants import CONFIG_PATH
+from faslr.database import DatabaseManager
 
 
 def get_startup_db_path(config_path: str | Path = CONFIG_PATH) -> str:
@@ -43,6 +44,7 @@ connection_established = False
 
 # The startup preference initializes the active path once. Demos and the
 # connection dialog can then select a different database for this process.
+database: DatabaseManager | None = None
 db: str | None = None
 if os.path.isfile(config_path):
     db = get_startup_db_path(config_path=config_path)
@@ -50,19 +52,18 @@ if os.path.isfile(config_path):
         db = None
 
 
-def set_db(path: str | None) -> None:
+def set_db(path: str | DatabaseManager | None) -> None:
     """
-    Select the database path for the current process.
+    Select the database for the current process without changing startup settings.
 
     Parameters
     ----------
-    path : str or None
-        Database path to remember, or None to clear the selection.
-
-    Notes
-    -----
-    This only updates ``core.db``. It does not open the file, change the
-    connection status or write the startup preference.
+    path : str, DatabaseManager or None
+        An open project's manager, a file path for standalone use, or None
+        to clear the selection. The project retains ownership of its engine.
     """
-    global db
-    db = path
+    global database, db
+    if isinstance(path, DatabaseManager):
+        database, db = path, str(path.path)
+    else:
+        database, db = None, path

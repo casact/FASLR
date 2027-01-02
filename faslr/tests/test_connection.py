@@ -1,6 +1,7 @@
 import os
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from pynput.keyboard import (
@@ -14,20 +15,20 @@ from PyQt6.QtCore import (
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 from sqlalchemy import text
-from sqlalchemy.engine.base import Connection
-from sqlalchemy.orm.session import Session
+from sqlalchemy.event import listen
 
 import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import (
     ConnectionDialog,
     FaslrConnection,
-    connect_db,
+    populate_project_tree,
 )
 from faslr.constants import (
     DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,
 )
+from faslr.index import FIndex
 
 
 @pytest.fixture()
@@ -253,45 +254,32 @@ def test_faslr_connection(
     assert not missing.exists()
 
 
-def test_connect_db(
+def test_database_selection(
     sample_db: str,
-    tmp_path: Path,
+    qtbot: QtBot,
 ) -> None:
     """
-    Keep the active selection when opening another file or rejecting a path.
+    Verify index reads share the project engine until the window closes.
 
     Parameters
     ----------
     sample_db : str
-        Private sample database selected for the test.
-    tmp_path : Path
-        Directory for the second database and missing file.
+        Private project database with sample indices.
+    qtbot : QtBot
+        Manage the main window during the test.
     """
-    core.set_db(sample_db)
+    window = MainWindow()
+    qtbot.addWidget(window)
+    populate_project_tree(sample_db, window)
+    project = window.project_model.manager
+    assert project is not None
     assert core.db == sample_db
+    returned = Mock()
+    listen(project.engine, "checkin", returned)
+    FIndex(from_id=1)
+    returned.assert_called_once()
 
-    other = tmp_path / "Reserve studies?2027.db"
-    other.touch()
-    session, connection = connect_db(str(other))
-    try:
-        with connection, session:
-            assert isinstance(session, Session)
-            assert isinstance(connection, Connection)
-            query = "SELECT file FROM pragma_database_list WHERE name = 'main'"
-            for handle in (connection, session.connection()):
-                assert handle.exec_driver_sql(query).scalar_one() == str(other)
-            assert core.db == sample_db
-    finally:
-        connection.engine.dispose()
-
-    core.set_db(None)
-    assert core.db is None
-
-    core.set_db(str(other))
-    missing = tmp_path / "missing.db"
-    with pytest.raises(FileNotFoundError) as excinfo:
-        connect_db(str(missing))
-    assert not missing.exists()
-    assert core.db == str(other)
-
-    assert DB_NOT_FOUND_TEXT in str(excinfo.value)
+    window.close()
+    assert core.db is None and core.database is None
+    with pytest.raises(FileNotFoundError):
+        FIndex(from_id=1)

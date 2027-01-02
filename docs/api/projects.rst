@@ -28,7 +28,7 @@ level, moves it into a folder and checks the stored relationship.
            assert segments[0].segment_id == auto
            assert segments[0].folder_id == folder
        finally:
-           manager.engine.dispose()
+           manager.database.close()
 
 Storage and queries
 -------------------
@@ -58,31 +58,14 @@ Use ``closing`` to close the session and dispose of its engine after a query.
 
 .. autofunction:: faslr.core.get_startup_db_path(config_path=CONFIG_PATH)
 
-.. autofunction:: faslr.connection.connect_db
+Project and index queries share the active project's engine. Open a separate
+session for each operation with ``with manager.database.session() as session``.
+Only the owner closes the database manager.
+
+.. autoclass:: faslr.database.DatabaseManager
+   :members: close
 
 .. autofunction:: faslr.core.set_db
-
-Use ``connect_db`` to inspect a second file while keeping the current
-selection. For example, this query reads the sample database and checks
-that the selected path stays the same.
-
-.. code-block:: python
-
-   from sqlalchemy import select
-
-   import faslr.core as core
-   from faslr.connection import connect_db
-   from faslr.schema import SegmentTable
-
-   selected = core.db
-   session, connection = connect_db("sample.db")
-   try:
-       with connection, session:
-           print(session.scalars(select(SegmentTable.name)).all())
-   finally:
-       connection.engine.dispose()
-
-   assert core.db == selected
 
 Project explorer
 ----------------

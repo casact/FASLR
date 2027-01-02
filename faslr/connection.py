@@ -4,7 +4,6 @@ import logging
 import os
 from typing import TYPE_CHECKING
 
-import sqlalchemy as sa
 from PyQt6.QtCore import QEvent
 from PyQt6.QtWidgets import (
     QDialog,
@@ -14,16 +13,14 @@ from PyQt6.QtWidgets import (
     QRadioButton,
     QVBoxLayout,
 )
-from sqlalchemy.engine.base import Connection
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm.session import Session
 
 import faslr.core as core
 from faslr.constants import (
-    DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,
     QT_FILEPATH_OPTION,
 )
+from faslr.database import DatabaseManager
 from faslr.project.manager import ProjectManager
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -125,7 +122,7 @@ class ConnectionDialog(QDialog):
         if filename:
             if os.path.isfile(filename):
                 os.remove(filename)
-            ProjectManager(filename, create=True).engine.dispose()
+            ProjectManager(filename, create=True).database.close()
         return filename
 
     def reject(self) -> None:
@@ -167,14 +164,14 @@ def populate_project_tree(
     previous = model.manager
     model.load(manager)
     if previous:
-        previous.engine.dispose()
+        previous.database.close()
         tabs = main_window.analysis_pane
         for i in reversed(range(tabs.count())):
             widget = tabs.widget(i)
             if getattr(widget, "project_id", None) is not None:
                 main_window.remove_tab(i)
     main_window.project_pane.expandAll()
-    core.set_db(db_filename)
+    core.set_db(manager.database)
     core.connection_established = True
     main_window.connection_established = True
     main_window.db = db_filename
@@ -215,44 +212,13 @@ class FaslrConnection:
         db_path : str
             Path to the existing SQLite file.
         """
-        if not os.path.isfile(db_path):
-            raise FileNotFoundError(DB_NOT_FOUND_TEXT)
-
-        url = sa.URL.create("sqlite", database=db_path)
-        self.engine = sa.create_engine(url, echo=True)
-        self.session = Session(self.engine)
+        self._database = DatabaseManager(db_path)
+        self.engine = self._database.engine
+        self.session = self._database.session()
 
     def close(self) -> None:
         """Close the session and dispose of the engine."""
         try:
             self.session.close()
         finally:
-            self.engine.dispose()
-
-
-def connect_db(db_path: str) -> tuple[Session, Connection]:
-    """
-    Open an existing SQLite file without changing the active database.
-
-    The session and connection share an engine and manage separate
-    transactions. Close both and dispose of the engine after use.
-
-    Parameters
-    ----------
-    db_path : str
-        Path to the SQLite database.
-
-    Returns
-    -------
-    tuple[Session, Connection]
-        SQLAlchemy session and open connection to the database.
-
-    Raises
-    ------
-    FileNotFoundError
-        If the path does not point to a file.
-    sqlalchemy.exc.SQLAlchemyError
-        If SQLAlchemy cannot open the database.
-    """
-    db = FaslrConnection(db_path)
-    return db.session, db.engine.connect()
+            self._database.close()
