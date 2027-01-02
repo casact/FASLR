@@ -74,3 +74,27 @@ with a blank line. Underline each section heading with hyphens.
 
 Keep Python type annotations and docstrings consistent. Preserve Sphinx
 directive syntax in the reStructuredText documentation.
+
+## Pull request review guidelines
+
+- Give each PR one objective. Keep unrelated formatting in a separate PR.
+- Aim for 50–150 changed lines across at most five files. Smaller changes
+  are welcome. Count additions and deletions across the full PR, including
+  tests and documentation. Allow room above the target for those, but
+  discuss changes over 250 lines with the maintainer before proceeding.
+- Split larger features into steps that build and pass tests independently.
+  Include meaningful tests for changed behavior and update the relevant
+  documentation in the same PR.
+- For scheduled technical debt, group three classes or standalone functions
+  per PR. If four or five items remain for the day, keep them together in
+  the final PR. Count a class and its methods as one item.
+- Keep at most three agent-created PRs open at a time. Check the open PRs
+  and the full diff against the target branch before opening another.
+
+Include these sections in every PR description.
+
+- **Purpose** — Explain the problem this PR solves.
+- **Implementation** — Summarize the approach and key design decisions.
+- **Review order** — List the files or sections to read first.
+- **Verification** — Report checks run, results and any gaps.
+- **Follow-up** — Identify work intentionally deferred, if any.
