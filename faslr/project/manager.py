@@ -16,6 +16,7 @@ from uuid import uuid4
 from sqlalchemy import (
     URL,
     create_engine,
+    delete,
     event,
     inspect,
     select,
@@ -312,7 +313,5 @@ class ProjectManager:
             session.flush()
             if kind == "segment":
                 session.execute(
-                    ProjectTable.__table__.delete().where(
-                        ProjectTable.project_id == item_id
-                    )
+                    delete(ProjectTable).where(ProjectTable.project_id == item_id)
                 )
