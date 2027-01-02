@@ -33,7 +33,8 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$SSH_KEY" > "$key"
           unset SSH_KEY
-          remote=(ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST")
+          # Keep SSH from consuming the remaining directory names on stdin.
+          remote=(ssh -n -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST")
           root=/var/www/faslr.com/previews
 
           if [[ -n "$PR" ]]; then
