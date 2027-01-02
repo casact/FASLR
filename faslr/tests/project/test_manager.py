@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from faslr.project.manager import (
-    VERSION,
+    SCHEMA_VERSION,
     ProjectManager,
 )
 from faslr.schema import (
@@ -70,7 +70,9 @@ def test_segment_database(tmp_path: Path) -> None:
     with Session(reopened.engine) as session:
         assert session.get(ProjectTable, key) is None
         conn = session.connection()
-        assert conn.exec_driver_sql("PRAGMA user_version").scalar_one() == VERSION
+        assert (
+            conn.exec_driver_sql("PRAGMA user_version").scalar_one() == SCHEMA_VERSION
+        )
         assert conn.exec_driver_sql("PRAGMA foreign_key_check").all() == []
     reopened.engine.dispose()
 
