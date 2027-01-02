@@ -130,6 +130,28 @@ class ProjectManager:
         -------
         tuple[Sequence[FolderTable], Sequence[SegmentTable]]
             Folders followed by segments, each sorted by name.
+
+        Examples
+        --------
+        Create one segment at the root and another inside a folder. Use
+        ``folder_id`` to look up the folder name for each segment.
+
+        >>> from pathlib import Path
+        >>> from tempfile import TemporaryDirectory
+        >>> with TemporaryDirectory() as directory:
+        ...     manager = ProjectManager(Path(directory) / "example.db", create=True)
+        ...     try:
+        ...         personal = manager.save("folder", "Personal Lines")
+        ...         _ = manager.save("segment", "Workers Compensation")
+        ...         _ = manager.save("segment", "Auto", parent_id=personal)
+        ...         folders, segments = manager.contents()
+        ...     finally:
+        ...         manager.engine.dispose()
+        >>> names = {folder.folder_id: folder.name for folder in folders}
+        >>> for segment in segments:
+        ...     print(segment.name, names.get(segment.folder_id, "Top level"), sep=": ")
+        Auto: Personal Lines
+        Workers Compensation: Top level
         """
         with Session(self.engine) as session:
             return (
