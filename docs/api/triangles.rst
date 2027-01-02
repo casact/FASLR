@@ -54,6 +54,14 @@ For example, the 2013 personal auto injury coverage has 100,000 vehicle-years
 at $310 each. At 0.012 claims per vehicle-year and $16,000 per claim, expected
 losses are $19.2 million on $31 million of earned premium.
 
+The three segments share a synthetic annual scenario. Starting in 2014,
+multiply each prior year's level by one plus its change in ``ANNUAL_TRENDS``.
+For example, the 2020 scenario reduces insured vehicle-years by 1% and
+claims per vehicle-year by 18%. In 2021 severity rises 10% while premium
+rates stay flat. Rate increases catch up in later years.
+
+.. autoclass:: faslr.samples.db.assumptions.AnnualTrend
+
 .. autoclass:: faslr.samples.db.assumptions.SegmentAssumptions
 
 Demo database

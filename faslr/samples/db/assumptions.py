@@ -1,13 +1,52 @@
-"""Define the fictional ABC Insurance portfolio in 2013 US dollars."""
+"""Define ABC Insurance base values and synthetic annual changes."""
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 ASSUMPTION_VERSION = 1
 SEED = 20270101
 BASE_YEAR = 2013
-ANNUAL_EXPOSURE_GROWTH = 0.025
-ANNUAL_RATE_CHANGE = 0.04
-ANNUAL_SEVERITY_TREND = 0.04
+
+
+class AnnualTrend(NamedTuple):
+    """
+    Specify proportional changes from the preceding accident year.
+
+    Attributes
+    ----------
+    exposure : float
+        Change in insured vehicle-years.
+    rate : float
+        Change in premium per vehicle-year.
+    frequency : float
+        Change in claims per vehicle-year.
+    severity : float
+        Change in mean cost per claim.
+    """
+
+    exposure: float
+    rate: float
+    frequency: float
+    severity: float
+
+
+# The year identifies the resulting level, so 2014 is the first adjustment.
+ANNUAL_TRENDS = {
+    2014: AnnualTrend(0.025, 0.020, -0.010, 0.030),
+    2015: AnnualTrend(0.030, 0.025, 0.015, 0.035),
+    2016: AnnualTrend(0.035, 0.040, 0.010, 0.040),
+    2017: AnnualTrend(0.040, 0.055, -0.005, 0.025),
+    2018: AnnualTrend(0.045, 0.045, -0.020, 0.055),
+    2019: AnnualTrend(0.030, 0.025, -0.010, 0.045),
+    2020: AnnualTrend(-0.010, -0.020, -0.180, 0.065),
+    2021: AnnualTrend(0.015, 0.000, 0.080, 0.100),
+    2022: AnnualTrend(0.025, 0.030, 0.035, 0.085),
+    2023: AnnualTrend(0.020, 0.075, 0.025, 0.060),
+    2024: AnnualTrend(0.010, 0.115, 0.010, 0.055),
+    2025: AnnualTrend(0.015, 0.085, -0.010, 0.050),
+    2026: AnnualTrend(0.030, 0.050, -0.005, 0.045),
+    2027: AnnualTrend(0.035, 0.035, -0.015, 0.040),
+}
 
 
 @dataclass(frozen=True, kw_only=True)
