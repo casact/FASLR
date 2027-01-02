@@ -271,15 +271,17 @@ def test_connect_db(
     finally:
         connection.engine.dispose()
 
+    core.set_db(None)
+    assert core.db is None
+
+    core.set_db(str(other))
     missing = tmp_path / "missing.db"
     with pytest.raises(FileNotFoundError) as excinfo:
         connect_db(str(missing))
-    assert DB_NOT_FOUND_TEXT in str(excinfo.value)
     assert not missing.exists()
-    assert core.db == sample_db
+    assert core.db == str(other)
 
-    core.set_db(None)
-    assert core.db is None
+    assert DB_NOT_FOUND_TEXT in str(excinfo.value)
 
 
 def test_get_startup_db_path(setup_config: str) -> None:
