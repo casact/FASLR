@@ -133,10 +133,12 @@ class ProjectManager:
 
         Examples
         --------
-        Create one segment at the root and another inside a folder. Use
-        ``folder_id`` to look up the folder name for each segment.
+        Create one segment at the root and another inside a folder.
+        Print the returned tuple to see the list of folders followed by
+        the list of segments. Object addresses vary between runs.
 
         >>> from pathlib import Path
+        >>> from pprint import pprint
         >>> from tempfile import TemporaryDirectory
         >>> with TemporaryDirectory() as directory:
         ...     manager = ProjectManager(Path(directory) / "example.db", create=True)
@@ -144,9 +146,18 @@ class ProjectManager:
         ...         personal = manager.save("folder", "Personal Lines")
         ...         _ = manager.save("segment", "Workers Compensation")
         ...         _ = manager.save("segment", "Auto", parent_id=personal)
-        ...         folders, segments = manager.contents()
+        ...         result = manager.contents()
         ...     finally:
         ...         manager.engine.dispose()
+        >>> pprint(result, width=60)  # doctest: +ELLIPSIS
+        ([<faslr.schema.FolderTable object at 0x...>],
+         [<faslr.schema.SegmentTable object at 0x...>,
+          <faslr.schema.SegmentTable object at 0x...>])
+
+        Unpack the same tuple and use ``folder_id`` to look up each
+        segment's folder. A segment with no folder is at the top level.
+
+        >>> folders, segments = result
         >>> names = {folder.folder_id: folder.name for folder in folders}
         >>> for segment in segments:
         ...     print(segment.name, names.get(segment.folder_id, "Top level"), sep=": ")
