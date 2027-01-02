@@ -50,6 +50,12 @@ from PyQt6.QtWidgets import (
 After editing Python files, run `uv run --locked ruff check .` and
 `uv run --locked ruff format --check .` from the repository root.
 
+## Qt styling
+
+Define styles in the corresponding module under `faslr/style/`. Widgets
+apply those styles. For theme-dependent stylesheets, pass the color scheme
+to a function that returns the Qt stylesheet.
+
 ## Python docstrings
 
 Write complete docstrings for new Python modules, classes, functions, and
