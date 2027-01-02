@@ -1,4 +1,3 @@
-import os
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import (
@@ -18,6 +17,7 @@ from PyQt6.QtCore import (
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
+    QFileDialog,
     QMessageBox,
 )
 from pytestqt.qtbot import QtBot
@@ -26,55 +26,51 @@ from sqlalchemy.event import listen
 
 import faslr.database.core as core
 from faslr.__main__ import MainWindow
-from faslr.constants import (
-    DB_NOT_FOUND_TEXT,
-    DEFAULT_DIALOG_PATH,
-)
+from faslr.constants import DB_NOT_FOUND_TEXT
 from faslr.database.connection import (
     ConnectionDialog,
     FaslrConnection,
     populate_project_tree,
 )
 from faslr.index import FIndex
+from faslr.project.manager import ProjectManager
 
 
 @pytest.fixture()
-def new_db() -> str:
+def new_db(tmp_path: Path) -> Path:
     """
-    Reserve a database filename and clean up the file after the test.
+    Reserve a private destination without creating the database.
 
-    Yields
-    ------
-    str
-        Filename reserved for the new database.
+    Parameters
+    ----------
+    tmp_path : pathlib.Path
+        Directory isolated to this test by pytest.
+
+    Returns
+    -------
+    pathlib.Path
+        Destination for the database save dialog.
     """
-    db_name = "unittest.db"
-    yield db_name
-    db_path = DEFAULT_DIALOG_PATH + "/" + db_name
-
-    if os.path.isfile(db_path):
-        os.remove(db_path)
+    return tmp_path / "unittest.db"
 
 
 @pytest.fixture()
-def override_db() -> str:
+def override_db(new_db: Path) -> str:
     """
-    Create a file for the database overwrite test and clean it up afterward.
+    Prepare an existing file for the overwrite dialog.
 
-    Yields
-    ------
+    Parameters
+    ----------
+    new_db : pathlib.Path
+        Private destination supplied by the new database fixture.
+
+    Returns
+    -------
     str
-        Name of the file created for the overwrite test.
+        Absolute filename to enter in the save dialog.
     """
-    db_name = "unittest.db"
-    db_path = DEFAULT_DIALOG_PATH + "/" + db_name
-
-    Path(db_path).touch()
-
-    yield db_name
-
-    if os.path.isfile(db_path):
-        os.remove(db_path)
+    new_db.write_text("Original contents", encoding="utf-8")
+    return str(new_db)
 
 
 def test_connection_dialog_existing(
@@ -120,43 +116,54 @@ def test_connection_dialog_existing(
     assert window.project_model.findItems("USA")
 
 
-def test_connection_dialog_new(qtbot: QtBot, new_db: str, setup_config: str) -> None:
+def test_connection_dialog_new(
+    qtbot: QtBot,
+    new_db: Path,
+) -> None:
     """
-    Test whether the connection dialog can create a new database and connect to it.
+    Cancel a save, then create a database and reopen a saved segment.
 
     Parameters
     ----------
     qtbot : QtBot
-        Qt test fixture for widget interaction and cleanup.
-    new_db : str
-        Filename for the new test database.
-    setup_config : pathlib.Path
-        Temporary application configuration file.
+        Manage the connection dialog.
+    new_db : pathlib.Path
+        Destination for the new database.
     """
-    db_name = new_db
+    dialog = ConnectionDialog()
+    qtbot.addWidget(dialog)
+    dialog.new_connection.setChecked(True)
+    dialog.show()
+    ok = dialog.button_box.button(dialog.ok_button)
+    assert ok is not None
 
-    def handle_dialog():
-        keyboard = Controller()
+    with (
+        patch.object(QFileDialog, "getSaveFileName") as picker,
+        patch.object(QMessageBox, "warning") as warning,
+    ):
+        picker.return_value = ("", "")
+        ok.click()
+        assert dialog.isVisible()
+        assert not new_db.exists()
+        assert core.db is None
 
-        dialog = QApplication.activeModalWidget()
-        qtbot.addWidget(dialog)
+        picker.return_value = (str(new_db), "")
+        ok.click()
+    warning.assert_not_called()
+    assert dialog.result() == QDialog.DialogCode.Accepted
+    assert core.db == str(new_db)
+    assert new_db.is_file()
 
-        qtbot.waitUntil(callback=dialog.isVisible, timeout=5000)
-        keyboard.type(db_name)
-        keyboard.press(Key.enter)
-        keyboard.release(Key.enter)
+    project = ProjectManager(new_db)
+    with closing(project.database):
+        assert project.contents() == ([], [])
+        segment_id = project.save("segment", "Auto")
 
-    connection_dialog = ConnectionDialog()
-
-    connection_dialog.new_connection.setChecked(True)
-
-    QTimer.singleShot(500, handle_dialog)
-
-    qtbot.mouseClick(
-        connection_dialog.button_box.button(connection_dialog.ok_button),
-        Qt.MouseButton.LeftButton,
-        delay=1,
-    )
+    reopened = ProjectManager(new_db)
+    with closing(reopened.database):
+        _, segments = reopened.contents()
+        saved = [(row.segment_id, row.name) for row in segments]
+        assert saved == [(segment_id, "Auto")]
 
 
 def test_connection_dialog_replace(
