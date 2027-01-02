@@ -38,6 +38,24 @@ the right identifies the CSV in ``faslr/samples/``.
    :start-at: samples = {
    :end-at: }
 
+ABC Insurance assumptions
+-------------------------
+
+The fictional ABC Insurance portfolio is a starting point for a synthetic
+sample. The current demo database still uses the existing tutorial data.
+The assumptions are illustrative and have not been calibrated to market data.
+
+In ``faslr.samples.db.assumptions``, ``PORTFOLIO`` groups two personal auto
+coverages on the same vehicles and a smaller commercial fleet. Compare
+property damage with bodily injury to study short and long settlement times.
+Count the personal auto vehicles only once when measuring fleet size.
+
+For example, the 2013 personal auto injury coverage has 100,000 vehicle-years
+at $310 each. At 0.012 claims per vehicle-year and $16,000 per claim, expected
+losses are $19.2 million on $31 million of earned premium.
+
+.. autoclass:: faslr.samples.db.assumptions.SegmentAssumptions
+
 Demo database
 -------------
 
