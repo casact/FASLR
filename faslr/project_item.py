@@ -1,3 +1,5 @@
+from typing import Final
+
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import (
     QColor,
@@ -23,7 +25,7 @@ class ProjectItem(QStandardItem):
     ----------
     text : str
         The text label of the project item.
-    segment_level : str
+    segment_level : ItemKind
         The item type, either folder or segment.
     font_size : int, optional
         The font size of the label in the project tree.
@@ -46,7 +48,9 @@ class ProjectItem(QStandardItem):
         project_font = QFont(DEFAULT_PROJECT_FONT, font_size)
         project_font.setBold(set_bold)
 
-        theme = QGuiApplication.styleHints().colorScheme()
+        hints = QGuiApplication.styleHints()
+        assert hints is not None
+        theme = hints.colorScheme()
         if segment_level == "segment":
             self.setIcon(segment_icon(theme))
 
@@ -59,15 +63,13 @@ class ProjectItem(QStandardItem):
         else:
             self.text_color = text_color
 
-        self.segment_level: ItemKind = segment_level
+        self.segment_level: Final[ItemKind] = segment_level
         self.text_color = self.text_color
         self.setForeground(self.text_color)
         self.setFont(project_font)
         self.setText(text)
 
-        QGuiApplication.styleHints().colorSchemeChanged.connect(
-            self.toggle_light_dark_text
-        )  # noqa
+        hints.colorSchemeChanged.connect(self.toggle_light_dark_text)
 
     def display_path(self) -> str:
         """
