@@ -25,7 +25,10 @@ def sync_launcher_icon(icon_name: str) -> None:
     Preserve custom icons and other desktop entry fields. A missing or
     unwritable launcher must never prevent the application from starting.
 
-    :param icon_name: Filename of the icon used by the window and tray.
+    Parameters
+    ----------
+    icon_name : str
+        Filename of the icon used by the window and tray.
     """
     if not IS_DEVELOPMENT:
         return

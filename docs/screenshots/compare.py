@@ -8,23 +8,39 @@ from urllib.parse import quote
 
 
 def images(root: Path) -> dict[Path, Path]:
-    """Index captures by feature and name.
+    """
+    Index captures by feature and name.
 
-    :param root: Directory to search recursively for PNG files.
-    :return: Paths relative to the screenshot directory mapped to their source files.
-    :rtype: dict[Path, Path]
+    Parameters
+    ----------
+    root : Path
+        Directory to search recursively for PNG files.
+
+    Returns
+    -------
+    dict[Path, Path]
+        Paths relative to the screenshot directory mapped to their source files.
     """
     return {path.relative_to(root): path for path in root.rglob("*.png")}
 
 
 def report(before: Path, after: Path, output: Path) -> None:
-    """Show additions, removals and changed images at their original resolution.
+    """
+    Show additions, removals and changed images at their original resolution.
 
-    :param before: Directory of baseline screenshots.
-    :param after: Directory of newly rendered screenshots.
-    :param output: Directory for the HTML report and copies of the affected images.
-    :rtype: None
-    :raises ValueError: If the new screenshot directory contains no PNGs.
+    Parameters
+    ----------
+    before : Path
+        Directory of baseline screenshots.
+    after : Path
+        Directory of newly rendered screenshots.
+    output : Path
+        Directory for the HTML report and copies of the affected images.
+
+    Raises
+    ------
+    ValueError
+        If the new screenshot directory contains no PNGs.
     """
     base = images(before)
     current = images(after)

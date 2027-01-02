@@ -1,6 +1,4 @@
-"""
-Defines the FModelIndex widget, used to add trends into a loss model, along with supporting classes.
-"""
+"""Widgets for applying trend indexes to a loss model."""
 
 from __future__ import annotations
 
@@ -44,11 +42,12 @@ if TYPE_CHECKING:
 class FModelIndex(QWidget):
     def __init__(self, parent: FModelWidget = None):
         """
-        Widget that serves as a staging area for adding indexes to a model. In the case of composite indexes,
-        it multiplicatively combines the component indexes.
+        Collect indexes for a model and multiply their effects for a composite.
 
-        :param parent: The widget for the parent model, e.g., development, expected loss, BF, etc.
-        :type parent: FModelWidget
+        Parameters
+        ----------
+        parent : FModelWidget, optional
+            The widget for the parent model, e.g., development, expected loss, BF, etc.
         """
         super().__init__()
 
@@ -92,11 +91,12 @@ class FModelIndex(QWidget):
 class IndexSelector(QWidget):
     def __init__(self, parent: FModelIndex = None):
         """
-        Widget used for adding indexes to an actuarial model. If paired with a corresponding IndexTableView or
-        IndexMatrixView, can be used to preview index values by selecting them.
+        Add indexes to a model and preview them in a linked table or matrix.
 
-        :param parent: The parent widget of the IndexSelector.
-        :type parent: FModelIndex
+        Parameters
+        ----------
+        parent : FModelIndex, optional
+            The parent widget of the IndexSelector.
         """
         super().__init__()
 
@@ -150,21 +150,20 @@ class IndexSelector(QWidget):
 
 class IndexListView(QWidget):
     """
-    ListsView showing the indexes that have been added to a model. Typically contains indexes of one type, e.g.,
-    loss or premium indexes.
+    A list of indexes applied to a model, typically for losses or premiums.
 
     Parameters
     ----------
-
-    parent: Optional[IndexSelector]
+    parent : IndexSelector, optional
         The containing IndexSelector widget.
-    label: Optional[str]
-        The text label to be placed above the embedded ListView. i.e., "Premium Indexes".
-    p_tool_tip: Optional[str]
+    label : str, optional
+        The text label to be placed above the embedded ListView. i.e., "Premium
+        Indexes".
+    p_tool_tip : str, optional
         The tooltip to be displayed when hovering over the plus button.
-    m_tool_tip: Optional[str]
+    m_tool_tip : str, optional
         The tooltip to be displayed when hovering over the minus button.
-    prem_loss: Optional[Literal['premium', 'loss']]
+    prem_loss : Literal['premium', 'loss'], optional
         Used to indicate whether the ListView contains premium or loss indexes.
     """
 
@@ -237,10 +236,7 @@ class IndexListView(QWidget):
         )
 
     def add_index(self) -> None:
-        """
-        Launches an IndexInventory dialog box to add an index the model.
-        """
-
+        """Open the index inventory to add an index to the model."""
         index_inventory = IndexInventory(parent=self)
 
         index_inventory.exec()
@@ -249,9 +245,7 @@ class IndexListView(QWidget):
         self.update_parent_model()
 
     def remove_premium_index(self) -> None:
-        """
-        Removes the selected index(es) from the IndexListView.
-        """
+        """Remove the selected indexes from the list."""
         selected_indexes = self.index_view.selectedIndexes()
 
         for idx in selected_indexes:
@@ -280,9 +274,7 @@ class IndexListView(QWidget):
         self.update_parent_model()
 
     def update_parent_model(self):
-        """
-        If accompanied by a loss model, update the loss model.
-        """
+        """If accompanied by a loss model, update the loss model."""
         if hasattr(self.parent_model, "selection_tab"):
             indexes = [self.model.item(x).findex for x in range(self.model.rowCount())]  # noqa
 
@@ -292,9 +284,7 @@ class IndexListView(QWidget):
 
 
 class IndexListModel(QStandardItemModel):
-    """
-    Model for the IndexListView.
-    """
+    """Model for the IndexListView."""
 
     def __init__(self):
         super().__init__()

@@ -15,11 +15,18 @@ from faslr.utilities.sample import load_sample
 
 @screenshot("analysis/exhibit-builder")
 def exhibit_builder(window: MainWindow):
-    """Add the first four columns to the exhibit.
+    """
+    Add the first four columns to the exhibit.
 
-    :param window: Main window supplied by the scene renderer.
-    :return: Framed workspace with the first four exhibit columns.
-    :rtype: QPixmap
+    Parameters
+    ----------
+    window : MainWindow
+        Main window supplied by the scene renderer.
+
+    Returns
+    -------
+    QPixmap
+        Framed workspace with the first four exhibit columns.
     """
     workspace(window)
     triangle = load_sample("xyz")

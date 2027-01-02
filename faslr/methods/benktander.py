@@ -1,6 +1,4 @@
-"""
-Classes for the Benktander method.
-"""
+"""Classes for the Benktander method."""
 
 from __future__ import annotations
 
@@ -57,13 +55,14 @@ class BenktanderWidget(FModelWidget):
 
     Parameters
     ----------
-    triangles: Optional[List[Chainladder]]
+    triangles : List[Chainladder], optional
         The underlying triangles for the B-F technique.
-    premium: Optional[list]
-    averages: Optional[DataFrame]
-        A DataFrame containing metadata on average types, i.e., all-year straight, 3-year volume-weighted, etc.
-        The application by default will take this data from the underlying database, but this argument will
-        override that query.
+    premium : list, optional
+        Premium amounts by origin period.
+    averages : DataFrame, optional
+        A DataFrame containing metadata on average types, i.e., all-year straight,
+        3-year volume-weighted, etc. The application by default will take this data from
+        the underlying database, but this argument will override that query.
     """
 
     def __init__(
@@ -123,9 +122,7 @@ class BenktanderWidget(FModelWidget):
 
 
 class BenktanderAprioriWidget(QWidget):
-    """
-    The shows the first iteration of the Benktander method, i.e., the Bornhuetter-Ferguson result.
-    """
+    """The first Benktander iteration, equivalent to Bornhuetter–Ferguson."""
 
     def __init__(self, parent: BenktanderWidget):
         super().__init__()

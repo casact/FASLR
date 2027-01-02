@@ -1,6 +1,4 @@
-"""
-Demo for the About dialog box.
-"""
+"""Demo for the About dialog box."""
 
 import sys
 

@@ -12,8 +12,17 @@ if TYPE_CHECKING:  # pragma: no cover
 def table_from_tri(triangle: Chainladder) -> DataFrame:
     """
     Summarize fitted chain ladder model in 2-D table format.
-    """
 
+    Parameters
+    ----------
+    triangle : Chainladder
+        Fitted chain ladder model to summarize.
+
+    Returns
+    -------
+    DataFrame
+        Summary of the fitted model by origin period.
+    """
     origin = fetch_origin(triangle=triangle)
     diagonal = fetch_latest_diagonal(triangle=triangle)
     column = triangle.X_.columns[0]

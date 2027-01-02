@@ -89,6 +89,7 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = [
+    "D213",
     "E4",
     "E7",
     "E9",

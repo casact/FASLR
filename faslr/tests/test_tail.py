@@ -12,12 +12,18 @@ from faslr.tail import (
 @pytest.fixture()
 def tail_pane(qtbot: QtBot) -> TailPane:
     """
-    Common tail pane used for testing.
+    Create the shared tail analysis pane for tests.
 
-    :param qtbot: The QtBot fixture.
-    :return: A tail pane.
+    Parameters
+    ----------
+    qtbot : QtBot
+        Qt test fixture for widget interaction and cleanup.
+
+    Yields
+    ------
+    TailPane
+        Tail analysis pane initialized with the general insurance triangle.
     """
-
     triangle = cl.load_sample("genins")
     tail_pane = TailPane(triangle=triangle)
 
@@ -30,10 +36,11 @@ def test_tail_constant(tail_pane: TailPane) -> None:
     """
     Test constant tail type.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.tail_candidates[0].gb_tail_type.constant_btn.setChecked(True)
 
 
@@ -41,10 +48,11 @@ def test_tail_curve(tail_pane: TailPane) -> None:
     """
     Test curve tail type.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.tail_candidates[0].gb_tail_type.curve_btn.setChecked(True)
 
 
@@ -52,8 +60,10 @@ def test_tail_bondy(tail_pane: TailPane) -> None:
     """
     Test Bondy tail type.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
     tail_pane.tail_candidates[0].gb_tail_type.bondy_btn.setChecked(True)
 
@@ -62,10 +72,11 @@ def test_tail_clark(tail_pane: TailPane) -> None:
     """
     Test Clark tail type.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.tail_candidates[0].gb_tail_type.clark_btn.setChecked(True)
 
 
@@ -73,8 +84,10 @@ def test_tail_bar(tail_pane: TailPane) -> None:
     """
     Test toggling of tail comparison bar chart.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
     tail_pane.graph_toggle_btns.tail_comps_btn.click()
 
@@ -83,10 +96,11 @@ def test_tail_extrap(tail_pane: TailPane) -> None:
     """
     Test toggling of tail extrapolation chart.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.graph_toggle_btns.extrap_btn.click()
 
 
@@ -94,10 +108,11 @@ def test_tail_fit(tail_pane: TailPane) -> None:
     """
     Test toggling of regression chart type.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.tail_candidates[0].gb_tail_type.curve_btn.setChecked(True)
     tail_pane.graph_toggle_btns.reg_btn.click()
 
@@ -106,10 +121,11 @@ def test_add_tail_candidate(tail_pane: TailPane) -> None:
     """
     Test adding a tail candidate.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.config_tabs.add_remove_btns.add_btn.click()
 
 
@@ -117,10 +133,11 @@ def test_remove_tail_candidate(tail_pane: TailPane) -> None:
     """
     Test removing a tail candidate.
 
-    :param tail_pane: The tail_pane fixture.
-    :return: None
+    Parameters
+    ----------
+    tail_pane : TailPane
+        Tail analysis pane populated with the sample triangle.
     """
-
     tail_pane.config_tabs.add_remove_btns.add_btn.click()
     tail_pane.config_tabs.add_remove_btns.remove_btn.click()
 

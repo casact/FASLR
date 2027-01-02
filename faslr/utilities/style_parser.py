@@ -8,16 +8,34 @@ from faslr.style.triangle import LOWER_DIAG_COLOR_LIGHT
 def extract_style(html_str: str) -> str:
     """
     Extract the contents of the style tag from an HTML string.
-    """
 
+    Parameters
+    ----------
+    html_str : str
+        HTML document containing the embedded stylesheet.
+
+    Returns
+    -------
+    str
+        CSS between the opening and closing style tags.
+    """
     return html_str.split('<style type="text/css">')[1].split("</style>")[0]
 
 
 def extract_color_mappings(style_str: str) -> list:
     """
-    Split the individual color mappings from the style string and store them in a list.
-    """
+    Split the heatmap stylesheet into individual color mappings.
 
+    Parameters
+    ----------
+    style_str : str
+        CSS extracted from the triangle heatmap.
+
+    Returns
+    -------
+    list
+        Style rules mapping cell selectors to colors.
+    """
     # Don't include last element, which is an extraneous newline.
     return str(style_str.split("{")).split("}")[:-1]
 
@@ -30,14 +48,20 @@ def parse_styler(
     ],
 ) -> DataFrame:
     """
-    Takes a triangle, calculates the heatmap, and then returns a dataframe of the colors. Used in
-    implementing the heatmap functionality from chainladder to FASLR table.
+    Extract the cell colors from a chainladder link ratio heatmap.
 
-    :param triangle:
-    :param cmap:
-    :return:
+    Parameters
+    ----------
+    triangle : Triangle
+        Triangle whose link ratios determine the cell colors.
+    cmap : str or Colormap
+        Matplotlib colormap or registered colormap name.
+
+    Returns
+    -------
+    DataFrame
+        Hexadecimal cell colors aligned with the link ratio triangle.
     """
-
     # Extract HTML from triangle heatmap.
     heatmap_html: str = triangle.link_ratio.heatmap(cmap=cmap).data
 
