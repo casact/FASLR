@@ -64,6 +64,11 @@ creates ``faslr/faslr.ini`` only if it is missing.
    uv run --locked python faslr/samples/db/generate_sample_db.py
    uv run --locked python faslr/tests/copy_config.py
 
+Pytest discovers tests under ``faslr/tests``. Request the ``setup_config``
+fixture for a writable copy of the configuration template or ``sample_db``
+for a writable copy of the generated database. Each test gets its own
+temporary directory. The fixtures remove their copies during teardown.
+
 From a desktop session, run the suite with coverage and look for the
 ``TOTAL`` row at the end of the coverage table.
 
