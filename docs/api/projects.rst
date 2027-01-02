@@ -38,6 +38,8 @@ Storage and queries
 
 .. autofunction:: faslr.project.queries.segment_views
 
+.. autofunction:: faslr.core.get_startup_db_path(config_path=CONFIG_PATH)
+
 .. autofunction:: faslr.connection.connect_db
 
 Project explorer

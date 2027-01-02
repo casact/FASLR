@@ -1,29 +1,38 @@
+"""Track the active database and read the saved startup preference."""
+
 import configparser
 import os
+from pathlib import Path
 
 from faslr.constants import CONFIG_PATH
 
 
-def get_startup_db_path(config_path: str = CONFIG_PATH) -> str:
+def get_startup_db_path(config_path: str | Path = CONFIG_PATH) -> str:
     """
     Read the startup database path from the configuration file.
 
     Parameters
     ----------
-    config_path : str, optional
-        Path to the configuration file containing the startup settings.
+    config_path : str or pathlib.Path, optional
+        INI file to read. Defaults to the application configuration file.
 
     Returns
     -------
     str
-        Database path stored in the startup connection settings.
+        Saved path without checking whether the database exists. The default
+        template stores the string ``"None"``. At startup, FASLR treats that
+        value and an empty string as no selection.
+
+    Raises
+    ------
+    KeyError
+        If the file cannot be read or lacks the startup section or option.
+    configparser.Error
+        If the INI syntax or value interpolation is invalid.
     """
     config = configparser.ConfigParser()
     config.read(config_path)
-    config.sections()
-    startup_db = config["STARTUP_CONNECTION"]["startup_db"]
-
-    return startup_db
+    return config["STARTUP_CONNECTION"]["startup_db"]
 
 
 config_path: str = CONFIG_PATH
