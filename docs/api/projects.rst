@@ -1,23 +1,58 @@
 Projects and data import
 ========================
 
-Use the :doc:`project tree </user/interface/project>` to browse projects
-by country, state and line of business.
+A segment owns data views through its persistent ID. A folder determines
+where the segment appears in the :doc:`project tree </user/interface/project>`.
+Moving a segment changes its folder and preserves its ID.
+
+Create and move a segment
+-------------------------
+
+This example uses a temporary SQLite file. It creates a segment at the top
+level, moves it into a folder and checks the stored relationship.
+
+.. code-block:: python
+
+   from pathlib import Path
+   from tempfile import TemporaryDirectory
+
+   from faslr.manager import ProjectManager
+
+   with TemporaryDirectory() as directory:
+       manager = ProjectManager(Path(directory) / "example.db", create=True)
+       try:
+           auto = manager.save("segment", "Auto injury")
+           folder = manager.save("folder", "Personal Lines")
+           manager.save("segment", "Auto injury", parent_id=folder, item_id=auto)
+           folders, segments = manager.contents()
+           assert segments[0].segment_id == auto
+           assert segments[0].folder_id == folder
+       finally:
+           manager.engine.dispose()
+
+Storage and queries
+-------------------
+
+.. autoclass:: faslr.manager.ProjectManager
+   :members: contents, save, delete, write_transaction
+
+.. autofunction:: faslr.utilities.queries.segment_views
+
+.. autofunction:: faslr.connection.connect_db
 
 Project explorer
 ----------------
 
-.. autofunction:: faslr.connection.connect_db
-
 .. autofunction:: faslr.connection.populate_project_tree
 
 .. autoclass:: faslr.project.ProjectModel
+   :members: load, folder_paths
 
 .. autoclass:: faslr.project.ProjectDialog
-   :members: validate_input
+   :members: save
 
 .. autoclass:: faslr.project.ProjectTreeView
-   :members: open, get_uuid
+   :members: open_segment, refresh, show_menu, delete_item
 
 Import workflow
 ---------------

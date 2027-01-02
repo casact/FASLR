@@ -35,6 +35,8 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 import faslr.core as core
 from faslr.analysis import AnalysisTab
@@ -42,7 +44,6 @@ from faslr.base_table import (
     FAbstractTableModel,
     FTableView,
 )
-from faslr.connection import FaslrConnection
 from faslr.constants import (
     DEVELOPMENT_FIELDS,
     GRAINS,
@@ -52,15 +53,15 @@ from faslr.constants import (
     QT_FILEPATH_OPTION,
     SAMPLE_DIALOG_PATH,
 )
+from faslr.manager import ProjectManager
 from faslr.schema import (
     ProjectViewData,
     ProjectViewTable,
 )
 from faslr.utilities import open_item_tab
+from faslr.utilities.queries import segment_views
 
 if TYPE_CHECKING:  # pragma no cover
-    from pandas import DataFrame
-
     from faslr.__main__ import MainWindow
 
 # Starting contents of data preview when no files have been uploaded yet
@@ -115,15 +116,43 @@ class DataPane(QWidget):
 
     def __init__(
         self,
-        project_id: str = None,
-        parent: QTabWidget = None,
-        main_window: MainWindow = None,
-    ):
+        project_id: str | None = None,
+        parent: QTabWidget | None = None,
+        main_window: MainWindow | None = None,
+    ) -> None:
+        """
+        Bind a data pane to a segment in the current project manager.
+
+        Parameters
+        ----------
+        project_id : str, optional
+            Segment UUID. If omitted, use the only segment in the database.
+        parent : QTabWidget, optional
+            Tab widget containing this pane.
+        main_window : MainWindow, optional
+            Window providing the project manager. Standalone panes use the active
+            database.
+
+        Raises
+        ------
+        ValueError
+            If no ID is supplied and the database has zero or multiple segments.
+        """
         super().__init__()
 
         self.wizard = None
         self.main_window = main_window
         self.parent = parent
+        # Bind the pane to its original manager, even if another window connects.
+        self.manager = main_window.project_model.manager if main_window else None
+        if self.manager is None:
+            self.manager = ProjectManager(core.db)
+        if project_id is None:
+            # Standalone demos may open a single-segment sample directly.
+            _, segments = self.manager.contents()
+            if len(segments) != 1:
+                raise ValueError("Choose a segment before opening its data.")
+            project_id = segments[0].segment_id
         self.project_id = project_id
         self.triangle = None  # for testing purposes, will store triangle data in db later so remove once that is done
         self.data = None
@@ -190,12 +219,28 @@ class DataPane(QWidget):
         self,
         name: str,
         description: str,
-        created,
-        modified,
-    ):
+        created: dt.datetime,
+        modified: dt.datetime,
+    ) -> int:
+        """
+        Store an imported view and its triangle rows in one transaction.
 
-        faslr_conn = FaslrConnection(db_path=core.db)
+        Parameters
+        ----------
+        name : str
+            Display name of the data view.
+        description : str
+            Description of the imported claims data.
+        created : datetime.datetime
+            Creation time of the view.
+        modified : datetime.datetime
+            Time of the last change.
 
+        Returns
+        -------
+        int
+            Database ID assigned to the saved view.
+        """
         project_view = ProjectViewTable(
             name=name,
             description=description,
@@ -208,43 +253,21 @@ class DataPane(QWidget):
             project_id=self.project_id,
         )
 
-        faslr_conn.session.add(project_view)
-
-        faslr_conn.session.flush()
-        view_id = project_view.view_id
-
         data = self.data.copy()
-
         data.columns = [
             "accident_year",
             "calendar_year",
             "paid_loss",
             "reported_loss",
         ]
-
-        data["view_id"] = view_id
-        #
-        # data.to_sql(
-        #     name='project_view_data',
-        #     con=connection,
-        #     index=False,
-        #     if_exists='append'
-        # )
-
-        data_list = data.to_dict("records")
-
-        obj_list = []
-        for record in data_list:
-            data_obj = ProjectViewData(**record)
-            obj_list.append(data_obj)
-
-        faslr_conn.session.add_all(obj_list)
-
-        faslr_conn.session.commit()
-
-        faslr_conn.connection.close()
-
-        return view_id
+        with Session(self.manager.engine) as session, session.begin():
+            session.add(project_view)
+            session.flush()
+            data["view_id"] = project_view.view_id
+            session.add_all(
+                ProjectViewData(**record) for record in data.to_dict("records")
+            )
+            return project_view.view_id
 
 
 class DataImportWizard(QWidget):
@@ -253,8 +276,11 @@ class DataImportWizard(QWidget):
     one to specify the triangle arguments, and the other to preview the resulting triangles.
     """
 
-    def __init__(self, parent: DataPane = None):
-        super().__init__()
+    def __init__(
+        self,
+        parent: DataPane | None = None,
+    ) -> None:
+        super().__init__(parent, Qt.WindowType.Window)
 
         self.setWindowTitle("Import Wizard")
         self.triangle = None
@@ -321,8 +347,11 @@ class ImportArgumentsTab(QWidget):
     triangle arguments.
     """
 
-    def __init__(self, parent: DataImportWizard = None):
-        super().__init__()
+    def __init__(
+        self,
+        parent: DataImportWizard | None = None,
+    ) -> None:
+        super().__init__(parent, Qt.WindowType.Window)
 
         self.setWindowTitle("Import Wizard")
         self.parent = parent
@@ -763,8 +792,8 @@ class TrianglePreviewTab(QWidget):
 class ProjectDataModel(FAbstractTableModel):
     def __init__(
         self,
-        parent: DataPane = None,
-    ):
+        parent: DataPane | None = None,
+    ) -> None:
         super().__init__()
 
         self.parent = parent
@@ -777,39 +806,10 @@ class ProjectDataModel(FAbstractTableModel):
             "Modified",
         ]
 
-        def read_sql(fc: FaslrConnection) -> DataFrame:
-
-            df_res = pd.read_sql_table(table_name="project_view", con=fc.connection)
-
-            df_res = df_res[
-                [
-                    "view_id",
-                    "name",
-                    "description",
-                    "created",
-                    "modified",
-                ]
-            ]
-            df_res.columns = column_list
-
-            return df_res
-
-        # If running from main application, read project views from the database. Otherwise, return blank if
-        # running in standalone demo mode.
-        if self.parent.main_window:
-            faslr_connection = FaslrConnection(db_path=core.db)
-
-            df = read_sql(fc=faslr_connection)
-
-        elif core:
-            faslr_connection = FaslrConnection(db_path=core.db)
-
-            df = read_sql(fc=faslr_connection)
-
-        else:
-            df = pd.DataFrame(columns=column_list)
-
-        self._data = df
+        query = segment_views(parent.project_id)
+        with parent.manager.engine.connect() as connection:
+            self._data = pd.read_sql(query, con=connection)
+        self._data.columns = column_list
 
     def data(self, index: QModelIndex, role: int = None) -> Any:
 
@@ -850,30 +850,46 @@ class ProjectDataModel(FAbstractTableModel):
 
 
 class ProjectDataView(FTableView):
-    def __init__(self, parent: DataPane = None):
+    def __init__(
+        self,
+        parent: DataPane | None = None,
+    ) -> None:
         super().__init__()
 
         self.parent = parent
         self.open_action = QAction("&Open", self)
         self.open_action.setStatusTip("Open view in new window.")
-        self.open_action.triggered.connect(self.open_triangle)  # noqa
+        self.open_action.triggered.connect(
+            lambda: self.open_triangle(self.currentIndex())
+        )  # noqa
 
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.contextMenuEvent)  # noqa
 
     def open_triangle(self, val: QModelIndex) -> None:
 
-        fc = FaslrConnection(db_path=core.db)
+        if not val.isValid():
+            return
 
         view_id = self.model().sibling(val.row(), 0, val).data()
-        query = fc.session.query(
-            ProjectViewData.accident_year,
-            ProjectViewData.calendar_year,
-            ProjectViewData.paid_loss,
-            ProjectViewData.reported_loss,
-        ).filter(ProjectViewData.view_id == view_id)
+        query = (
+            select(
+                ProjectViewData.accident_year,
+                ProjectViewData.calendar_year,
+                ProjectViewData.paid_loss,
+                ProjectViewData.reported_loss,
+            )
+            .join(ProjectViewTable)
+            .where(
+                ProjectViewData.view_id == view_id,
+                ProjectViewTable.project_id == self.parent.project_id,
+            )
+        )
 
-        df = pd.read_sql(query.statement, con=fc.connection)
+        with self.parent.manager.engine.connect() as connection:
+            df = pd.read_sql(query, con=connection)
+        if df.empty:
+            return
 
         df.columns = [
             "Accident Year",
@@ -893,13 +909,13 @@ class ProjectDataView(FTableView):
             cumulative=True,
         )
 
+        analysis = AnalysisTab(triangle=triangle)
+        analysis.project_id = self.parent.project_id
         open_item_tab(
-            title="Test Triangle",
+            title=val.siblingAtColumn(1).data(),
             tab_widget=self.parent.parent,
-            item_widget=AnalysisTab(triangle=triangle),
+            item_widget=analysis,
         )
-
-        fc.connection.close()
 
     def contextMenuEvent(self, event):
 

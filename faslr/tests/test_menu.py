@@ -112,7 +112,7 @@ def test_display_settings(main_window: MainWindow) -> None:
 
 def test_new_project(qtbot: QtBot, main_window: MainWindow) -> None:
     """
-    Test displaying the new project dialog.
+    Test displaying the new segment dialog.
 
     :param qtbot: The QtBot fixture.
     :param main_window: The main_window fixture.
@@ -141,16 +141,19 @@ def test_new_project(qtbot: QtBot, main_window: MainWindow) -> None:
 
 def test_toggle_project_actions(main_window: MainWindow) -> None:
     """
-    Test toggling the ability to create a new project.
+    Both creation commands follow this window's connection.
 
-    :param main_window: The main_window fixture.
+    Parameters
+    ----------
+    main_window : MainWindow
+        Application window under test.
     """
-
-    core.connection_established = True
-    main_window.menu_bar.toggle_project_actions()
-
-    core.connection_established = False
-    main_window.menu_bar.toggle_project_actions()
+    menu = main_window.menu_bar
+    for path in (None, core.db):
+        main_window.db = path
+        menu.toggle_project_actions()
+        assert menu.new_action.isEnabled() == (path is not None)
+        assert menu.folder_action.isEnabled() == (path is not None)
 
 
 def test_open_documentation(mock_browser: MockFixture) -> None:

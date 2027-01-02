@@ -1,13 +1,16 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    DDL,
     Boolean,
+    CheckConstraint,
     Column,
     DateTime,
     Float,
     ForeignKey,
     Integer,
     String,
+    event,
 )
 from sqlalchemy.orm import (
     declarative_base,
@@ -17,125 +20,55 @@ from sqlalchemy.orm import (
 Base = declarative_base()
 
 
-class LocationTable(Base):
-    __tablename__ = "location"
+class FolderTable(Base):
+    """An optional container. A null parent places a folder at the root."""
 
-    location_id = Column(Integer, primary_key=True)
-
-    hierarchy = Column(String)
-
-    country = relationship(
-        "CountryTable", back_populates="location", cascade="all, delete"
+    __tablename__ = "folder"
+    __table_args__ = (
+        CheckConstraint("length(trim(name)) > 0"),
+        # Prevent a folder from becoming its own parent.
+        CheckConstraint("parent_id IS NOT folder_id"),
     )
-
-    state = relationship("StateTable", back_populates="location", cascade="all, delete")
-
-    lob = relationship("LOBTable", back_populates="location", cascade="all, delete")
-
-    def __repr__(self):
-        return "LocationTable(hierarchy='%s')>" % (self.hierarchy)
-
-
-class CountryTable(Base):
-    __tablename__ = "country"
-
-    country_id = Column(Integer, primary_key=True)
-
-    project_id = Column(String, ForeignKey("project.project_id"))
-
-    location_id = Column(
-        Integer, ForeignKey("location.location_id", ondelete="CASCADE")
+    folder_id = Column(Integer, primary_key=True)
+    parent_id = Column(
+        Integer, ForeignKey("folder.folder_id", ondelete="RESTRICT"), index=True
     )
-
-    country_name = Column(String)
-
-    location = relationship("LocationTable", back_populates="country")
-
-    state = relationship("StateTable", back_populates="country", cascade="all, delete")
-
-    project = relationship(
-        "ProjectTable", back_populates="country", cascade="all, delete"
-    )
-
-    def __repr__(self):
-        return (
-            "CountryTable("
-            "project_id='%s', "
-            "location_id='%s', "
-            "country_name='%s', "
-            "project_id='%s'"
-            ")>"
-            % (self.project_id, self.location_id, self.country_name, self.project_id)
-        )
+    name = Column(String, nullable=False)
 
 
-class StateTable(Base):
-    __tablename__ = "state"
-
-    state_id = Column(Integer, primary_key=True)
-
-    location_id = Column(
-        Integer, ForeignKey("location.location_id", ondelete="CASCADE")
-    )
-
-    country_id = Column(Integer, ForeignKey("country.country_id", ondelete="CASCADE"))
-
-    project_id = Column(String, ForeignKey("project.project_id"))
-
-    state_name = Column(String)
-
-    country = relationship("CountryTable", back_populates="state")
-
-    location = relationship(
-        "LocationTable", back_populates="state", cascade="all, delete"
-    )
-
-    project = relationship(
-        "ProjectTable", back_populates="state", cascade="all, delete"
-    )
-
-    def __repr__(self):
-        return (
-            "StateTable("
-            "location_id='%s'"
-            "country_id='%s', "
-            "location_id='%s', "
-            "state_name='%s', "
-            "project_id='%s', "
-            ")>"
-            % (
-                self.location_id,
-                self.country_id,
-                self.location_id,
-                self.state_name,
-                self.project_id,
+# Protect the tree even when a caller bypasses the folder picker. Prevent circular hierarchies.
+for operation, timing in (
+    ("insert", "AFTER INSERT"),
+    ("move", "BEFORE UPDATE OF parent_id"),
+):
+    event.listen(
+        FolderTable.__table__,
+        "after_create",
+        DDL(f"""
+        CREATE TRIGGER folder_{operation} {timing} ON folder
+        WHEN NEW.parent_id IS NOT NULL
+        BEGIN
+            WITH RECURSIVE ancestors(id) AS (
+                SELECT NEW.parent_id
+                UNION
+                SELECT parent_id FROM folder JOIN ancestors ON folder_id = id
             )
-        )
-
-
-class LOBTable(Base):
-    __tablename__ = "lob"
-
-    lob_id = Column(Integer, primary_key=True)
-
-    lob_type = Column(String)
-
-    location_id = Column(
-        Integer, ForeignKey("location.location_id", ondelete="CASCADE")
+            SELECT RAISE(ABORT, 'Folder cycle') FROM ancestors WHERE id = NEW.folder_id;
+        END
+        """).execute_if(dialect="sqlite"),
     )
 
-    project_id = Column(String, ForeignKey("project.project_id"))
 
-    location = relationship("LocationTable", back_populates="lob")
+class SegmentTable(Base):
+    """Identify a segment and its views and indices by the same project UUID."""
 
-    project = relationship("ProjectTable", back_populates="lob", cascade="all, delete")
-
-    def __repr__(self):
-        return "LOBTable(lob_type='%s', location_id='%s', project_id='%s')>" % (
-            self.lob_type,
-            self.location_id,
-            self.project_id,
-        )
+    __tablename__ = "segment"
+    __table_args__ = (CheckConstraint("length(trim(name)) > 0"),)
+    segment_id = Column(String, ForeignKey("project.project_id"), primary_key=True)
+    folder_id = Column(
+        Integer, ForeignKey("folder.folder_id", ondelete="RESTRICT"), index=True
+    )
+    name = Column(String, nullable=False)
 
 
 class ProjectTable(Base):
@@ -147,11 +80,7 @@ class ProjectTable(Base):
 
     created_on = Column(DateTime, default=datetime.now)
 
-    country = relationship("CountryTable", back_populates="project")
-
-    state = relationship("StateTable", back_populates="project")
-
-    lob = relationship("LOBTable", back_populates="project")
+    segment = relationship("SegmentTable", uselist=False)
 
     user = relationship("UserTable", back_populates="project")
 
@@ -254,7 +183,7 @@ class IndexTable(Base):
         String  # should be 'project' or 'global'
     )
 
-    project_id = Column(Integer, ForeignKey("project.project_id"))
+    project_id = Column(String, ForeignKey("project.project_id"))
 
     project = relationship("ProjectTable", back_populates="index")
 

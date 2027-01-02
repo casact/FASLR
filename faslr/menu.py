@@ -12,7 +12,6 @@ from PyQt6.QtWidgets import (
     QMenuBar,
 )
 
-import faslr.core as core
 from faslr.about import AboutDialog
 from faslr.common.menu import MenuAction
 from faslr.connection import ConnectionDialog
@@ -36,8 +35,8 @@ if TYPE_CHECKING:  # pragma no coverage
 class MainMenuBar(QMenuBar):
     def __init__(
         self,
-        parent: MainWindow = None,
-    ):
+        parent: MainWindow | None = None,
+    ) -> None:
         super().__init__(parent)
 
         self.parent = parent
@@ -52,17 +51,18 @@ class MainMenuBar(QMenuBar):
         )
 
         self.new_action = MenuAction(
-            text="&New Project",
+            text="&New Segment",
             shortcut="Ctrl+n",
-            status_tip="Create new project.",
+            status_tip="Create a reserving segment.",
             connection=self.new_project,
             parent=self,
         )
 
-        self.import_action = MenuAction(
-            text="&Import Project",
-            shortcut="Ctrl+Shift+i",
-            status_tip="Import a project from another data source.",
+        self.folder_action = MenuAction(
+            text="New &Folder",
+            status_tip="Organize segments in a folder.",
+            connection=self.new_folder,
+            parent=self,
         )
 
         self.engine_action = MenuAction(
@@ -132,7 +132,7 @@ class MainMenuBar(QMenuBar):
         file_menu.addAction(self.connection_action)
         file_menu.addSeparator()
         file_menu.addAction(self.new_action)
-        file_menu.addAction(self.import_action)
+        file_menu.addAction(self.folder_action)
         file_menu.addSeparator()
         file_menu.addAction(self.settings_action)
 
@@ -161,9 +161,13 @@ class MainMenuBar(QMenuBar):
         dlg.show()
 
     def new_project(self) -> None:
-        # function to display new project dialog box
+        """Create a segment at the root or in an optional folder."""
         dlg = ProjectDialog(parent=self.parent)
         dlg.exec()
+
+    def new_folder(self) -> None:
+        """Create a folder at any depth."""
+        ProjectDialog(parent=self.parent, kind="folder").exec()
 
     def display_settings(self) -> None:
         # launch settings window
@@ -171,13 +175,10 @@ class MainMenuBar(QMenuBar):
         dlg.show()
 
     def toggle_project_actions(self) -> None:
-        # disable project-based menu items until connection is established
-
-        if core.connection_established:
-            self.new_action.setEnabled(True)
-
-        else:
-            self.new_action.setEnabled(False)
+        """Enable creation only after this window has a database."""
+        enabled = getattr(self.parent, "db", None) is not None
+        self.new_action.setEnabled(enabled)
+        self.folder_action.setEnabled(enabled)
 
 
 def open_documentation() -> None:

@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QMainWindow,
     QMenu,
+    QMessageBox,
     QSplitter,
     QStatusBar,
     QSystemTrayIcon,
@@ -29,6 +30,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from sqlalchemy.exc import SQLAlchemyError
 
 import faslr.core as core
 from faslr.analysis import AnalysisTab
@@ -61,8 +63,8 @@ from faslr.utilities.sample import load_sample
 class MainWindow(QMainWindow):
     def __init__(
         self,
-        application: QApplication = None,
-    ):
+        application: QApplication | None = None,
+    ) -> None:
         """
         The main window of FASLR, holds everything - db tree, models ,etc., that the user interacts with.
 
@@ -73,7 +75,9 @@ class MainWindow(QMainWindow):
         super().__init__()
         logging.info("Main window initialized.")
 
-        self.application: QApplication = application
+        self.application: QApplication | None = application
+        self.db: str | None = None
+        self.connection_established = False
 
         # Set the starting dimensions of the main window.
         self.resize(MAIN_WINDOW_WIDTH, MAIN_WINDOW_HEIGHT)
@@ -128,7 +132,7 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(1, 1)
         splitter.setSizes(
             [
-                125,
+                280,
                 150,
             ]
         )
@@ -149,8 +153,12 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(self.main_container)
 
+        # If a startup db is indicated, connect to it and populate the project tree with its contents.
         if core.db:
-            populate_project_tree(db_filename=core.db, main_window=self)
+            try:
+                populate_project_tree(db_filename=core.db, main_window=self)
+            except (ValueError, OSError, SQLAlchemyError) as error:
+                QMessageBox.warning(self, "Cannot open startup database", str(error))
 
         if QSystemTrayIcon.isSystemTrayAvailable():
             self.tray_icon = QSystemTrayIcon(self.windowIcon(), self)
@@ -200,7 +208,10 @@ class MainWindow(QMainWindow):
         """
         Deletes an open tab from the analysis pane.
         """
+        widget = self.analysis_pane.widget(index)
         self.analysis_pane.removeTab(index)
+        if widget is not None and getattr(widget, "project_id", None) is not None:
+            widget.deleteLater()
 
     def closeEvent(self, event: QEvent) -> None:
         """

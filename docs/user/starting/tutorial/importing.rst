@@ -1,12 +1,12 @@
 Importing Data
 ==============
 
-Double-click a project in the project tree to open its data tab.
+Double-click a segment in the project tree to open its data tab. Only views belonging to that segment appear here.
 
 .. screenshot:: data/empty-views
-   :alt: Empty project data tab with the Upload button
+   :alt: Empty segment data tab with the Upload button
 
-To upload data, click on the **Upload** button in the upper right-hand corner of the project data tab. This will activate an import wizard, which you can use to upload a CSV file.
+To upload data, click on the **Upload** button in the upper right-hand corner of the segment data tab. This will activate an import wizard, which you can use to upload a CSV file.
 
 .. screenshot:: data/import-wizard
    :alt: Import wizard before choosing a CSV file
@@ -19,7 +19,7 @@ To upload a CSV file, click the **Upload File** button. Right now, FASLR only ac
 Assuming you did that correctly, you should see the data views pane populated with an entry after you press the **OK** button.
 
 .. screenshot:: data/saved-views
-   :alt: Auto BI listed in the project data tab
+   :alt: Auto BI listed in the segment data tab
 
 To see the triangle contained in this view, double click the entry in the table, and a new tab will open up, displaying the triangle data:
 

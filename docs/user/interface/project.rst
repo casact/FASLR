@@ -1,16 +1,31 @@
 Project Tree
 ============
 
-The project tree is the pane located on the left side of the :doc:`Main Window <main>`. It contains the lists of projects that have been saved to the underlying database, organized hierarchically by geographic region.
-
+The **Projects** pane on the left of the :doc:`main window <main>` lists
+the segments in the connected database. Each segment owns its data views.
+Double-click a segment to open its tab or return to a tab you already opened.
 
 .. screenshot:: project/main-window
-   :alt: Project tree showing USA, California and Personal Auto BI
+   :alt: Personal Lines folders and a top-level Workers compensation segment
 
-The current hierarchy is:
+Folders are optional. You can organize segments by product, geography,
+team or any other grouping, and leave other segments at the top level.
+Expanding a folder shows its contents. Grouping segments does not combine
+their losses.
 
-Country -> State -> Line of Business (LOB)
+* Choose **File → New Segment** or **File → New Folder** to start at
+  the top level. Right-click a folder to create an item inside it.
+* Right-click an item and choose **Rename or Move…** to change its name
+  or location. Moving a folder moves its contents with it. Segment IDs,
+  data views and indices stay the same.
+* Choose **Delete…** to remove an empty folder or an unused segment.
+  Close the segment's tabs first. FASLR prevents deletion if the segment
+  owns data views or indices.
 
-This means that each country may contain multiple states, and each state can have multiple lines of business. There are `plans in the future <https://github.com/casact/FASLR/discussions/67>`_ to allow users to implement a custom hierarchy if the current one does not fit their needs.
+Database compatibility
+----------------------
 
-Each node in the tree is uniquely identified by a UUID string. This makes it easier to unambiguously refer to a project so that they may be shared with colleagues.
+Databases created with the earlier country, state and line of business
+hierarchy cannot be opened here. Create a new database in a separate file
+and import your source data. Keep the original file for use with the earlier
+application.

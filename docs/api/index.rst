@@ -30,7 +30,7 @@ bundled data, or open a topic below to look up a class or function.
       :link: projects
       :link-type: doc
 
-      Browse the project tree and trace a CSV import to its saved view.
+      Store segments, organize folders and trace a CSV import to its saved view.
 
    .. grid-item-card:: Development factors
       :link: development

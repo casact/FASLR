@@ -42,7 +42,7 @@ Explore loss triangles, compare actuarial methods, and manage reserve reviews in
 
          .. rubric:: Flexible Segmentation
 
-         Explore how different insurers could organize projects by geography, coverage, operating unit, or layer. The current project tree uses country, state, and line of business.
+         FASLR accepts any type of hierarchical business segmentation. Organize geographic regions, coverages, operating units, and layers to suit your needs.
 
          .. raw:: html
 

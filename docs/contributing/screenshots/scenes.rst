@@ -52,11 +52,11 @@ first.
    * - Helper
      - Result
    * - ``project_tree(window)``
-     - Returns the filled New Project dialog for a temporary database.
+     - Populates the explorer and returns the California folder ID.
    * - ``workspace(window)``
      - Selects Personal Auto BI in the populated tree.
    * - ``empty_views(window)``
-     - Opens that project and returns its empty data pane.
+     - Opens that segment and returns its empty data pane.
    * - ``import_wizard(window)``
      - Returns the blank import wizard.
    * - ``mapped_import(window)``

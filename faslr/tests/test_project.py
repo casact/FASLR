@@ -1,269 +1,312 @@
+"""Desktop workflows for flat segments, nested folders and data isolation."""
+
+from pathlib import Path
+
 import pytest
-from pynput.keyboard import (
-    Controller,
-    Key,
-)
 from PyQt6.QtCore import (
+    QModelIndex,
     QPoint,
     QTimer,
 )
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import (
+    QApplication,
+    QMessageBox,
+)
 from pytestqt.qtbot import QtBot
+from sqlalchemy.orm import Session
 
 import faslr.core as core
 from faslr.__main__ import MainWindow
-from faslr.project import (
-    ProjectDialog,
-    ProjectTreeView,
+from faslr.connection import populate_project_tree
+from faslr.data import DataPane
+from faslr.manager import (
+    ItemKind,
+    ProjectManager,
 )
+from faslr.project import ProjectDialog
+from faslr.project_item import ProjectItem
+from faslr.schema import ProjectViewTable
 
 
 @pytest.fixture()
-def main_window(qtbot: QtBot, sample_db: str, setup_config: str) -> MainWindow:
+def window(
+    qtbot: QtBot,
+    tmp_path: Path,
+) -> MainWindow:
     """
-    Common main window used for testing.
+    Open a blank database without touching the configured startup file.
 
-    :param qtbot: The QtBot fixture.
-    :param sample_db: The sample_db fixture.
-    :param setup_config: The setup_config fixture.
-    :return: The common main window.
+    Parameters
+    ----------
+    qtbot : QtBot
+        Tracks the window for cleanup after the test.
+    tmp_path : pathlib.Path
+        Temporary directory for the test database.
+
+    Returns
+    -------
+    MainWindow
+        Window connected to the empty project database.
     """
-    core.set_db(sample_db)
-    main_window = MainWindow()
-    qtbot.addWidget(main_window)
+    main = MainWindow()
+    qtbot.addWidget(main)
+    assert not main.menu_bar.new_action.isEnabled()
+    path = tmp_path / "projects.db"
+    ProjectManager(path, create=True).engine.dispose()
+    populate_project_tree(str(path), main)
+    assert main.menu_bar.new_action.isEnabled()
+    assert main.menu_bar.folder_action.isEnabled()
+    return main
 
-    yield main_window
 
-
-@pytest.fixture()
-def project_dialog(qtbot: QtBot, main_window: MainWindow) -> ProjectDialog:
+def submit(
+    window: MainWindow,
+    name: str,
+    *,
+    kind: ItemKind = "segment",
+    folder_id: int | None = None,
+) -> QModelIndex:
     """
-    A common project dialog box used for testing.
+    Submit the project dialog and check that the change was accepted.
 
-    :param qtbot: The QtBot fixture.
-    :param main_window: The main_window fixture.
-    :return: A project dialog box.
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    name : str
+        Name to enter in the dialog.
+    kind : {"folder", "segment"}, optional
+        Type of item to create. Defaults to a segment.
+    folder_id : int or None, optional
+        Destination folder ID. Omit to create the item at the root.
+
+    Returns
+    -------
+    QModelIndex
+        Explorer index selected after the dialog saves the item.
+    """
+    dialog = ProjectDialog(window, kind=kind, folder_id=folder_id)
+    dialog.name_edit.setText(name)
+    dialog.submit_button.click()
+    assert dialog.result() == dialog.DialogCode.Accepted
+    return window.project_pane.currentIndex()
+
+
+def test_name_only(window: MainWindow) -> None:
+    """
+    Reject whitespace and persist an unfiled segment without any folders.
+
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    """
+    dialog = ProjectDialog(window)
+    dialog.name_edit.setText("   ")
+    assert not dialog.submit_button.isEnabled()
+    dialog.reject()
+    assert window.project_model.rowCount() == 0
+    index = submit(window, "  Auto BI  ")
+    assert index.data() == "Auto BI"
+    assert window.db is not None
+    folders, segments = ProjectManager(window.db).contents()
+    assert not folders
+    assert len(segments) == 1
+    assert segments[0].folder_id is None
+    item = window.project_model.item(0)
+    assert isinstance(item, ProjectItem)
+    assert segments[0].segment_id == item.data()
+
+
+def test_move_and_reopen(window: MainWindow) -> None:
+    """
+    Move into nested folders and back without changing identity or tab ownership.
+
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    """
+    model = window.project_model
+    tree = window.project_pane
+    tabs = window.analysis_pane
+    index = submit(window, "Auto")
+    auto = model.itemFromIndex(index)
+    assert isinstance(auto, ProjectItem)
+    key = auto.data()
+    tree.activated.emit(index)
+    data = tabs.currentWidget()
+    assert isinstance(data, DataPane)
+    assert data.project_id == key
+    parent = submit(window, "West", kind="folder")
+    west = model.itemFromIndex(parent)
+    assert isinstance(west, ProjectItem)
+    parent_id = west.data()
+    child = submit(window, "Auto", kind="folder", folder_id=parent_id)
+    child_item = model.itemFromIndex(child)
+    assert isinstance(child_item, ProjectItem)
+    child_id = child_item.data()
+    west = model.item(0)
+    assert isinstance(west, ProjectItem)
+    editor = ProjectDialog(window, kind="folder", item=west)
+    assert editor.folder_combo.count() == 1
+    editor.reject()
+
+    auto = model.item(1)
+    assert isinstance(auto, ProjectItem)
+    dialog = ProjectDialog(window, item=auto)
+    assert dialog.folder_combo.itemText(2) == "West / Auto"
+    dialog.folder_combo.setCurrentIndex(2)
+    dialog.name_edit.setText("Liability")
+    dialog.save()
+    assert tabs.tabText(tabs.currentIndex()) == "Liability"
+    assert tabs.tabToolTip(tabs.currentIndex()) == "West / Auto / Liability"
+    assert window.db is not None
+    assert ProjectManager(window.db).contents()[1][0].folder_id == child_id
+
+    populate_project_tree(window.db, window)
+    assert tabs.indexOf(data) == -1
+    west = model.item(0)
+    assert isinstance(west, ProjectItem)
+    child_item = west.child(0)
+    assert isinstance(child_item, ProjectItem)
+    item = child_item.child(0)
+    assert isinstance(item, ProjectItem)
+    assert item.data() == key
+    dialog = ProjectDialog(window, item=item)
+    assert dialog.folder_combo.currentData() == child_id
+    dialog.folder_combo.setCurrentIndex(0)
+    dialog.save()
+    moved = model.item(1)
+    assert isinstance(moved, ProjectItem)
+    assert moved.data() == key
+    assert ProjectManager(window.db).contents()[1][0].folder_id is None
+
+
+def test_views_are_isolated(window: MainWindow) -> None:
+    """
+    Same-named imports stay separate through moves, refresh and reconnection.
+
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    """
+    model = window.project_model
+    manager = model.manager
+    assert manager is not None
+    assert window.db is not None
+    first = manager.save("segment", "Auto")
+    second = manager.save("segment", "Home")
+    with Session(manager.engine) as session, session.begin():
+        for owner in (first, second):
+            session.add(
+                ProjectViewTable(name="Paid", description=owner, project_id=owner)
+            )
+    folder = manager.save("folder", "Personal")
+    manager.save("segment", "Auto", folder, first)
+    populate_project_tree(window.db, window)
+    tabs = window.analysis_pane
+    tree = window.project_pane
+    count = tabs.count()
+    tree.activated.emit(model.index(0, 0))
+    assert tabs.count() == count
+    personal = model.item(0)
+    assert isinstance(personal, ProjectItem)
+    for item, owner in ((personal.child(0), first), (model.item(1), second)):
+        assert isinstance(item, ProjectItem)
+        tree.activated.emit(item.index())
+        pane = tabs.currentWidget()
+        assert isinstance(pane, DataPane)
+        data = pane.data_model
+        assert data.rowCount() == 1
+        assert data.index(0, 2).data() == owner
+        tree.activated.emit(item.index())
+    assert tabs.count() == count + 2
+    assert model.rowCount() == 2
+
+
+def test_delete(
+    window: MainWindow,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """
+    Deletion requires confirmation and only removes the selected empty item.
+
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    monkeypatch : pytest.MonkeyPatch
+        Simulates declining and then confirming deletion.
+    """
+    index = submit(window, "Draft")
+    item = window.project_model.itemFromIndex(index)
+    assert isinstance(item, ProjectItem)
+    for answer in (QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes):
+        monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: answer)
+        window.project_pane.delete_item(item)
+        assert window.project_model.rowCount() == int(
+            answer == QMessageBox.StandardButton.No
+        )
+    assert window.db is not None
+    assert not ProjectManager(window.db).contents()[1]
+
+
+def test_root_menu(window: MainWindow) -> None:
+    """
+    Allow creation from empty space in a newly connected explorer.
+
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
     """
 
-    project_dialog = ProjectDialog(parent=main_window)
-
-    qtbot.addWidget(project_dialog)
-
-    yield project_dialog
-
-
-def test_project_dialog(qtbot: QtBot) -> None:
-    """
-    Test initialization of the project dialog box.
-
-    :param qtbot: The QtBot fixture.
-    :return: None
-    """
-
-    project_dialog = ProjectDialog()
-    qtbot.addWidget(project_dialog)
-
-
-def test_project_dialog_main_window(qtbot: QtBot, setup_config: str) -> None:
-    """
-    Test having the main window be the parent of hte project dialog.
-
-    :param qtbot: The QtBot fixture.
-    :param setup_config: The setup_config fixture.
-    :return: None
-    """
-
-    main_window = MainWindow()
-    qtbot.addWidget(main_window)
-
-    project_dialog = ProjectDialog(parent=main_window)
-
-    assert project_dialog.main_window == main_window
-
-
-def test_add_project_new_country(main_window: MainWindow) -> None:
-    """
-    Test creation of a new project when adding a new country.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    def handle_dialog() -> None:
-
-        keyboard = Controller()
-
-        keyboard.type("Kazakhstan")
-        keyboard.tap(Key.tab)
-        keyboard.type("Almaty")
-        keyboard.tap(Key.tab)
-        keyboard.type("Auto")
-        keyboard.tap(Key.enter)
-
-    QTimer.singleShot(500, handle_dialog)
-
-    main_window.menu_bar.new_project()
-
-
-def test_process_double_click(main_window: MainWindow) -> None:
-    """
-    Test double-clicking the project tree.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    idx = main_window.project_model.index(0, 0)
-
-    main_window.project_pane.process_double_click(val=idx)
-
-    # Test clicking on the UUID column.
-
-    idx = main_window.project_model.index(0, 1)
-
-    main_window.project_pane.process_double_click(val=idx)
-
-
-def test_get_value(main_window: MainWindow) -> None:
-    """
-    Test exploratory function for extracting tree view values.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    idx = main_window.project_model.index(0, 0)
-    main_window.project_pane.get_value(val=idx)
-
-
-def test_add_project_existing_country(main_window: MainWindow) -> None:
-    """
-    Test adding a new project when the country already exists.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    def handle_dialog() -> None:
-
-        keyboard = Controller()
-
-        keyboard.type("USA")
-        keyboard.tap(Key.tab)
-        keyboard.type("California")
-        keyboard.tap(Key.tab)
-        keyboard.type("Auto")
-        keyboard.tap(Key.enter)
-
-    QTimer.singleShot(500, handle_dialog)
-
-    main_window.menu_bar.new_project()
-
-
-def test_add_project_existing_country_state(main_window: MainWindow) -> None:
-    """
-    Test adding a new project when both the country and state already exist.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    def handle_dialog() -> None:
-
-        keyboard = Controller()
-
-        keyboard.type("USA")
-        keyboard.tap(Key.tab)
-        keyboard.type("Texas")
-        keyboard.tap(Key.tab)
-        keyboard.type("Aviation")
-        keyboard.tap(Key.enter)
-
-    QTimer.singleShot(500, handle_dialog)
-
-    main_window.menu_bar.new_project()
-
-
-def test_delete_project_country(main_window) -> None:
-    """
-    Test deleting a project at the country level.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    idx = main_window.project_model.index(0, 0)
-    main_window.project_pane.setCurrentIndex(idx)
-    main_window.project_pane.delete_project()
-
-
-def test_delete_project_state(main_window) -> None:
-    """
-    Test deleting a project at the state level.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    idx_country = main_window.project_model.index(0, 0)
-    item_country = main_window.project_model.itemFromIndex(idx_country)
-    idx_state = item_country.child(0).index()
-    main_window.project_pane.setCurrentIndex(idx_state)
-    main_window.project_pane.delete_project()
-
-
-def test_delete_project_lob(main_window) -> None:
-    """
-    Test deleting a project at the LOB level.
-
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    idx_country = main_window.project_model.index(0, 0)
-    item_country = main_window.project_model.itemFromIndex(idx_country)
-    idx_state = item_country.child(0).index()
-    item_state = main_window.project_model.itemFromIndex(idx_state)
-    idx_lob = item_state.child(0).index()
-    main_window.project_pane.setCurrentIndex(idx_lob)
-    main_window.project_pane.delete_project()
-
-
-def test_project_tree_context(qtbot: QtBot, main_window: MainWindow) -> None:
-    """
-    Test activating the project tree context menu.
-
-    :param qtbot: The QtBot fixture.
-    :param main_window: The main_window fixture.
-    :return: None
-    """
-
-    def handle_menu() -> None:
-        """
-        Simulates closing the menu.
-        :return: None
-        """
-
-        keyboard = Controller()
-
-        # Refers to the active context menu.
+    def close_menu() -> None:
+        """Verify the root creation actions and dismiss the popup menu."""
         menu = QApplication.activePopupWidget()
-        qtbot.addWidget(menu)
+        assert menu is not None
+        assert [action.text() for action in menu.actions()] == [
+            "New Segment",
+            "New Folder",
+        ]
+        menu.close()
 
-        # Simulate the escape key to exit the menu.
-        keyboard.press(Key.esc)
-        keyboard.release(Key.esc)
-
-    QTimer.singleShot(500, handle_menu)
-
-    position = QPoint(0, 0)
-
-    main_window.project_pane.customContextMenuRequested.emit(position)
+    QTimer.singleShot(0, close_menu)
+    window.project_pane.show_menu(QPoint(0, 0))
 
 
-def test_project_tree_view() -> None:
+def test_switch_database(
+    window: MainWindow,
+    tmp_path: Path,
+) -> None:
     """
-    Test initialization of the project tree view.
-    :return: None
+    A failed connection keeps the current tree. A successful switch clears its tabs.
+
+    Parameters
+    ----------
+    window : MainWindow
+        Application window connected to a temporary project database.
+    tmp_path : pathlib.Path
+        Directory for the alternate database files.
     """
-    ProjectTreeView()
+    tabs = window.analysis_pane
+    original = tabs.count()
+    index = submit(window, "Auto")
+    window.project_pane.activated.emit(index)
+    assert tabs.count() == original + 1
+    bad = tmp_path / "empty.db"
+    bad.touch()
+    with pytest.raises(ValueError):
+        populate_project_tree(str(bad), window)
+    item = window.project_model.item(0)
+    assert isinstance(item, ProjectItem)
+    assert item.text() == "Auto"
+    assert tabs.count() == original + 1
+    other = tmp_path / "other.db"
+    ProjectManager(other, create=True).engine.dispose()
+    populate_project_tree(str(other), window)
+    assert window.project_model.rowCount() == 0
+    assert tabs.count() == original
+    assert core.db == str(other)

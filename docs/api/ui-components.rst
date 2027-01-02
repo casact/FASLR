@@ -20,7 +20,7 @@ Use these attributes to access the main parts of the window.
    * - ``menu_bar``
      - Opens dialogs and provides project actions.
    * - ``project_pane``
-     - Displays projects in a :class:`~faslr.project.ProjectTreeView`.
+     - Displays folders and segments in a :class:`~faslr.project.ProjectTreeView`.
    * - ``analysis_pane``
      - Holds the tabs opened by :func:`~faslr.utilities.gui.open_item_tab`.
 

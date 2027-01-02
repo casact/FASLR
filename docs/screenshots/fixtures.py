@@ -3,29 +3,22 @@
 from datetime import datetime
 from tempfile import mkdtemp
 from unittest.mock import patch
-from uuid import UUID
 
 from PyQt6.QtWidgets import (
     QFileDialog,
     QWidget,
 )
-from sqlalchemy import (
-    create_engine,
-    update,
-)
+from sqlalchemy import update
 
-from faslr import core
 from faslr.__main__ import MainWindow
+from faslr.connection import populate_project_tree
 from faslr.data import (
     DataImportWizard,
     DataPane,
 )
+from faslr.manager import ProjectManager
 from faslr.methods.development import DevelopmentTab
-from faslr.project import ProjectDialog
-from faslr.schema import (
-    Base,
-    ProjectViewTable,
-)
+from faslr.schema import ProjectViewTable
 from faslr.utilities.sample import load_sample
 
 
@@ -41,57 +34,49 @@ def show_tool(window: MainWindow, tool: QWidget) -> None:
     tabs.setCurrentWidget(tool)
 
 
-def project_tree(window: MainWindow) -> ProjectDialog:
-    """Connect to a temporary database and fill in the New Project dialog.
+def project_tree(window: MainWindow) -> int:
+    """Populate a fresh database in the renderer's temporary workspace.
 
     :param window: Main window supplied by the scene renderer.
-    :return: Validated dialog ready to create the example auto project.
-    :rtype: ProjectDialog
+    :return: Database ID of the California folder in the sample tree.
+    :rtype: int
     """
     filename = f"{mkdtemp(dir='.')}/example.db"
-    engine = create_engine(f"sqlite:///{filename}")
-    try:
-        Base.metadata.create_all(engine)
-    finally:
-        engine.dispose()
-    core.set_db(filename)
-    core.connection_established = True
-    window.menu_bar.toggle_project_actions()
-    dialog = ProjectDialog(window)
-    dialog.country_edit.setText("USA")
-    dialog.state_edit.setText("California")
-    dialog.lob_edit.setText("Personal Auto BI")
-    dialog.validate_input()
-    return dialog
+    manager = ProjectManager(filename, create=True)
+    personal = manager.save("folder", "Personal Lines")
+    ca = manager.save("folder", "California", personal)
+    tx = manager.save("folder", "Texas", personal)
+    manager.save("segment", "Auto damage", ca)
+    manager.save("segment", "Auto injury", tx)
+    manager.save("segment", "Homeowners", tx)
+    manager.save("segment", "Workers compensation")
+    manager.engine.dispose()
+    populate_project_tree(filename, window)
+    return ca
 
 
 def workspace(window: MainWindow) -> None:
-    """Create and select Personal Auto BI in the example project tree.
+    """Select Personal Auto BI in the example project tree.
 
     :param window: Main window supplied by the scene renderer.
     :rtype: None
     """
-    dialog = project_tree(window)
-    # The project tree displays the UUIDs in its second column.
-    with patch("faslr.project.uuid4", side_effect=(UUID(int=i) for i in range(1, 4))):
-        dialog.make_project(window)
-    tree = window.project_pane
-    tree.expandAll()
-    tree.resizeColumnToContents(0)
-    tree.setCurrentIndex(window.project_model.item(0).child(0).child(0).index())
-    tree.clearFocus()
+    ca = project_tree(window)
+    segment = window.project_model.manager.save("segment", "Personal Auto BI", ca)
+    window.project_pane.refresh(segment)
+    window.project_pane.clearFocus()
 
 
 def empty_views(window: MainWindow) -> DataPane:
-    """Open the new project before any data has been imported.
+    """Open the new segment before any data has been imported.
 
     :param window: Main window supplied by the scene renderer.
-    :return: Data pane for the selected project with an empty view list.
+    :return: Data pane for the selected segment with an empty view list.
     :rtype: DataPane
     """
     workspace(window)
     tree = window.project_pane
-    tree.process_double_click(tree.currentIndex())
+    tree.open_segment(tree.currentIndex())
     return window.analysis_pane.currentWidget()
 
 
@@ -131,26 +116,23 @@ def mapped_import(window: MainWindow) -> DataImportWizard:
 
 
 def saved_views(window: MainWindow) -> DataPane:
-    """Save the import with stable timestamps and reopen the project.
+    """Save the import with stable timestamps and reopen the segment.
 
     :param window: Main window supplied by the scene renderer.
     :return: Reopened data pane listing the saved Auto BI view.
     :rtype: DataPane
     """
     wizard = mapped_import(window)
+    pane = window.analysis_pane.currentWidget()
     wizard.tab_container.setCurrentIndex(1)
     wizard.accept_import()
     window.resize(1400, 740)
     fixed = datetime(2026, 12, 31, 12)
-    engine = create_engine(f"sqlite:///{core.db}")
-    try:
-        with engine.begin() as conn:
-            conn.execute(update(ProjectViewTable).values(created=fixed, modified=fixed))
-    finally:
-        engine.dispose()
+    with pane.manager.engine.begin() as conn:
+        conn.execute(update(ProjectViewTable).values(created=fixed, modified=fixed))
     tree = window.project_pane
     window.remove_tab(window.analysis_pane.currentIndex())
-    tree.process_double_click(tree.currentIndex())
+    tree.open_segment(tree.currentIndex())
     pane = window.analysis_pane.currentWidget()
     pane.data_view.resizeColumnsToContents()
     return pane

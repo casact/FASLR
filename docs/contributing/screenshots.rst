@@ -36,7 +36,7 @@ called a *fixture* in ``fixtures.py``.
    │       ├── diagnostics.py   Mack tests
    │       ├── exhibit.py       Exhibit builder
    │       ├── importing.py     Import wizard and saved views
-   │       ├── projects.py      Connections and projects
+   │       ├── projects.py      Connections, folders and segments
    │       ├── settings.py      Startup and plot settings
    │       └── tail.py          Tail plots and rotation chart
    ├── _generated/screenshots/  Generated light and dark PNGs
