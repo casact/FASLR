@@ -26,6 +26,7 @@ class FolderTable(Base):
     __tablename__ = "folder"
     __table_args__ = (
         CheckConstraint("length(trim(name)) > 0"),
+        # Prevent a folder from becoming its own parent.
         CheckConstraint("parent_id IS NOT folder_id"),
     )
     folder_id = Column(Integer, primary_key=True)
@@ -35,7 +36,7 @@ class FolderTable(Base):
     name = Column(String, nullable=False)
 
 
-# Protect the tree even when a caller bypasses the folder picker.
+# Protect the tree even when a caller bypasses the folder picker. Prevent circular hierarchies.
 for operation, timing in (
     ("insert", "AFTER INSERT"),
     ("move", "BEFORE UPDATE OF parent_id"),

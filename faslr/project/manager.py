@@ -35,7 +35,9 @@ from faslr.schema import (
 
 type ItemKind = Literal["folder", "segment"]
 
+# Version of the database schema that FASLR currently supports.
 SCHEMA_VERSION = 1
+# Set containing names of all database tables defined in the current schema.
 CURRENT_TABLES = set(Base.metadata.tables)
 
 
@@ -162,9 +164,7 @@ class ProjectManager:
                 session.scalars(select(SegmentTable).order_by(SegmentTable.name)).all(),
             )
 
-    # The overloads let type checkers use kind to validate item_id and infer
-    # the return type. A single int | str annotation would lose the distinction
-    # between integer folder IDs and string segment UUIDs.
+    # Overloads accommodate type checking for different kinds of items (folder, segment, etc.).
     @overload
     def save(
         self,
