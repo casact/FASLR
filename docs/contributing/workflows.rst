@@ -2,11 +2,11 @@ Continuous Integration
 ======================
 
 FASLR uses continuous integration (CI) to check code style and run the
-test suite on pushes and pull requests. A separate workflow publishes
+test suite on pull requests and pushes to ``main``. A separate workflow publishes
 the documentation after a successful build on ``main``.
 
-GitHub Actions runs all three workflows. When you push to a branch with
-an open pull request, you may see two runs for the same commit.
+Updating a pull request cancels superseded builds for that pull request.
+Publishing a preview and removing it are separate from the build jobs.
 Open the **Checks** tab on the pull request or the
 `Actions page <https://github.com/casact/FASLR/actions>`_ to see the logs.
 If a job fails, expand the first failed step to find the error.
@@ -86,15 +86,20 @@ builds the checked-out application and documentation in a pinned Linux
 environment. It runs the :doc:`screenshot generator <screenshots>` twice
 and checks that both sets of images match.
 
-For pull requests from branches in the FASLR repository, click **View
-deployment** on the pull request to open the documentation preview.
+For pull requests from branches in the FASLR repository, open the
+**docs-preview** link under **Deployments** on the pull request or use
+the link in the Docs workflow summary.
 For example, pull request 123 would use
 ``https://faslr.com/previews/pr-123/``. Each successful build updates the
-same public URL. Closing or merging the pull request removes the preview.
+same public URL. Closing or merging the pull request removes its preview.
+Opening a new internal pull request also checks for missed removals.
+Maintainers can run **Remove documentation preview** from the Actions
+page to retry cleanup for all closed pull requests.
 
 Fork and Dependabot builds skip publication. You can still download the
 HTML artifact from the workflow run, extract it and open ``index.html``.
 The ``screenshot-comparison`` artifact highlights visual changes.
+Both downloads expire after seven days.
 
 The workflow also checks the Continuous Integration and Roadmap links and
 generates the sample database. Only a successful push build on ``main``

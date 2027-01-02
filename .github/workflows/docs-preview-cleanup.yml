@@ -1,8 +1,9 @@
 name: Remove documentation preview
 
 on:
-  pull_request_target:
-    types: [closed]
+  pull_request:
+    types: [opened, closed]
+  workflow_dispatch:
 
 permissions:
   pull-requests: read
@@ -10,27 +11,44 @@ permissions:
 jobs:
   cleanup:
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-24.04
-    concurrency: docs-preview-${{ github.event.number }}
+    # Serialize close events with publication for that PR. Sweeps can share a queue.
+    concurrency: docs-preview-${{ github.event.action == 'closed' && github.event.number || 'sweep' }}
     steps:
-      # Use only the PR number. Never check out pull request code on this event.
-      - name: Remove this pull request's preview
+      # Never check out or execute code from the pull request.
+      - name: Remove previews for closed pull requests
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.number }}
+          PR: ${{ github.event.action == 'closed' && github.event.number || '' }}
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
         run: |
-          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)
-          if [[ "$state" == closed ]]; then
-            key=$(mktemp)
-            trap 'rm -f "$key"' EXIT
-            printf '%s\n' "$SSH_KEY" > "$key"
-            unset SSH_KEY
-            ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
-              "rm -rf -- /var/www/faslr.com/previews/pr-$PR"
+          set -euo pipefail
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$key"
+          unset SSH_KEY
+          remote=(ssh -i "$key" -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST")
+          root=/var/www/faslr.com/previews
+
+          if [[ -n "$PR" ]]; then
+            candidates="pr-$PR"
+          else
+            # Recover missed close events, including PRs closed with merge conflicts.
+            candidates=$("${remote[@]}" "if test -d $root; then find $root -mindepth 1 -maxdepth 1 -type d -regex '.*/pr-[1-9][0-9]*' -printf '%f\\n'; fi")
           fi
+
+          while IFS= read -r directory; do
+            [[ "$directory" =~ ^pr-([1-9][0-9]*)$ ]] || continue
+            number=${BASH_REMATCH[1]}
+            state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq .state)
+            if [[ "$state" == closed ]]; then
+              "${remote[@]}" "rm -rf -- $root/pr-$number"
+              echo "Removed preview for PR #$number."
+            fi
+          done <<< "$candidates"
