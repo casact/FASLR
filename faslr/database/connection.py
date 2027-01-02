@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.constants import (
     DEFAULT_DIALOG_PATH,
     QT_FILEPATH_OPTION,

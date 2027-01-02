@@ -9,7 +9,7 @@ from docs.screenshots.fixtures import (
 from docs.screenshots.scenes import screenshot
 from docs.screenshots.window import capture
 from faslr.__main__ import MainWindow
-from faslr.connection import ConnectionDialog
+from faslr.database.connection import ConnectionDialog
 from faslr.project import ProjectDialog
 
 

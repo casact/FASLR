@@ -15,17 +15,17 @@ from PyQt6.QtWidgets import (
 from pytestqt.qtbot import QtBot
 from sqlalchemy.orm import Session
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.__main__ import MainWindow
-from faslr.connection import populate_project_tree
 from faslr.data import DataPane
+from faslr.database.connection import populate_project_tree
+from faslr.database.schema import ProjectViewTable
 from faslr.project import ProjectDialog
 from faslr.project.item import ProjectItem
 from faslr.project.manager import (
     ItemKind,
     ProjectManager,
 )
-from faslr.schema import ProjectViewTable
 
 
 @pytest.fixture()

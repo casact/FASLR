@@ -11,14 +11,14 @@ from PyQt6.QtWidgets import (
 from sqlalchemy import update
 
 from faslr.__main__ import MainWindow
-from faslr.connection import populate_project_tree
 from faslr.data import (
     DataImportWizard,
     DataPane,
 )
+from faslr.database.connection import populate_project_tree
+from faslr.database.schema import ProjectViewTable
 from faslr.methods.development import DevelopmentTab
 from faslr.project.manager import ProjectManager
-from faslr.schema import ProjectViewTable
 from faslr.utilities.sample import load_sample
 
 

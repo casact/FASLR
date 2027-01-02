@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import (
     QTabWidget,
 )
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.constants import DEFAULT_DIALOG_PATH
 from faslr.data import DataPane
 

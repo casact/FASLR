@@ -9,14 +9,14 @@ from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from faslr.project.manager import (
-    SCHEMA_VERSION,
-    ProjectManager,
-)
-from faslr.schema import (
+from faslr.database.schema import (
     IndexTable,
     ProjectTable,
     ProjectViewTable,
+)
+from faslr.project.manager import (
+    SCHEMA_VERSION,
+    ProjectManager,
 )
 
 

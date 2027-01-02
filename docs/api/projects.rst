@@ -44,19 +44,19 @@ Use ``closing`` to close the session and dispose of its engine after a query.
 
    from sqlalchemy import select
 
-   from faslr.connection import FaslrConnection
-   from faslr.schema import SegmentTable
+   from faslr.database.connection import FaslrConnection
+   from faslr.database.schema import SegmentTable
 
    with closing(FaslrConnection("sample.db")) as db:
        names = db.session.scalars(select(SegmentTable.name))
        print(names.all())
 
-.. autoclass:: faslr.connection.FaslrConnection
+.. autoclass:: faslr.database.connection.FaslrConnection
    :members: close
 
 .. autofunction:: faslr.project.queries.segment_views
 
-.. autofunction:: faslr.core.get_startup_db_path(config_path=CONFIG_PATH)
+.. autofunction:: faslr.database.core.get_startup_db_path(config_path=CONFIG_PATH)
 
 Project and index queries share the active project's engine. Open a separate
 session for each operation with ``with manager.database.session() as session``.
@@ -65,12 +65,12 @@ Only the owner closes the database manager.
 .. autoclass:: faslr.database.DatabaseManager
    :members: close
 
-.. autofunction:: faslr.core.set_db
+.. autofunction:: faslr.database.core.set_db
 
 Project explorer
 ----------------
 
-.. autofunction:: faslr.connection.populate_project_tree
+.. autofunction:: faslr.database.connection.populate_project_tree
 
 .. autoclass:: faslr.project.ProjectModel
    :members: load, folder_paths

@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-import faslr.core as core
+import faslr.database.core as core
 from faslr.analysis import AnalysisTab
 from faslr.base_table import (
     FAbstractTableModel,
@@ -53,12 +53,12 @@ from faslr.constants import (
     QT_FILEPATH_OPTION,
     SAMPLE_DIALOG_PATH,
 )
-from faslr.project.manager import ProjectManager
-from faslr.project.queries import segment_views
-from faslr.schema import (
+from faslr.database.schema import (
     ProjectViewData,
     ProjectViewTable,
 )
+from faslr.project.manager import ProjectManager
+from faslr.project.queries import segment_views
 from faslr.utilities import open_item_tab
 
 if TYPE_CHECKING:  # pragma no cover
