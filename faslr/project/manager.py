@@ -236,7 +236,7 @@ class ProjectManager:
             return item.folder_id if isinstance(item, FolderTable) else item.segment_id
 
     @staticmethod
-    def _fields(kind: ItemKind) -> tuple[type[FolderTable] | type[SegmentTable], str]:
+    def _fields(kind: str) -> tuple[type[FolderTable] | type[SegmentTable], str]:
         """
         Return the row type and its optional folder reference.
 

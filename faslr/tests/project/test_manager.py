@@ -77,6 +77,12 @@ def test_segment_database(tmp_path: Path) -> None:
     reopened.engine.dispose()
 
 
+def test_unknown_item_kind() -> None:
+    """Reject an unknown item type before choosing a database table."""
+    with pytest.raises(ValueError, match="Unknown item type"):
+        ProjectManager._fields("unknown")
+
+
 def test_folder_constraints(tmp_path: Path) -> None:
     """
     Reject cyclic moves, missing parents and deletion of nonempty folders.
