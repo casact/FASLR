@@ -4,7 +4,6 @@ import logging
 import os
 import platform
 import sys
-from pathlib import Path
 from shutil import copyfile
 
 from PyQt6.QtCore import (
@@ -55,6 +54,7 @@ from faslr.style.main import (
     MAIN_WINDOW_HEIGHT,
     MAIN_WINDOW_TITLE,
     MAIN_WINDOW_WIDTH,
+    qss_tab_close_button,
 )
 from faslr.utilities.sample import load_sample
 
@@ -200,25 +200,11 @@ class MainWindow(QMainWindow):
         if scheme == Qt.ColorScheme.Dark:
             color = MAIN_WINDOW_BACKGROUND_COLOR_DARK
             icon_name = "faslr-dark.svg"
-            close_icon = "tab-close-dark.svg"
-            hover_color = "#606369"
         else:
             color = MAIN_WINDOW_BACKGROUND_COLOR_LIGHT
             icon_name = "faslr.svg"
-            close_icon = "tab-close-light.svg"
-            hover_color = "#e3e5e9"
 
-        self.analysis_pane.tabBar().setStyleSheet(f"""
-            QTabBar::close-button {{
-                image: url("{Path(ICONS_PATH, close_icon).as_posix()}");
-                width: 20px;
-                height: 20px;
-            }}
-            QTabBar::close-button:hover {{
-                background-color: {hover_color};
-                border-radius: 5px;
-            }}
-        """)
+        self.analysis_pane.tabBar().setStyleSheet(qss_tab_close_button(scheme))
 
         icon = QIcon(ICONS_PATH + icon_name)
         QApplication.setWindowIcon(icon)
