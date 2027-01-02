@@ -34,7 +34,7 @@ Storage and queries
 -------------------
 
 .. autoclass:: faslr.manager.ProjectManager
-   :members: contents, save, delete, edit
+   :members: contents, save, delete, write_transaction
 
 .. autofunction:: faslr.utilities.queries.segment_views
 
