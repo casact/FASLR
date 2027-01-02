@@ -95,8 +95,13 @@ directive syntax in the reStructuredText documentation.
 - For scheduled technical debt, group three classes or standalone functions
   per PR. If four or five items remain for the day, keep them together in
   the final PR. Count a class and its methods as one item.
-- Keep at most three agent-created PRs open at a time. Check the open PRs
-  and the full diff against the target branch before opening another.
+- Open all scheduled technical debt batches for the day in time for review
+  by 5 AM Central. These batches do not count toward the limit of three
+  open agent-created PRs for other work. Check for duplicate work and review
+  each diff against its target branch before opening a PR.
+- Prefer independent PRs against `main`. When a PR depends on another branch,
+  open it as a draft and document the merge order. Once its dependency lands,
+  retarget the draft to `main` and verify the diff before marking it ready.
 
 Include these sections in every PR description.
 
