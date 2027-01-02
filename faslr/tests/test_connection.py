@@ -1,6 +1,7 @@
 import os
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 from pynput.keyboard import (
@@ -14,21 +15,20 @@ from PyQt6.QtCore import (
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 from sqlalchemy import text
-from sqlalchemy.engine.base import Connection
-from sqlalchemy.orm.session import Session
+from sqlalchemy.event import listen
 
+import faslr.core as core
 from faslr.__main__ import MainWindow
 from faslr.connection import (
     ConnectionDialog,
     FaslrConnection,
-    connect_db,
+    populate_project_tree,
 )
 from faslr.constants import (
     DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,
 )
-
-sample_db_path = DEFAULT_DIALOG_PATH + "/sample.db"
+from faslr.index import FIndex
 
 
 @pytest.fixture()
@@ -254,16 +254,32 @@ def test_faslr_connection(
     assert not missing.exists()
 
 
-def test_connect_db() -> None:
-    """Test function to connect to a database."""
-    session_test, connection_test = connect_db(sample_db_path)
+def test_database_selection(
+    sample_db: str,
+    qtbot: QtBot,
+) -> None:
+    """
+    Verify index reads share the project engine until the window closes.
 
-    assert isinstance(session_test, Session)
-    assert isinstance(connection_test, Connection)
+    Parameters
+    ----------
+    sample_db : str
+        Private project database with sample indices.
+    qtbot : QtBot
+        Manage the main window during the test.
+    """
+    window = MainWindow()
+    qtbot.addWidget(window)
+    populate_project_tree(sample_db, window)
+    project = window.project_model.manager
+    assert project is not None
+    assert core.db == sample_db
+    returned = Mock()
+    listen(project.engine, "checkin", returned)
+    FIndex(from_id=1)
+    returned.assert_called_once()
 
-    session_test.close()
-
-    with pytest.raises(FileNotFoundError) as excinfo:
-        connect_db(db_path="blahblahblah.db")
-
-    assert DB_NOT_FOUND_TEXT in str(excinfo.value)
+    window.close()
+    assert core.db is None and core.database is None
+    with pytest.raises(FileNotFoundError):
+        FIndex(from_id=1)

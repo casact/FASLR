@@ -13,15 +13,13 @@ from typing import (
 from uuid import uuid4
 
 from sqlalchemy import (
-    URL,
-    create_engine,
     delete,
     inspect,
     select,
 )
 from sqlalchemy.orm import Session
 
-import faslr.utilities  # noqa: F401  Register the SQLite connection listener.
+from faslr.database import DatabaseManager
 from faslr.schema import (
     Base,
     FolderTable,
@@ -66,10 +64,9 @@ class ProjectManager:
             If the schema is unsupported or incomplete, or if the file is empty and
             creation is disabled.
         """
-        self.path = Path(filename).resolve()
-        if not create and not self.path.is_file():
-            raise FileNotFoundError(self.path)
-        self.engine = create_engine(URL.create("sqlite", database=str(self.path)))
+        self.database = DatabaseManager(filename, create=create)
+        self.path = self.database.path
+        self.engine = self.database.engine
         with self.engine.begin() as conn:
             version = conn.exec_driver_sql("PRAGMA user_version").scalar_one()
             tables = set(inspect(conn).get_table_names())
@@ -100,7 +97,7 @@ class ProjectManager:
         sqlalchemy.orm.Session
             Session holding a write transaction until the context exits.
         """
-        with Session(self.engine) as session, session.begin():
+        with self.database.session() as session, session.begin():
             # Prevent concurrent writes between validation and saving.
             session.connection().exec_driver_sql("BEGIN IMMEDIATE")
             yield session
@@ -138,7 +135,7 @@ class ProjectManager:
         >>> [segment.name for segment in segments]
         ['Auto']
         """
-        with Session(self.engine) as session:
+        with self.database.session() as session:
             return (
                 session.scalars(select(FolderTable).order_by(FolderTable.name)).all(),
                 session.scalars(select(SegmentTable).order_by(SegmentTable.name)).all(),

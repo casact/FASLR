@@ -240,6 +240,12 @@ class MainWindow(QMainWindow):
             Close event sent to the window.
         """
         logging.info("Main window closed.")
+        manager = self.project_model.manager
+        if manager is not None:
+            if core.database is manager.database:
+                core.set_db(None)
+                core.connection_established = False
+            manager.database.close()
 
         if self.tray_icon is not None:
             self.tray_icon.hide()

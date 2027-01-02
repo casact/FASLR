@@ -23,6 +23,7 @@ def isolate_database_selection(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch : pytest.MonkeyPatch
         Restore the active database and connection state after the test.
     """
+    monkeypatch.setattr(core, "database", None)
     monkeypatch.setattr(core, "db", None)
     monkeypatch.setattr(core, "connection_established", False)
 

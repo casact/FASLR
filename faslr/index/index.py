@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import typing
-from contextlib import contextmanager
+from pathlib import Path
 from typing import (
     TYPE_CHECKING,
     List,
@@ -34,8 +35,8 @@ from faslr.base_table import (
     FTableView,
 )
 from faslr.common import FOKCancel
-from faslr.connection import connect_db
 from faslr.constants import IndexConstantRole
+from faslr.database import DatabaseManager
 from faslr.schema import (
     IndexTable,
     IndexValuesTable,
@@ -50,31 +51,41 @@ if TYPE_CHECKING:  # pragma no coverage
     from typing import Optional
 
     from pandas import DataFrame
+    from sqlalchemy.orm import Session
 
     from faslr.model.index import IndexListView
 
 
-@contextmanager
-def _index_session(db_path: str):
+@contextlib.contextmanager
+def _index_session(db_path: str | None) -> typing.Generator[Session]:
     """
-    Release the SQLite file after an index read, even if the query fails.
+    Borrow the project engine or open a temporary database for a standalone read.
 
     Parameters
     ----------
-    db_path : str
-        Path to the SQLite database.
+    db_path : str or None
+        Database filename, or None when no database is selected.
 
     Yields
     ------
     Session
         Database session valid for the duration of the context.
+
+    Raises
+    ------
+    FileNotFoundError
+        If no database is selected or the requested file is missing.
     """
-    session, connection = connect_db(db_path=db_path)
-    try:
-        with connection, session:
+    if db_path is None:
+        raise FileNotFoundError("No database selected.")
+    active = core.database
+    if active is not None and active.path == Path(db_path).resolve():
+        with active.session() as session:
             yield session
-    finally:
-        connection.engine.dispose()
+    else:
+        with contextlib.closing(DatabaseManager(db_path)) as database:
+            with database.session() as session:
+                yield session
 
 
 class FIndex:
