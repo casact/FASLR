@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import os
-from contextlib import ExitStack
 from typing import TYPE_CHECKING
 
 import sqlalchemy as sa
@@ -185,7 +184,7 @@ def populate_project_tree(
 
 class FaslrConnection:
     """
-    Open an existing SQLite file for direct SQL and ORM queries.
+    Create a session for an existing SQLite file.
 
     Parameters
     ----------
@@ -195,20 +194,14 @@ class FaslrConnection:
     Attributes
     ----------
     engine : sqlalchemy.engine.Engine
-        Engine shared by the connection handles and session.
-    raw_connection : sqlalchemy.pool.PoolProxiedConnection
-        Pooled handle for driver operations.
-    connection : sqlalchemy.engine.Connection
-        Separate connection for direct SQL statements.
+        Engine bound to the session.
     session : sqlalchemy.orm.Session
-        ORM session with its own transaction.
+        Session for ORM and Core statements. It acquires a connection on first use.
 
     Raises
     ------
     FileNotFoundError
         If the path does not point to a file.
-    sqlalchemy.exc.SQLAlchemyError
-        If SQLAlchemy cannot open the database.
     """
 
     def __init__(
@@ -216,7 +209,7 @@ class FaslrConnection:
         db_path: str,
     ) -> None:
         """
-        Open the database and register cleanup for each resource.
+        Validate the file path and bind a session to the SQLite engine.
 
         Parameters
         ----------
@@ -226,20 +219,16 @@ class FaslrConnection:
         if not os.path.isfile(db_path):
             raise FileNotFoundError(DB_NOT_FOUND_TEXT)
 
-        # Release earlier handles if a later checkout fails.
-        with ExitStack() as stack:
-            url = sa.URL.create("sqlite", database=db_path)
-            self.engine = sa.create_engine(url, echo=True)
-            stack.callback(self.engine.dispose)
-            self.raw_connection = self.engine.raw_connection()
-            stack.callback(self.raw_connection.close)
-            self.connection = stack.enter_context(self.engine.connect())
-            self.session = stack.enter_context(Session(self.engine))
-            self._resources = stack.pop_all()
+        url = sa.URL.create("sqlite", database=db_path)
+        self.engine = sa.create_engine(url, echo=True)
+        self.session = Session(self.engine)
 
     def close(self) -> None:
-        """Close the session and both handles, then dispose of the engine."""
-        self._resources.close()
+        """Close the session and dispose of the engine."""
+        try:
+            self.session.close()
+        finally:
+            self.engine.dispose()
 
 
 def connect_db(db_path: str) -> (Session, Connection):

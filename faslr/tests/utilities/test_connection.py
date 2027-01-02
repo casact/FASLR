@@ -1,13 +1,16 @@
-"""Verify SQLite constraints through the application's database interfaces."""
+"""Verify SQLite constraints through the application session."""
 
-import sqlite3
 from contextlib import closing
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import (
+    select,
+    text,
+)
 from sqlalchemy.exc import IntegrityError
 
 from faslr.connection import FaslrConnection
+from faslr.schema import FolderTable
 
 
 def test_fk_pragma(sample_db: str) -> None:
@@ -20,15 +23,12 @@ def test_fk_pragma(sample_db: str) -> None:
         Private database containing the project folder hierarchy.
     """
     with closing(FaslrConnection(sample_db)) as db:
-        driver = db.raw_connection.driver_connection
-        assert isinstance(driver, sqlite3.Connection)
-        assert driver.execute("PRAGMA foreign_keys").fetchone() == (1,)
         assert db.session.scalar(text("PRAGMA foreign_keys")) == 1
 
+        db.session.add(FolderTable(name="Orphan", parent_id=-1))
         with pytest.raises(IntegrityError, match="FOREIGN KEY constraint failed"):
-            db.connection.exec_driver_sql(
-                "INSERT INTO folder (name, parent_id) VALUES ('Orphan', -1)"
-            )
-        db.connection.rollback()
-        query = "SELECT count(*) FROM folder WHERE name = 'Orphan'"
-        assert db.connection.exec_driver_sql(query).scalar_one() == 0
+            db.session.flush()
+        db.session.rollback()
+
+        query = select(FolderTable).where(FolderTable.name == "Orphan")
+        assert db.session.scalar(query) is None

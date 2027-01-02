@@ -36,17 +36,20 @@ Storage and queries
 .. autoclass:: faslr.project.manager.ProjectManager
    :members: contents, save, delete, write_transaction
 
-Use ``closing`` to release the session and both connections after a query.
+Use ``closing`` to close the session and dispose of its engine after a query.
 
 .. code-block:: python
 
    from contextlib import closing
 
+   from sqlalchemy import select
+
    from faslr.connection import FaslrConnection
+   from faslr.schema import SegmentTable
 
    with closing(FaslrConnection("sample.db")) as db:
-       names = db.connection.exec_driver_sql("SELECT name FROM segment")
-       print(names.scalars().all())
+       names = db.session.scalars(select(SegmentTable.name))
+       print(names.all())
 
 .. autoclass:: faslr.connection.FaslrConnection
    :members: close

@@ -229,7 +229,7 @@ def test_faslr_connection(
     tmp_path: Path,
 ) -> None:
     """
-    Verify both query interfaces use the requested file and release resources.
+    Verify the session uses the requested file and releases its connection.
 
     Parameters
     ----------
@@ -240,12 +240,12 @@ def test_faslr_connection(
     """
     with closing(FaslrConnection(sample_db)) as db:
         query = "SELECT file FROM pragma_database_list WHERE name = 'main'"
-        assert db.connection.exec_driver_sql(query).scalar_one() == sample_db
+        pool = db.engine.pool
         assert db.session.scalar(text(query)) == sample_db
-        assert db.raw_connection.is_valid
+        connection = db.session.connection()
 
-    assert db.connection.closed
-    assert not db.raw_connection.is_valid
+    assert connection.closed
+    assert db.engine.pool is not pool
     assert not db.session.in_transaction()
 
     missing = tmp_path / "missing.db"
