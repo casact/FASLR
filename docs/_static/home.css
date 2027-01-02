@@ -364,6 +364,8 @@ html[data-theme="dark"] .home-triangle {
     margin-top: .65em;
 }
 
+.tutorial-tree .folder-key,
+.tutorial-tree .segment-key,
 .segment-tree li strong,
 .segment-tree li:not(:has(ul)) {
     display: flex;
@@ -371,6 +373,7 @@ html[data-theme="dark"] .home-triangle {
     gap: .4em;
 }
 
+.tutorial-tree .folder-key::before,
 .segment-tree li strong::before {
     content: "";
     flex: none;
@@ -406,6 +409,7 @@ html[data-theme="dark"] .home-triangle {
     background-position: left bottom;
 }
 
+.tutorial-tree .segment-key::before,
 .segment-tree li:not(:has(ul))::after {
     content: "";
     order: -1;
@@ -414,6 +418,45 @@ html[data-theme="dark"] .home-triangle {
     height: 1em;
     background: var(--pst-color-primary);
     mask: url("segment.svg") center / contain no-repeat;
+}
+
+.tutorial-tree {
+    padding: 0;
+    margin-bottom: 1em;
+    overflow: hidden;
+}
+
+.tutorial-tree > p {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5em 1.25em;
+    padding: .75em 1.25em;
+    margin: 0;
+    background: var(--pst-color-surface);
+    border-bottom: 1px solid var(--pst-color-border);
+    font-size: .85em;
+}
+
+.tutorial-tree > p strong {
+    margin-right: auto;
+}
+
+.tutorial-tree > ul.simple {
+    margin: 0;
+    padding: 1em 1.25em;
+    font-size: .95em;
+}
+
+.tutorial-tree ul.simple li > p,
+.tutorial-tree ul.simple li > ul {
+    margin-block: 0;
+    font-size: inherit;
+}
+
+.tutorial-tree .folder-key::before,
+.tutorial-tree li strong::before {
+    opacity: .65;
 }
 
 @container (max-width: 595px) {

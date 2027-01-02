@@ -29,9 +29,13 @@ How different insurers organize the Project Tree
 ------------------------------------------------
 
 Start with the group of claims you want to analyze separately. Make that
-group a **segment** and use **folders** to help you find it. In the
-examples below, a trailing slash marks a folder. Each branch ends in a
-segment you can double-click to open.
+group a **segment** and use **folders** to help you find it. A folder can contain
+both segments and other folders. In FASLR, double-click a segment to open it.
+
+.. role:: folder-key
+.. role:: segment-key
+
+.. |tree-key| replace:: **Project Tree** :folder-key:`Folder` :segment-key:`Segment`
 
 .. tab-set::
 
@@ -43,16 +47,23 @@ segment you can double-click to open.
       select different development patterns for bodily injury and
       property damage claims.
 
-      .. code-block:: text
+      .. container:: segment-tree tutorial-tree
 
-         California/
-         └── Auto/
-             ├── Bodily injury
-             └── Property damage
-         Texas/
-         └── Motorcycle/
-             ├── Bodily injury
-             └── Property damage
+         |tree-key|
+
+         * **California**
+
+           * **Auto**
+
+             * Bodily injury
+             * Property damage
+
+         * **Texas**
+
+           * **Motorcycle**
+
+             * Bodily injury
+             * Property damage
 
       To try this under **Personal Lines**, right-click **California**
       and choose **New Folder**. Name it **Auto**. Use **Rename or Move…**
@@ -63,26 +74,28 @@ segment you can double-click to open.
 
    .. tab-item:: Commercial lines
 
-      **Product → Coverage → Region**
+      **Product → Coverage → Optional region**
 
-      A commercial insurer might assign each product to a different
-      team. The fleet auto team can then review the same coverage
-      separately for its eastern and western regions.
+      A commercial insurer reviews bodily injury claims separately for
+      the East and West regions but reviews property damage nationally.
 
-      .. code-block:: text
+      .. container:: segment-tree tutorial-tree
 
-         Fleet Auto/
-         ├── Bodily injury/
-         │   ├── East
-         │   └── West
-         └── Property damage/
-             ├── East
-             └── West
+         |tree-key|
 
-      Here **Bodily injury** is a folder. Create **East** and **West**
-      as segments inside it. If the team reviews property damage
-      nationally, it can instead create **Property damage** as a single
-      segment directly under **Fleet Auto**.
+         * **Fleet Auto**
+
+           * **Bodily injury**
+
+             * East
+             * West
+
+           * Property damage
+
+      Under **Fleet Auto**, create a **Bodily injury** folder and add
+      **East** and **West** as segments inside it. Then right-click
+      **Fleet Auto** and choose **New Segment**. Name it **Property damage**.
+      It appears alongside the **Bodily injury** folder.
 
    .. tab-item:: Reinsurance
 
@@ -91,15 +104,21 @@ segment you can double-click to open.
       A reinsurer might review each layer of a property excess of loss
       treaty separately and keep successive treaty years together.
 
-      .. code-block:: text
+      .. container:: segment-tree tutorial-tree
 
-         Property XL/
-         ├── $1M xs $1M/
-         │   ├── 2025
-         │   └── 2026
-         └── $3M xs $2M/
-             ├── 2025
-             └── 2026
+         |tree-key|
+
+         * **Property XL**
+
+           * **$1M xs $1M**
+
+             * 2025
+             * 2026
+
+           * **$3M xs $2M**
+
+             * 2025
+             * 2026
 
       Create a folder for each layer, then add **2025** and **2026**
       as segments inside each folder. The two **2026** segments have

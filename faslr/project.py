@@ -76,6 +76,7 @@ class ProjectModel(QStandardItemModel):
             item.setData(folder.folder_id)
             items[folder.folder_id] = item
 
+        # Clear existing rows from the project tree model.
         self.removeRows(0, self.rowCount())
         self.manager = manager
         for folder in folders:
