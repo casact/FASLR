@@ -1,6 +1,5 @@
 """SQLite storage for the project tree."""
 
-import sqlite3
 from collections.abc import (
     Generator,
     Sequence,
@@ -17,13 +16,12 @@ from sqlalchemy import (
     URL,
     create_engine,
     delete,
-    event,
     inspect,
     select,
 )
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import ConnectionPoolEntry
 
+import faslr.utilities  # noqa: F401  Register the SQLite connection listener.
 from faslr.schema import (
     Base,
     FolderTable,
@@ -72,7 +70,6 @@ class ProjectManager:
         if not create and not self.path.is_file():
             raise FileNotFoundError(self.path)
         self.engine = create_engine(URL.create("sqlite", database=str(self.path)))
-        event.listen(self.engine, "connect", self._enable_constraints)
         with self.engine.begin() as conn:
             version = conn.exec_driver_sql("PRAGMA user_version").scalar_one()
             tables = set(inspect(conn).get_table_names())
@@ -92,23 +89,6 @@ class ProjectManager:
             conn.exec_driver_sql("BEGIN IMMEDIATE")
             Base.metadata.create_all(conn)
             conn.exec_driver_sql(f"PRAGMA user_version = {SCHEMA_VERSION}")
-
-    @staticmethod
-    def _enable_constraints(
-        connection: sqlite3.Connection,
-        _record: ConnectionPoolEntry,
-    ) -> None:
-        """
-        Enable SQLite foreign key checks for each new connection.
-
-        Parameters
-        ----------
-        connection : sqlite3.Connection
-            Driver connection opened by the engine.
-        _record : sqlalchemy.pool.ConnectionPoolEntry
-            Pool entry supplied by SQLAlchemy and unused by this listener.
-        """
-        connection.execute("PRAGMA foreign_keys = ON")
 
     @contextmanager
     def write_transaction(self) -> Generator[Session]:
