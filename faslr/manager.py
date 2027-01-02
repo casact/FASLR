@@ -34,7 +34,7 @@ from faslr.schema import (
 
 type ItemKind = Literal["folder", "segment"]
 
-VERSION = 1
+SCHEMA_VERSION = 1
 CURRENT_TABLES = set(Base.metadata.tables)
 
 
@@ -73,7 +73,7 @@ class ProjectManager:
         with self.engine.begin() as conn:
             version = conn.exec_driver_sql("PRAGMA user_version").scalar_one()
             tables = set(inspect(conn).get_table_names())
-            if version == VERSION:
+            if version == SCHEMA_VERSION:
                 if not CURRENT_TABLES <= tables:
                     raise ValueError("Incomplete FASLR database.")
                 return
@@ -88,7 +88,7 @@ class ProjectManager:
             # SQLite's default driver does not begin a transaction for DDL.
             conn.exec_driver_sql("BEGIN IMMEDIATE")
             Base.metadata.create_all(conn)
-            conn.exec_driver_sql(f"PRAGMA user_version = {VERSION}")
+            conn.exec_driver_sql(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @staticmethod
     def _enable_constraints(
