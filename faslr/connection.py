@@ -183,16 +183,52 @@ def populate_project_tree(
 
 
 class FaslrConnection:
-    def __init__(self, db_path: str):
+    """
+    Create a session for an existing SQLite file.
 
+    Parameters
+    ----------
+    db_path : str
+        Path to the existing database file.
+
+    Attributes
+    ----------
+    engine : sqlalchemy.engine.Engine
+        Engine bound to the session.
+    session : sqlalchemy.orm.Session
+        Session for ORM and Core statements. It acquires a connection on first use.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the path does not point to a file.
+    """
+
+    def __init__(
+        self,
+        db_path: str,
+    ) -> None:
+        """
+        Validate the file path and bind a session to the SQLite engine.
+
+        Parameters
+        ----------
+        db_path : str
+            Path to the existing SQLite file.
+        """
         if not os.path.isfile(db_path):
             raise FileNotFoundError(DB_NOT_FOUND_TEXT)
 
-        self.engine = sa.create_engine("sqlite:///" + db_path, echo=True)
-        self.raw_connection = self.engine.raw_connection()
+        url = sa.URL.create("sqlite", database=db_path)
+        self.engine = sa.create_engine(url, echo=True)
+        self.session = Session(self.engine)
 
-        self.session = sessionmaker(bind=self.engine)()
-        self.connection = self.engine.connect()
+    def close(self) -> None:
+        """Close the session and dispose of the engine."""
+        try:
+            self.session.close()
+        finally:
+            self.engine.dispose()
 
 
 def connect_db(db_path: str) -> (Session, Connection):

@@ -1,10 +1,34 @@
+"""Verify SQLite constraints through the application session."""
+
+from contextlib import closing
+
+import pytest
+from sqlalchemy import (
+    select,
+    text,
+)
+from sqlalchemy.exc import IntegrityError
+
 from faslr.connection import FaslrConnection
-from faslr.constants import DEFAULT_DIALOG_PATH
-from faslr.utilities import set_sqlite_pragma
+from faslr.schema import FolderTable
 
 
-def test_fk_pragma():
+def test_fk_pragma(sample_db: str) -> None:
+    """
+    Check automatic foreign key enforcement without calling the listener.
 
-    fconn = FaslrConnection(db_path=DEFAULT_DIALOG_PATH + "/sample.db")
+    Parameters
+    ----------
+    sample_db : str
+        Private database containing the project folder hierarchy.
+    """
+    with closing(FaslrConnection(sample_db)) as db:
+        assert db.session.scalar(text("PRAGMA foreign_keys")) == 1
 
-    set_sqlite_pragma(dbapi_connection=fconn.raw_connection, connection_record=None)
+        db.session.add(FolderTable(name="Orphan", parent_id=-1))
+        with pytest.raises(IntegrityError, match="FOREIGN KEY constraint failed"):
+            db.session.flush()
+        db.session.rollback()
+
+        query = select(FolderTable).where(FolderTable.name == "Orphan")
+        assert db.session.scalar(query) is None
