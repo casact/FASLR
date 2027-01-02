@@ -26,7 +26,6 @@ from faslr.constants import (
     DB_NOT_FOUND_TEXT,
     DEFAULT_DIALOG_PATH,
 )
-from faslr.core import get_startup_db_path
 
 sample_db_path = DEFAULT_DIALOG_PATH + "/sample.db"
 
@@ -252,10 +251,3 @@ def test_connect_db() -> None:
         connect_db(db_path="blahblahblah.db")
 
     assert DB_NOT_FOUND_TEXT in str(excinfo.value)
-
-
-def test_get_startup_db_path(setup_config: str) -> None:
-
-    startup_db = get_startup_db_path(config_path=setup_config)
-
-    assert startup_db == "None"

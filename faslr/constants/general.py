@@ -1,3 +1,5 @@
+"""Define application metadata, resource locations and user paths."""
+
 import os
 from os.path import dirname
 from pathlib import Path
@@ -29,7 +31,26 @@ DISPLAY_NAME = "FASLR (Development)" if IS_DEVELOPMENT else "FASLR"
 DESKTOP_FILE_NAME = "com.faslr.FASLR.Devel" if IS_DEVELOPMENT else "com.faslr.FASLR"
 
 
-def _user_directory(variable: str, fallback: str) -> Path:
+def _user_directory(
+    variable: str,
+    fallback: str,
+) -> Path:
+    """
+    Resolve the FASLR directory for a user-specific XDG setting.
+
+    Parameters
+    ----------
+    variable : str
+        Environment variable containing the absolute base directory.
+    fallback : str
+        Directory relative to the user's home when the variable is unset,
+        empty or relative.
+
+    Returns
+    -------
+    pathlib.Path
+        Base directory with ``faslr`` appended. No directory is created.
+    """
     path = Path(os.environ.get(variable, ""))
     return (path if path.is_absolute() else Path.home() / fallback) / "faslr"
 
